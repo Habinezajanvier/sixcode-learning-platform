@@ -1,0 +1,301 @@
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --font-size: 16px;
+
+  /* ── Brand tokens (SixCode) ───────────────────────────────── */
+  --brand-mint: #a2d5c6; /* primary brand mint      */
+  --brand-mint-light: #cfffe2; /* logo gradient start     */
+  --brand-mint-dark: #7fc0ac; /* logo gradient end       */
+  --brand-mint-deep: #6fb6a1; /* pressed edge of mint    */
+  --brand-teal: #0b7d5d; /* mint text on light bg   */
+  --brand-ink: #0b0b0b; /* near-black brand ink    */
+  --brand-black: #000000;
+  --brand-paper: #f6f6f6; /* off-white brand paper   */
+  --brand-white: #ffffff;
+
+  /* ── Semantic tokens (light mode) ───────────────────────── */
+  --background: #f6f6f6;
+  --foreground: #0b0b0b;
+
+  --card: #ffffff;
+  --card-foreground: #0b0b0b;
+
+  --surface: #eeeeee;
+  --surface-foreground: #0b0b0b;
+
+  --popover: #ffffff;
+  --popover-foreground: #0b0b0b;
+
+  --primary: #a2d5c6;
+  --primary-foreground: #0a0a0a;
+
+  --secondary: #e3f3ee;
+  --secondary-foreground: #0b7d5d;
+
+  --muted: #eeeeee;
+  --muted-foreground: #5c5c5c;
+
+  --accent: #e3f3ee;
+  --accent-foreground: #0b0b0b;
+
+  --brand: #0b7d5d; /* mint accent text that stays readable on the page */
+
+  --destructive: #d4183d;
+  --destructive-foreground: #ffffff;
+
+  --success: #1a7f37;
+  --warning: #b45309;
+  --info: #0088ff;
+
+  --border: #e0e0e0;
+  --input: transparent;
+  --input-background: #ffffff;
+
+  --ring: #0b7d5d;
+
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+
+  /* ── Chart tokens ─────────────────────────────────────────── */
+  --chart-1: #0b7d5d;
+  --chart-2: #6fb6a1;
+  --chart-3: #a2d5c6;
+  --chart-4: #cfffe2;
+  --chart-5: #e0e0e0;
+
+  /* ── Radius ───────────────────────────────────────────────── */
+  --radius: 0.625rem;
+
+  /* ── Sidebar ──────────────────────────────────────────────── */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #5c5c5c;
+  --sidebar-primary: #0b0b0b;
+  --sidebar-primary-foreground: #f6f6f6;
+  --sidebar-accent: #eeeeee;
+  --sidebar-accent-foreground: #0b0b0b;
+  --sidebar-border: #e0e0e0;
+  --sidebar-ring: #0b7d5d;
+}
+
+.dark {
+  --background: #000000;
+  --foreground: #f6f6f6;
+
+  --card: #111111;
+  --card-foreground: #f6f6f6;
+
+  --surface: #1a1a1a;
+  --surface-foreground: #f6f6f6;
+
+  --popover: #111111;
+  --popover-foreground: #f6f6f6;
+
+  --primary: #a2d5c6;
+  --primary-foreground: #0a0a0a;
+
+  --secondary: #12221d;
+  --secondary-foreground: #cfffe2;
+
+  --muted: #1a1a1a;
+  --muted-foreground: #a3a3a3;
+
+  --accent: #1a2a25;
+  --accent-foreground: #cfffe2;
+
+  --brand: #a2d5c6;
+
+  --destructive: #e5484d;
+  --destructive-foreground: #ffffff;
+
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --info: #3b9eff;
+
+  --border: #262626;
+  --input: #1a1a1a;
+  --input-background: #111111;
+
+  --ring: #a2d5c6;
+
+  --chart-1: #a2d5c6;
+  --chart-2: #cfffe2;
+  --chart-3: #7fc0ac;
+  --chart-4: #0b7d5d;
+  --chart-5: #262626;
+
+  --sidebar: #0b0b0b;
+  --sidebar-foreground: #a3a3a3;
+  --sidebar-primary: #a2d5c6;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #1a1a1a;
+  --sidebar-accent-foreground: #f6f6f6;
+  --sidebar-border: #1a1a1a;
+  --sidebar-ring: #a2d5c6;
+}
+
+@theme inline {
+  --color-brand-mint: var(--brand-mint);
+  --color-brand-mint-light: var(--brand-mint-light);
+  --color-brand-mint-dark: var(--brand-mint-dark);
+  --color-brand-mint-deep: var(--brand-mint-deep);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-black: var(--brand-black);
+  --color-brand-paper: var(--brand-paper);
+  --color-brand-white: var(--brand-white);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-display:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu,
+    "Helvetica Neue", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", "Courier New", monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html {
+    font-size: var(--font-size);
+    font-family: var(--font-sans);
+  }
+
+  h1 {
+    font-size: var(--text-4xl);
+    font-weight: 600;
+    line-height: 1.2;
+    font-family: var(--font-display);
+  }
+
+  h2 {
+    font-size: var(--text-3xl);
+    font-weight: 600;
+    line-height: 1.25;
+    font-family: var(--font-display);
+  }
+
+  h3 {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.4;
+  }
+
+  h4 {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  label {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  button {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  input {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-normal);
+    line-height: 1.5;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  ::selection {
+    background: var(--brand-mint);
+    color: var(--brand-black);
+  }
+
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--background);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--foreground) 18%, transparent);
+    border-radius: 99px;
+    border: 3px solid var(--background);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--brand-mint);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--foreground) 18%, transparent)
+      var(--background);
+  }
+}
+
+/* Opts an element out of the global scrollbar styling above while staying scrollable. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

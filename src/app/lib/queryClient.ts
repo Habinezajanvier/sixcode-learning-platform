@@ -1,0 +1,18 @@
+import { QueryClient } from "@tanstack/react-query";
+import { isAppError } from "@/app/lib/api/axios";
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5,
+      gcTime: 1000 * 60 * 10,
+      retry: (failureCount, error) => {
+        // The request layer already retried transient failures; auth failures never resolve on their own.
+        if (isAppError(error) && [401, 403].includes(error.statusCode))
+          return false;
+        return failureCount < 2;
+      },
+      refetchOnWindowFocus: false,
+    },
+  },
+});

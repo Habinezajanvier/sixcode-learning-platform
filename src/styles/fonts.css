@@ -1,0 +1,7 @@
+/* Inter — sans-serif */
+/* Used for: body text, captions, labels, form inputs, table content, buttons, small details */
+@import url("https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap");
+
+/* Geist Mono — monospaced */
+/* Used for: technical data, structured data, code */
+@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&display=swap");
