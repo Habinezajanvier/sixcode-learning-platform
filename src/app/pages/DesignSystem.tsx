@@ -1,5 +1,6 @@
 import { AlertShowcase } from "@/app/components/designSystem/AlertShowcase";
 import { CardShowcase } from "@/app/components/designSystem/CardShowcase";
+import { CodeEditorShowcase } from "@/app/components/designSystem/CodeEditorShowcase";
 import { ColorSwatches } from "@/app/components/designSystem/ColorSwatches";
 import { ComponentShowcase } from "@/app/components/designSystem/ComponentShowcase";
 import { DataTableShowcase } from "@/app/components/designSystem/DataTableShowcase";
@@ -53,6 +54,13 @@ export function DesignSystem() {
         description="Sorting, search, filters, selection and pagination. Collapses into cards below md."
       >
         <DataTableShowcase />
+      </Section>
+
+      <Section
+        title="Code editor"
+        description="Monaco, themed from the design tokens and loaded on demand. Edits persist per file tab."
+      >
+        <CodeEditorShowcase />
       </Section>
     </div>
   );
