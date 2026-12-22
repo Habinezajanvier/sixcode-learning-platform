@@ -28,7 +28,12 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       onSubmit={handleSubmit((values) => mutate(values))}
       className="flex flex-col gap-5"
     >
-      <FormField id="email" label="Email" error={errors.email?.message}>
+      <FormField
+        id="email"
+        label="Email address"
+        required
+        error={errors.email?.message}
+      >
         <Input
           id="email"
           type="email"
@@ -42,6 +47,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       <FormField
         id="password"
         label="Password"
+        required
         error={errors.password?.message}
       >
         <PasswordInput
@@ -53,7 +59,13 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         />
       </FormField>
 
-      <Button type="submit" size="lg" disabled={isPending} className="mt-2">
+      <Button
+        type="submit"
+        variant="ink"
+        size="lg"
+        disabled={isPending}
+        className="mt-1 w-full"
+      >
         {isPending && <Spinner className="text-current" />}
         Sign in
       </Button>

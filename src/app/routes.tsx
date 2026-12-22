@@ -1,4 +1,5 @@
 import { createBrowserRouter, Outlet } from "react-router";
+import { RequireAuth } from "./components/auth/RequireAuth";
 import { AuthProvider } from "./context/authContext";
 import { NotificationProvider } from "./context/notificationContext";
 import { ThemeProvider } from "./context/themeContext";
@@ -39,22 +40,27 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        path: "/learn",
-        Component: LearnLayout,
+        Component: RequireAuth,
         children: [
-          { index: true, Component: LearningPaths },
-          { path: "paths/:pathSlug", Component: LearningPathDetail },
-          { path: "courses/:courseSlug", Component: CourseDetail },
           {
-            path: "courses/:courseSlug/lessons/:lessonSlug",
-            Component: LessonDetail,
+            path: "/learn",
+            Component: LearnLayout,
+            children: [
+              { index: true, Component: LearningPaths },
+              { path: "paths/:pathSlug", Component: LearningPathDetail },
+              { path: "courses/:courseSlug", Component: CourseDetail },
+              {
+                path: "courses/:courseSlug/lessons/:lessonSlug",
+                Component: LessonDetail,
+              },
+            ],
           },
-        ],
-      },
-      {
-        Component: IdeLayout,
-        children: [
-          { path: "/learn/exercises/:exerciseId", Component: Exercise },
+          {
+            Component: IdeLayout,
+            children: [
+              { path: "/learn/exercises/:exerciseId", Component: Exercise },
+            ],
+          },
         ],
       },
       { path: "/login", Component: Login },

@@ -1,6 +1,7 @@
 import { NavLink } from "react-router";
 import { HomeLogoLink } from "@/app/components/layout/HomeLogoLink";
 import { ThemeToggle } from "@/app/components/layout/ThemeToggle";
+import { UserMenu } from "@/app/components/layout/UserMenu";
 import { cn } from "@/app/components/ui/utils";
 import { learnPaths } from "@/app/lib/learning";
 
@@ -20,8 +21,9 @@ export function LearnNav() {
         >
           Learning paths
         </NavLink>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
+          <UserMenu />
         </div>
       </div>
     </nav>

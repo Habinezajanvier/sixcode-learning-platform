@@ -8,12 +8,9 @@ import {
   AUTH_LOGOUT_EVENT,
   clearSession,
   getAccessToken,
-  getRefreshToken,
-  publishAuthUser,
-  storeTokens,
 } from "@/app/lib/session";
 
-const BASE_URL = VITE_API_BASE_URL ?? "http://localhost:4000/api/v1";
+const BASE_URL = VITE_API_BASE_URL ?? "http://localhost:3000/api/v1";
 
 declare module "axios" {
   export interface AxiosRequestConfig {
@@ -82,8 +79,8 @@ function applyRetryInterceptor(instance: AxiosInstance) {
   instance.interceptors.response.use(
     (response) => response,
     async (error: AxiosError<BackendError> | AppError) => {
-      // An AppError here comes from the 401 refresh flow: it is deliberately silent
-      // (logout handles it) and has no config to replay.
+      // An AppError here comes from the 401 handler, which already reported it and
+      // has no config to replay.
       if (isAppError(error)) return Promise.reject(error);
 
       const request = error.config as InternalAxiosRequestConfig & {
@@ -123,100 +120,29 @@ const axiosInstance = axios.create({
   timeout: 15000,
 });
 
-let isRefreshing = false;
-
-type QueueItem = {
-  resolve: (token: string) => void;
-  reject: (error: unknown) => void;
-};
-
-let failedQueue: QueueItem[] = [];
-
-function processQueue(error: unknown, token: string | null) {
-  failedQueue.forEach((item) => {
-    if (error) item.reject(error);
-    else item.resolve(token!);
-  });
-  failedQueue = [];
-}
-
-function handleLogout() {
-  clearSession();
-  window.dispatchEvent(new Event(AUTH_LOGOUT_EVENT));
-}
-
 axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const token = getAccessToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
-// Registered before applyRetryInterceptor so it runs first: a 401 must enter the
-// refresh flow rather than be replayed by the retry interceptor.
+// Registered before applyRetryInterceptor so a 401 ends the session instead of being
+// replayed. The platform issues no refresh token, so there is nothing to renew.
 axiosInstance.interceptors.response.use(
   (response) => response,
-  async (error: AxiosError<BackendError>) => {
-    const originalRequest = error.config as
-      (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
+  (error: AxiosError<BackendError>) => {
+    if (error.response?.status !== 401) return Promise.reject(error);
 
-    const appError = parseError(error);
+    clearSession();
+    window.dispatchEvent(new Event(AUTH_LOGOUT_EVENT));
 
-    if (appError.statusCode !== 401) return Promise.reject(error);
-
-    if (!originalRequest || originalRequest._retry) {
-      return Promise.reject(appError);
-    }
-
-    if (isRefreshing) {
-      return new Promise<string>((resolve, reject) => {
-        failedQueue.push({ resolve, reject });
-      }).then((newToken) => {
-        originalRequest.headers.Authorization = `Bearer ${newToken}`;
-        return axiosInstance(originalRequest);
-      });
-    }
-
-    originalRequest._retry = true;
-    isRefreshing = true;
-
-    const refreshToken = getRefreshToken();
-
-    if (!refreshToken) {
-      isRefreshing = false;
-      processQueue(new Error("No refresh token"), null);
-      handleLogout();
-      return Promise.reject({
-        code: "NO_REFRESH_TOKEN",
-        message: "Session expired",
-        statusCode: 401,
-      } satisfies AppError);
-    }
-
-    try {
-      const { data } = await publicApi.post<RefreshResponse>("/auth/refresh", {
-        refreshToken,
-      } satisfies RefreshPayload);
-
-      storeTokens(data.data.access_token, data.data.refresh_token);
-
-      if (data.data.user) publishAuthUser(data.data.user);
-
-      originalRequest.headers.Authorization = `Bearer ${data.data.access_token}`;
-
-      processQueue(null, data.data.access_token);
-
-      return axiosInstance(originalRequest);
-    } catch (refreshError) {
-      processQueue(refreshError, null);
-      handleLogout();
-      return Promise.reject({
-        code: "SESSION_EXPIRED",
-        message: "Session expired. Please log in again.",
-        statusCode: 401,
-      } satisfies AppError);
-    } finally {
-      isRefreshing = false;
-    }
+    const appError: AppError = {
+      code: "SESSION_EXPIRED",
+      message: "Your session has expired. Please sign in again.",
+      statusCode: 401,
+    };
+    if (!error.config?.silent) dispatchError(appError);
+    return Promise.reject(appError);
   },
 );
 

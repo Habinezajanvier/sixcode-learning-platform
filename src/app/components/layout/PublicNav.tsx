@@ -1,7 +1,9 @@
 import { Link, useLocation } from "react-router";
 import { HomeLogoLink } from "@/app/components/layout/HomeLogoLink";
 import { ThemeToggle } from "@/app/components/layout/ThemeToggle";
+import { UserMenu } from "@/app/components/layout/UserMenu";
 import { Button } from "@/app/components/ui/button";
+import { useAuth } from "@/app/context/authContext";
 
 const NAV_LINKS = [
   { href: "#tracks", label: "Tracks" },
@@ -11,6 +13,7 @@ const NAV_LINKS = [
 
 export function PublicNav() {
   const { pathname } = useLocation();
+  const { isAuthenticated } = useAuth();
 
   // The section anchors only exist on the home page, so off-home they point back at it.
   const hrefFor = (href: string) => (pathname === "/" ? href : `/${href}`);
@@ -37,9 +40,13 @@ export function PublicNav() {
           <Button asChild size="sm" variant="neutral" className="px-4">
             <Link to="/learn">Learn</Link>
           </Button>
-          <Button asChild size="sm" className="px-4">
-            <Link to="/login">Sign in</Link>
-          </Button>
+          {isAuthenticated ? (
+            <UserMenu />
+          ) : (
+            <Button asChild size="sm" className="px-4">
+              <Link to="/login">Sign in</Link>
+            </Button>
+          )}
         </div>
       </div>
     </nav>

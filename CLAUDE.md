@@ -30,7 +30,7 @@ Copy `.env.example` to `.env` and set `VITE_API_BASE_URL` to the backend.
 
 ## Architecture
 
-- `src/app/lib/api/` — `publicApi` (unauthenticated) and the default `axiosInstance` (bearer token, 401 refresh queue). Both retry network/5xx errors, normalise failures to `AppError` and dispatch `api:error`. Feature endpoints live in `features/<domain>.api.ts`, registered on the `Api` class in `index.ts`.
+- `src/app/lib/api/` — `publicApi` (unauthenticated) and the default `axiosInstance` (bearer token; a 401 signs the user out, since the platform issues no refresh token). Both retry network/5xx errors, normalise failures to `AppError` and dispatch `api:error`. Feature endpoints live in `features/<domain>.api.ts`, registered on the `Api` class in `index.ts`.
 - `src/app/lib/api/mock/` — in-memory stand-in for the backend until it ships: `seed/` holds one array per table (paths → courses → modules → lessons → exercises, linked by foreign key and ordered by `position`), `learning.queries.ts` composes the payloads the backend will return. `learning.api.ts` calls it through `mockResponse`; swap those bodies for axios calls and delete the folder — hooks and pages stay as they are.
 - `src/app/lib/learning.ts` — `learnPaths` URL builders (always link through them) and learning display helpers. `src/app/lib/codeRunner.ts` runs JavaScript in a throwaway Web Worker with a timeout; other languages wait for the execution service.
 - `src/app/lib/session.ts` — token and user storage, shared by the request layer and `AuthContext`.
