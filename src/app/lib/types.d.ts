@@ -1,16 +1,14 @@
-type UserRole = "student" | "mentor" | "admin";
+type UserRole = "ADMIN" | "USER";
 
+/** A SixCode platform account, as the backend resolves it from the bearer token. */
 interface IUser {
-  id: number;
-  firstName: string;
-  lastName: string;
-  /** Composed client-side from the name parts — list payloads omit it. */
-  fullName?: string;
+  id: string;
+  name: string;
   email: string;
   role: UserRole;
-  avatarUrl?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
+  avatarSeed: string;
+  avatarUrl: string | null;
+  permissions: string[];
 }
 
 interface IPaginationFilters {
@@ -57,38 +55,23 @@ interface AppError {
   details?: ErrorDetail[];
 }
 
-interface IAuthUser {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: UserRole;
-  avatarUrl?: string | null;
+interface IAuthSession {
+  token: string;
+  user: IUser;
 }
 
-interface IAuthSession {
-  message?: string;
-  access_token: string;
-  refresh_token: string;
-  user: IAuthUser;
+/** Returned instead of a session when the account's email is not verified yet. */
+interface IPendingVerification {
+  needsVerification: true;
+  email: string;
 }
+
+type LoginResult = IAuthSession | IPendingVerification;
 
 interface LoginPayload {
   email: string;
   password: string;
 }
-
-interface RefreshPayload {
-  refreshToken: string;
-}
-
-interface RefreshResult {
-  access_token: string;
-  refresh_token: string;
-  user?: IAuthUser;
-}
-
-type RefreshResponse = ServerResponse<RefreshResult>;
 
 /* Learning content. Entities mirror the backend tables: each child row holds its
  * parent's id and a `position` that orders it among its siblings. */

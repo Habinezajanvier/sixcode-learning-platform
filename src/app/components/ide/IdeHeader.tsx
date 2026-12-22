@@ -1,6 +1,7 @@
 import { ArrowLeft, Play, RotateCcw } from "lucide-react";
 import { Link } from "react-router";
 import { ThemeToggle } from "@/app/components/layout/ThemeToggle";
+import { UserMenu } from "@/app/components/layout/UserMenu";
 import { Button } from "@/app/components/ui/button";
 import { Spinner } from "@/app/components/ui/spinner";
 import { Typography } from "@/app/components/ui/typography";
@@ -60,6 +61,7 @@ export function IdeHeader({
         Run
       </Button>
       <ThemeToggle />
+      <UserMenu />
     </header>
   );
 }

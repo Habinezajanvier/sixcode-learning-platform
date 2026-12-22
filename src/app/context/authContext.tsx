@@ -9,11 +9,11 @@ import api from "@/app/lib/api";
 import { queryClient } from "@/app/lib/queryClient";
 import {
   AUTH_LOGOUT_EVENT,
-  AUTH_USER_EVENT,
   clearSession,
+  getAccessToken,
   readStoredUser,
-  storeAuthUser,
-  storeTokens,
+  storeSession,
+  storeUser,
 } from "@/app/lib/session";
 
 interface AuthContextValue {
@@ -21,7 +21,6 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   login: (payload: LoginPayload) => Promise<IUser>;
   logout: () => void;
-  setSession: (session: IAuthSession) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -40,38 +39,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener(AUTH_LOGOUT_EVENT, logout);
   }, [logout]);
 
-  // The request layer refreshes the session on any 401, so the user it gets back
-  // arrives here as an event rather than a return value.
+  // The stored user can lag behind role and permission changes on the platform, and a
+  // dead token is only discovered by using it.
   useEffect(() => {
-    const handleAuthUser = (event: Event) => {
-      setUser((event as CustomEvent<IUser>).detail);
-    };
-    window.addEventListener(AUTH_USER_EVENT, handleAuthUser);
-    return () => window.removeEventListener(AUTH_USER_EVENT, handleAuthUser);
-  }, []);
-
-  const setSession = useCallback((session: IAuthSession) => {
-    storeTokens(session.access_token, session.refresh_token);
-    setUser(storeAuthUser(session.user));
+    if (!getAccessToken()) return;
+    api.auth
+      .me()
+      .then(({ data }) => {
+        storeUser(data);
+        setUser(data);
+      })
+      .catch(() => undefined);
   }, []);
 
   const login = useCallback(async (payload: LoginPayload) => {
     const { data } = await api.auth.login(payload);
-    storeTokens(data.access_token, data.refresh_token);
-    const appUser = storeAuthUser(data.user);
-    setUser(appUser);
-    return appUser;
+
+    if ("needsVerification" in data) {
+      throw {
+        code: "EMAIL_NOT_VERIFIED",
+        message: `Check ${data.email} for the code the SixCode platform sent, verify your email there, then sign in again.`,
+        statusCode: 403,
+      } satisfies AppError;
+    }
+
+    storeSession(data);
+    setUser(data.user);
+    return data.user;
   }, []);
 
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        isAuthenticated: !!user,
-        login,
-        logout,
-        setSession,
-      }}
+      value={{ user, isAuthenticated: !!user, login, logout }}
     >
       {children}
     </AuthContext.Provider>
