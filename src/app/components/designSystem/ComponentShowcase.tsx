@@ -3,6 +3,7 @@ import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
 import { Input, PasswordInput } from "@/app/components/ui/input";
 import { FormField } from "@/app/components/ui/label";
+import { Progress } from "@/app/components/ui/progress";
 import { Skeleton } from "@/app/components/ui/skeleton";
 import { Spinner } from "@/app/components/ui/spinner";
 import type { ToastVariant } from "@/app/components/ui/types/toast";
@@ -97,6 +98,12 @@ export function ComponentShowcase() {
         <Spinner />
         <Skeleton className="h-4 w-48" />
         <Skeleton className="size-10 rounded-full" />
+      </div>
+
+      <div className="grid max-w-md gap-3">
+        {[0, 40, 100].map((value) => (
+          <Progress key={value} value={value} label={`${value}% complete`} />
+        ))}
       </div>
     </div>
   );

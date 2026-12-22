@@ -2,6 +2,7 @@ import { MoreHorizontal } from "lucide-react";
 import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
 import type { ColumnDef } from "@/app/components/ui/data-table";
+import { Progress } from "@/app/components/ui/progress";
 import type { StubLearner } from "@/stubs/learners";
 
 const STATUS_VARIANT = {
@@ -41,12 +42,11 @@ export const learnerColumns: ColumnDef<StubLearner>[] = [
     className: "w-44",
     cell: (row) => (
       <div className="flex w-full items-center gap-2">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary"
-            style={{ width: `${row.progress}%` }}
-          />
-        </div>
+        <Progress
+          value={row.progress}
+          label={`${row.name}'s progress`}
+          className="flex-1"
+        />
         <span className="w-9 text-right font-mono text-xs">
           {row.progress}%
         </span>

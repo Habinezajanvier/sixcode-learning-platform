@@ -23,7 +23,7 @@ export function HeroSection() {
       </Typography>
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <Button asChild size="lg">
-          <Link to="/login">
+          <Link to="/learn">
             Start learning
             <ArrowRight />
           </Link>
