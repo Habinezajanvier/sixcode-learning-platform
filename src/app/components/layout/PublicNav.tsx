@@ -34,6 +34,9 @@ export function PublicNav() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <Button asChild size="sm" variant="neutral" className="px-4">
+            <Link to="/learn">Learn</Link>
+          </Button>
           <Button asChild size="sm" className="px-4">
             <Link to="/login">Sign in</Link>
           </Button>

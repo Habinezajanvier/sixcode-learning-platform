@@ -25,6 +25,15 @@ self.MonacoEnvironment = {
 // Serve Monaco from our bundle instead of the loader's default CDN.
 loader.config({ monaco });
 
+// Exercise files import each other (`./types`); the default Classic resolution cannot follow those.
+monaco.typescript.typescriptDefaults.setCompilerOptions({
+  ...monaco.typescript.typescriptDefaults.getCompilerOptions(),
+  target: monaco.typescript.ScriptTarget.ES2020,
+  module: monaco.typescript.ModuleKind.ESNext,
+  moduleResolution: monaco.typescript.ModuleResolutionKind.NodeJs,
+  allowNonTsExtensions: true,
+});
+
 /** Name of the Monaco theme built from the SixCode design tokens. */
 export const MONACO_THEME = "sixcode";
 
@@ -68,4 +77,32 @@ export function applyMonacoTheme(instance: Monaco) {
     },
   });
   instance.editor.setTheme(MONACO_THEME);
+}
+
+/** A file of the same project as the open one, known to the language service. */
+export interface SiblingFile {
+  path: string;
+  language: string;
+  value: string;
+}
+
+/**
+ * Registers sibling TypeScript/JavaScript files as extra libs so imports between files
+ * type-check. Models would not do: the TS worker only syncs the model being
+ * validated, so an unopened sibling stays invisible to it. An open model still
+ * takes precedence over its extra lib.
+ */
+export function registerSiblingFiles(
+  instance: Monaco,
+  files: SiblingFile[],
+): { dispose: () => void } {
+  const { typescriptDefaults, javascriptDefaults } = instance.typescript;
+  const libs = files.flatMap((file) => {
+    if (file.language === "typescript")
+      return [typescriptDefaults.addExtraLib(file.value, file.path)];
+    if (file.language === "javascript")
+      return [javascriptDefaults.addExtraLib(file.value, file.path)];
+    return [];
+  });
+  return { dispose: () => libs.forEach((lib) => lib.dispose()) };
 }

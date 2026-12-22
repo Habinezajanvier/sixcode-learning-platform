@@ -31,11 +31,14 @@ Copy `.env.example` to `.env` and set `VITE_API_BASE_URL` to the backend.
 ## Architecture
 
 - `src/app/lib/api/` — `publicApi` (unauthenticated) and the default `axiosInstance` (bearer token, 401 refresh queue). Both retry network/5xx errors, normalise failures to `AppError` and dispatch `api:error`. Feature endpoints live in `features/<domain>.api.ts`, registered on the `Api` class in `index.ts`.
+- `src/app/lib/api/mock/` — in-memory stand-in for the backend until it ships: `seed/` holds one array per table (paths → courses → modules → lessons → exercises, linked by foreign key and ordered by `position`), `learning.queries.ts` composes the payloads the backend will return. `learning.api.ts` calls it through `mockResponse`; swap those bodies for axios calls and delete the folder — hooks and pages stay as they are.
+- `src/app/lib/learning.ts` — `learnPaths` URL builders (always link through them) and learning display helpers. `src/app/lib/codeRunner.ts` runs JavaScript in a throwaway Web Worker with a timeout; other languages wait for the execution service.
 - `src/app/lib/session.ts` — token and user storage, shared by the request layer and `AuthContext`.
 - `src/app/hooks/<domain>.hooks.ts` — TanStack Query hooks. Query keys come from `src/app/lib/queryKeys.ts`.
 - `src/app/context/` — providers composed in `AppProviders` (`src/app/routes.tsx`): `AuthProvider → ThemeProvider → NotificationProvider`.
 - `NotificationProvider` toasts every `api:error` centrally; use `useNotification().notify()` for feedback and `useReportError()` only for errors the request layer does not raise.
-- `src/app/layouts/` — route shells (`PublicLayout`).
+- `src/app/layouts/` — route shells: `PublicLayout` (marketing), `LearnLayout` (`/learn` catalog, courses, lessons) and `IdeLayout` (full-viewport exercise IDE at `/learn/exercises/:id`).
+- `src/app/components/learning/` and `src/app/components/ide/` — the learner catalog and the exercise IDE. Exercise drafts live in localStorage (`exerciseWorkspace.hooks.ts`); lesson progress lives in the mock DB until the backend owns it.
 - `src/app/components/ui/` — shadcn-style primitives (Radix + Tailwind v4 + cva). Shared prop types go in `ui/types/<component>.ts`.
 - `src/app/components/forms/` — react-hook-form + Zod forms; schemas live in `src/app/lib/zod-schema/` and are re-exported from its `index.ts`.
 - `src/app/components/<feature>/` — feature components; `src/app/pages/` — route components.
