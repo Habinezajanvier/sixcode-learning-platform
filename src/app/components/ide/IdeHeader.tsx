@@ -68,8 +68,9 @@ export function IdeHeader({
         disabled={!canRun || isRunning}
         onClick={onRun}
         title={canRun ? "Run (Ctrl/⌘ + Enter)" : undefined}
+        aria-busy={isRunning}
       >
-        {isRunning ? <Spinner className="text-current" /> : <Play />}
+        {isRunning ? <Spinner decorative className="text-current" /> : <Play />}
         Run
       </Button>
       <ThemeToggle />

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { CodeEditor } from "@/app/components/ui/code-editor";
+import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { EmptyState } from "@/app/components/ui/empty-state";
 import { cn } from "@/app/components/ui/utils";
 import { canRunInBrowser, editorLanguage } from "@/app/lib/exercise";
@@ -45,11 +46,10 @@ export function ExerciseIde({ exercise }: { exercise: IExerciseDetail }) {
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [run]);
 
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const reset = () => {
-    if (window.confirm("Discard your changes and restore the starter code?")) {
-      workspace.resetAll();
-      runner.clear();
-    }
+    workspace.resetAll();
+    runner.clear();
   };
 
   return (
@@ -60,7 +60,7 @@ export function ExerciseIde({ exercise }: { exercise: IExerciseDetail }) {
         isRunning={isRunning}
         isDirty={workspace.isDirty}
         onRun={run}
-        onReset={reset}
+        onReset={() => setConfirmingReset(true)}
       />
       <PanelSwitcher active={panel} onChange={setPanel} />
 
@@ -139,6 +139,16 @@ export function ExerciseIde({ exercise }: { exercise: IExerciseDetail }) {
           />
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmingReset}
+        onOpenChange={setConfirmingReset}
+        title="Restore the starter code?"
+        description="Your changes to every file in this exercise will be discarded. This can't be undone."
+        confirmLabel="Discard changes"
+        variant="destructive"
+        onConfirm={reset}
+      />
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { Clock } from "lucide-react";
 import { useParams } from "react-router";
-import { Breadcrumbs } from "@/app/components/learning/Breadcrumbs";
+import { Breadcrumbs } from "@/app/components/ui/breadcrumbs";
 import { CourseSidebar } from "@/app/components/learning/CourseSidebar";
 import { ExerciseCard } from "@/app/components/learning/ExerciseCard";
 import { LessonContent } from "@/app/components/learning/LessonContent";

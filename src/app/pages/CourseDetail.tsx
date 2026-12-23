@@ -1,6 +1,6 @@
 import { ArrowRight, BookOpen, Code2, Layers, Target } from "lucide-react";
 import { Link, useParams } from "react-router";
-import { Breadcrumbs } from "@/app/components/learning/Breadcrumbs";
+import { Breadcrumbs } from "@/app/components/ui/breadcrumbs";
 import { LoadError } from "@/app/components/learning/LoadError";
 import { ModuleCard } from "@/app/components/learning/ModuleCard";
 import { Button } from "@/app/components/ui/button";
