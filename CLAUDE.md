@@ -56,6 +56,10 @@ Copy `.env.example` to `.env` and set `VITE_API_BASE_URL` to the backend.
 - One exported component per file (ui primitive families excepted); keep files under ~150 lines.
 - Use `<Card>` for surfaces, `<StatGridCard>` for metric rows and `<Section>` for titled page sections.
 - Use `<Alert>` for persistent inline messages and `notify()` toasts for transient feedback.
+- Ask before irreversible actions with `<ConfirmDialog>` — never `window.confirm`. Return the mutation's promise from `onConfirm`; the dialog stays busy until it settles and stays open on failure. Other modals use the `dialog.tsx` family and always include a `DialogTitle`.
+- Use `<Tabs>` for switchable panels and `<Breadcrumbs>` (in `ui/`) for hierarchy. Form controls (`Input`, `Textarea`, `Select`, `Checkbox`) are styled native elements, so `register` works unchanged.
+- Show statuses with `<StatusBadge tone label>`. Each domain maps its backend statuses to a tone in its own module; the label always states the status in words.
+- A busy button gets `aria-busy` and `<Spinner decorative />`, so it keeps its name while loading.
 - Every screen that fetches data renders exactly one of: `<PageSkeleton>` (or a layout-shaped `<Skeleton>`) while pending, `<ErrorState error onRetry={refetch}>` on failure, `<EmptyState>` when there is nothing to show. `ErrorState` picks copy from the failure (404, 403, offline, server) and offers a retry only where one can help. Learning pages use `<LoadError>`, which adds the link back to the catalog.
 - Query failures are shown inline, so their requests pass `silent: true`; mutation failures rely on the central `api:error` toast.
 - List screens use `<DataTable>` from `ui/data-table` with columns defined in a `<feature>Columns.tsx` file; it switches to stacked cards below `md`, so set `mobileRole` on columns where the default placement is wrong. With no rows it renders `<EmptyState>` in place of the grid — pass `emptyTitle`/`emptyDescription`, or your own `emptyState` node.

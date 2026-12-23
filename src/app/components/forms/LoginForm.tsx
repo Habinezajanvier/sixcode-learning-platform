@@ -64,9 +64,10 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         variant="ink"
         size="lg"
         disabled={isPending}
+        aria-busy={isPending}
         className="mt-1 w-full"
       >
-        {isPending && <Spinner className="text-current" />}
+        {isPending && <Spinner decorative className="text-current" />}
         Sign in
       </Button>
     </form>

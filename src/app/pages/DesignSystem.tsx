@@ -4,7 +4,10 @@ import { CodeEditorShowcase } from "@/app/components/designSystem/CodeEditorShow
 import { ColorSwatches } from "@/app/components/designSystem/ColorSwatches";
 import { ComponentShowcase } from "@/app/components/designSystem/ComponentShowcase";
 import { DataTableShowcase } from "@/app/components/designSystem/DataTableShowcase";
+import { DialogShowcase } from "@/app/components/designSystem/DialogShowcase";
 import { FeedbackShowcase } from "@/app/components/designSystem/FeedbackShowcase";
+import { FormControlsShowcase } from "@/app/components/designSystem/FormControlsShowcase";
+import { NavigationShowcase } from "@/app/components/designSystem/NavigationShowcase";
 import { TypographyScale } from "@/app/components/designSystem/TypographyScale";
 import { Section } from "@/app/components/ui/section";
 import { Typography } from "@/app/components/ui/typography";
@@ -37,6 +40,27 @@ export function DesignSystem() {
 
       <Section title="Components">
         <ComponentShowcase />
+      </Section>
+
+      <Section
+        title="Form controls"
+        description="Native elements styled to match Input, so react-hook-form's register works unchanged."
+      >
+        <FormControlsShowcase />
+      </Section>
+
+      <Section
+        title="Navigation and status"
+        description="Breadcrumbs, tabs and status badges. Status tones carry meaning; the label always says it in words."
+      >
+        <NavigationShowcase />
+      </Section>
+
+      <Section
+        title="Dialogs"
+        description="Focus-trapped modals. Confirm dialogs open on Cancel and stay busy while an async action runs."
+      >
+        <DialogShowcase />
       </Section>
 
       <Section title="Cards" description="Surface containers and metric cards.">

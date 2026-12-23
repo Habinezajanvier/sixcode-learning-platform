@@ -1,5 +1,5 @@
 import { useParams } from "react-router";
-import { Breadcrumbs } from "@/app/components/learning/Breadcrumbs";
+import { Breadcrumbs } from "@/app/components/ui/breadcrumbs";
 import { CompletionMeter } from "@/app/components/learning/CompletionMeter";
 import { CourseCard } from "@/app/components/learning/CourseCard";
 import { DifficultyBadge } from "@/app/components/learning/DifficultyBadge";
