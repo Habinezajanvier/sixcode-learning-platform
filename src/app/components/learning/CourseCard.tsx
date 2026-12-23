@@ -1,8 +1,10 @@
 import { BookOpen, Code2 } from "lucide-react";
 import { Link } from "react-router";
 import { Card, CardContent } from "@/app/components/ui/card";
+import { StatusBadge } from "@/app/components/ui/status-badge";
 import { Typography } from "@/app/components/ui/typography";
 import { learnPaths, pluralize } from "@/app/lib/learning";
+import { courseStatus } from "@/app/lib/progress";
 import { CompletionMeter } from "./CompletionMeter";
 import { MetaItem } from "./MetaItem";
 
@@ -23,7 +25,10 @@ export function CourseCard({ course, progress, step }: CourseCardProps) {
             {String(step).padStart(2, "0")}
           </span>
           <div className="min-w-0 flex-1 space-y-3">
-            <Typography variant="h4">{course.title}</Typography>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <Typography variant="h4">{course.title}</Typography>
+              {progress && <StatusBadge {...courseStatus(progress)} />}
+            </div>
             {course.description && (
               <Typography variant="small" className="text-muted-foreground">
                 {course.description}

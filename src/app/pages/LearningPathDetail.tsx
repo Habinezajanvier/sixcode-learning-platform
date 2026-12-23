@@ -1,7 +1,7 @@
 import { useParams } from "react-router";
 import { Breadcrumbs } from "@/app/components/ui/breadcrumbs";
-import { CompletionMeter } from "@/app/components/learning/CompletionMeter";
 import { CourseCard } from "@/app/components/learning/CourseCard";
+import { EnrollmentPanel } from "@/app/components/learning/EnrollmentPanel";
 import { DifficultyBadge } from "@/app/components/learning/DifficultyBadge";
 import { LoadError } from "@/app/components/learning/LoadError";
 import { EmptyState } from "@/app/components/ui/empty-state";
@@ -22,7 +22,7 @@ export function LearningPathDetail() {
     isUuid(pathId),
   );
   // Progress decorates the page; if it fails, the courses still show without it.
-  const { data: progress } = useLearningPathProgress(pathId);
+  const progress = useLearningPathProgress(pathId);
 
   const error = !isUuid(pathId)
     ? notFound("Learning path")
@@ -42,7 +42,7 @@ export function LearningPathDetail() {
   if (!path.data || !courses.data) return <PageSkeleton />;
 
   const courseProgress = (id: string) =>
-    progress?.courses.find((course) => course.courseId === id);
+    progress.data?.courses.find((course) => course.courseId === id);
 
   return (
     <div className="space-y-12">
@@ -53,7 +53,7 @@ export function LearningPathDetail() {
             { label: path.data.title },
           ]}
         />
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-2xl space-y-4">
             <DifficultyBadge difficulty={path.data.difficulty} />
             <Typography variant="h1">{path.data.title}</Typography>
@@ -61,9 +61,13 @@ export function LearningPathDetail() {
               <Typography variant="lead">{path.data.description}</Typography>
             )}
           </div>
-          {progress && (
-            <CompletionMeter progress={progress} className="w-full lg:w-72" />
-          )}
+          <EnrollmentPanel
+            path={path.data}
+            progress={progress.data}
+            isPending={progress.isPending}
+            onRetry={() => void progress.refetch()}
+            className="w-full shrink-0 lg:w-80"
+          />
         </div>
       </div>
 

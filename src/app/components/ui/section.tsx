@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Separator } from "@/app/components/ui/separator";
 
 interface SectionProps {
@@ -14,11 +15,15 @@ export function Section({
   action,
   children,
 }: SectionProps) {
+  const headingId = useId();
   return (
-    <section className="space-y-6">
+    <section aria-labelledby={headingId} className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
-          <h2 className="font-sans text-2xl font-semibold tracking-tight text-foreground">
+          <h2
+            id={headingId}
+            className="font-sans text-2xl font-semibold tracking-tight text-foreground"
+          >
             {title}
           </h2>
           {description && (
