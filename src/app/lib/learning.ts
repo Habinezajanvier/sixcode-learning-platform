@@ -56,6 +56,13 @@ export function completedLessonIds(rows: ILessonProgress[]): Set<string> {
   );
 }
 
+/** Each opened lesson's status, by lesson id; lessons never opened are absent. */
+export function lessonStatuses(
+  rows: ILessonProgress[],
+): Map<string, LessonProgressStatus> {
+  return new Map(rows.map((row) => [row.lessonId, row.status]));
+}
+
 /** The first unfinished lesson in reading order, or the first lesson once all are done. */
 export function nextLesson(
   outline: ICourseOutline,
@@ -65,15 +72,29 @@ export function nextLesson(
   return lessons.find((l) => !completed.has(l.id)) ?? lessons[0];
 }
 
-/** Where a lesson sits in its course: its module and its reading-order neighbours. */
+/**
+ * Where a lesson sits in its course: its module (and that module's one-based
+ * number), its reading-order neighbours, and the module the next lesson opens
+ * when it crosses a module boundary.
+ */
 export function lessonContext(outline: ICourseOutline, lessonId: string) {
   const lessons = outline.modules.flatMap((m) => m.lessons);
   const index = lessons.findIndex((l) => l.id === lessonId);
+  const moduleOf = (lesson?: ILessonSummary) =>
+    lesson &&
+    outline.modules.findIndex((m) => m.lessons.some((l) => l.id === lesson.id));
+  const moduleIndex = moduleOf(lessons[index]) ?? -1;
+  const next = index >= 0 ? lessons[index + 1] : undefined;
+  const nextModuleIndex = moduleOf(next) ?? -1;
+
   return {
-    module: outline.modules.find((m) =>
-      m.lessons.some((l) => l.id === lessonId),
-    ),
+    module: outline.modules[moduleIndex],
+    moduleNumber: moduleIndex >= 0 ? moduleIndex + 1 : undefined,
     previous: index > 0 ? lessons[index - 1] : undefined,
-    next: index >= 0 ? lessons[index + 1] : undefined,
+    next,
+    nextModule:
+      nextModuleIndex !== moduleIndex
+        ? outline.modules[nextModuleIndex]
+        : undefined,
   };
 }
