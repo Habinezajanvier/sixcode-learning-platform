@@ -20,7 +20,7 @@ export function LoadError({ error, entity, onRetry }: LoadErrorProps) {
       onRetry={onRetry}
       action={
         <Button asChild variant="neutral">
-          <Link to={learnPaths.index()}>
+          <Link to={learnPaths.catalog()}>
             <ArrowLeft />
             All learning paths
           </Link>

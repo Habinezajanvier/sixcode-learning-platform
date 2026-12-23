@@ -57,6 +57,10 @@ export const routes: RouteObject[] = [
                 children: [
                   {
                     index: true,
+                    lazy: page(() => import("./pages/Dashboard"), "Dashboard"),
+                  },
+                  {
+                    path: "paths",
                     lazy: page(
                       () => import("./pages/LearningPaths"),
                       "LearningPaths",

@@ -8,6 +8,37 @@ import { useNotification } from "@/app/context/notificationContext";
 
 const keys = queryKeys.progress;
 
+/** The learner's enrollments, most recently active first. */
+export function useEnrollments() {
+  return useQuery({
+    queryKey: keys.enrollments(),
+    queryFn: ({ signal }) => api.progress.enrollments(queryRequest({ signal })),
+    select: (res) => res.data,
+  });
+}
+
+/** Every lesson the learner has opened or completed, across the catalog. */
+export function useLessonProgress() {
+  const scope = {};
+  return useQuery({
+    queryKey: keys.lessons(scope),
+    queryFn: ({ signal }) =>
+      api.progress.lessons(scope, queryRequest({ signal })),
+    select: (res) => res.data,
+  });
+}
+
+/** Every exercise the learner has attempted, across the catalog. */
+export function useExerciseProgress() {
+  const scope = {};
+  return useQuery({
+    queryKey: keys.exercises(scope),
+    queryFn: ({ signal }) =>
+      api.progress.exercises(scope, queryRequest({ signal })),
+    select: (res) => res.data,
+  });
+}
+
 /** The learner's totals for a path, with a per-course breakdown. */
 export function useLearningPathProgress(id: string | undefined) {
   return useQuery({
@@ -41,7 +72,7 @@ export function useCompletedLessons(courseId: string | undefined) {
   });
 }
 
-/** Marks a lesson complete. Counts appear on paths, courses and modules, so all progress refetches. */
+/** Marks a lesson complete. Counts appear on paths, courses, modules and the dashboard, so all of them refetch. */
 export function useCompleteLesson() {
   const queryClient = useQueryClient();
   const { notify } = useNotification();
@@ -51,6 +82,9 @@ export function useCompleteLesson() {
       api.progress.updateLesson(lessonId, "completed"),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: keys.all() });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.dashboard.all(),
+      });
       notify("Lesson marked complete", "success");
     },
   });
