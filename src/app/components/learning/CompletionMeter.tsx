@@ -1,31 +1,35 @@
 import { Progress } from "@/app/components/ui/progress";
 import { Typography } from "@/app/components/ui/typography";
-import { completionPercent } from "@/app/lib/learning";
+import { pluralize } from "@/app/lib/learning";
 
 interface CompletionMeterProps {
-  completed: number;
-  total: number;
+  /** Backend-computed totals; the percentage is shown as given, never recomputed. */
+  progress: IProgressSummary;
   className?: string;
 }
 
-export function CompletionMeter({
-  completed,
-  total,
-  className,
-}: CompletionMeterProps) {
-  const percent = completionPercent(completed, total);
+export function CompletionMeter({ progress, className }: CompletionMeterProps) {
+  const {
+    completedLessons,
+    totalLessons,
+    passedExercises,
+    totalExercises,
+    percentage,
+  } = progress;
 
   return (
     <div className={className}>
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <Typography variant="caption">
-          {completed} of {total} lessons
+          {completedLessons}/{pluralize(totalLessons, "lesson")}
+          {totalExercises > 0 &&
+            ` · ${passedExercises}/${pluralize(totalExercises, "exercise")}`}
         </Typography>
         <Typography variant="mono" className="text-xs">
-          {percent}%
+          {percentage}%
         </Typography>
       </div>
-      <Progress value={percent} label={`${percent}% of lessons complete`} />
+      <Progress value={percentage} label={`${percentage}% complete`} />
     </div>
   );
 }

@@ -3,11 +3,11 @@ import { Button } from "@/app/components/ui/button";
 
 interface FileTabsProps {
   files: IExerciseFile[];
-  activeFile: string;
-  onSelect: (name: string) => void;
+  activePath: string;
+  onSelect: (path: string) => void;
 }
 
-export function FileTabs({ files, activeFile, onSelect }: FileTabsProps) {
+export function FileTabs({ files, activePath, onSelect }: FileTabsProps) {
   return (
     <div
       role="tablist"
@@ -16,17 +16,17 @@ export function FileTabs({ files, activeFile, onSelect }: FileTabsProps) {
     >
       {files.map((file) => (
         <Button
-          key={file.name}
+          key={file.id}
           role="tab"
-          aria-selected={file.name === activeFile}
+          aria-selected={file.filePath === activePath}
           size="sm"
-          variant={file.name === activeFile ? "secondary" : "ghost"}
+          variant={file.filePath === activePath ? "secondary" : "ghost"}
           className="font-mono text-xs"
-          onClick={() => onSelect(file.name)}
+          onClick={() => onSelect(file.filePath)}
         >
           <FileCode2 />
-          {file.name}
-          {file.readOnly && (
+          {file.filePath}
+          {file.isReadOnly && (
             <Lock
               className="size-3 text-muted-foreground"
               aria-label="Read-only"

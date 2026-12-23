@@ -82,6 +82,9 @@ function applyRetryInterceptor(instance: AxiosInstance) {
       // An AppError here comes from the 401 handler, which already reported it and
       // has no config to replay.
       if (isAppError(error)) return Promise.reject(error);
+      // A cancelled request was abandoned on purpose (the query unmounted or was
+      // superseded): replaying or reporting it would be wrong.
+      if (axios.isCancel(error)) return Promise.reject(error);
 
       const request = error.config as InternalAxiosRequestConfig & {
         _retryCount?: number;

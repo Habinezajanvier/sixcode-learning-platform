@@ -10,9 +10,6 @@ export interface RunResult {
   durationMs: number;
 }
 
-/** Languages the browser can execute; the rest wait for the execution service. */
-export const RUNNABLE_LANGUAGES: readonly CodeLanguage[] = ["javascript"];
-
 const TIMEOUT_MS = 3000;
 
 // Runs inside the worker: forwards console calls and reports when the code finishes.

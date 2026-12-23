@@ -4,7 +4,6 @@ import { Button } from "@/app/components/ui/button";
 import { Typography } from "@/app/components/ui/typography";
 import { cn } from "@/app/components/ui/utils";
 import type { ConsoleLevel, RunResult } from "@/app/lib/codeRunner";
-import { LANGUAGE_LABELS } from "@/app/lib/learning";
 
 const LEVEL_CLASS: Record<ConsoleLevel, string> = {
   log: "text-foreground",
@@ -14,7 +13,8 @@ const LEVEL_CLASS: Record<ConsoleLevel, string> = {
 };
 
 interface ConsolePanelProps {
-  language: CodeLanguage;
+  /** Display name of the exercise language, e.g. "Python 3.12". */
+  languageName: string;
   canRun: boolean;
   result: RunResult | null;
   onClear: () => void;
@@ -22,7 +22,7 @@ interface ConsolePanelProps {
 }
 
 export function ConsolePanel({
-  language,
+  languageName,
   canRun,
   result,
   onClear,
@@ -58,9 +58,12 @@ export function ConsolePanel({
         className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-[13px] leading-6"
       >
         {!canRun ? (
-          <Alert variant="info" title="Running code is coming soon">
-            {LANGUAGE_LABELS[language]} runs on the execution service, which
-            arrives with the backend. Your work is saved in this browser.
+          <Alert
+            variant="info"
+            title="Run isn't available for this language yet"
+          >
+            {languageName} runs on the server, which arrives with submissions.
+            Your work is saved in this browser.
           </Alert>
         ) : !result ? (
           <p className="font-mono text-muted-foreground">

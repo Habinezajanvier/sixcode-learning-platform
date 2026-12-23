@@ -1,19 +1,11 @@
-/** Display names for exercise and snippet languages. */
-export const LANGUAGE_LABELS: Record<CodeLanguage, string> = {
-  javascript: "JavaScript",
-  typescript: "TypeScript",
-  python: "Python",
-  sql: "SQL",
-};
-
 /** URL builders for the learning section, so links and route patterns stay in step. */
 export const learnPaths = {
   index: () => "/learn",
-  path: (slug: string) => `/learn/paths/${slug}`,
-  course: (slug: string) => `/learn/courses/${slug}`,
-  lesson: (courseSlug: string, lessonSlug: string) =>
-    `/learn/courses/${courseSlug}/lessons/${lessonSlug}`,
-  exercise: (id: number) => `/learn/exercises/${id}`,
+  path: (id: string) => `/learn/paths/${id}`,
+  course: (id: string) => `/learn/courses/${id}`,
+  lesson: (courseId: string, lessonId: string) =>
+    `/learn/courses/${courseId}/lessons/${lessonId}`,
+  exercise: (id: string) => `/learn/exercises/${id}`,
 };
 
 /** A count with its noun, pluralised with a trailing "s" — "1 module", "2 modules". */
@@ -21,13 +13,66 @@ export function pluralize(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-/** Share of lessons completed, as a whole percentage; 0 when there are none. */
-export function completionPercent(completed: number, total: number): number {
-  return total === 0 ? 0 : Math.round((completed / total) * 100);
+const LANGUAGE_NAMES: Record<string, string> = {
+  javascript: "JavaScript",
+  typescript: "TypeScript",
+  python: "Python",
+  sql: "SQL",
+  java: "Java",
+  c: "C",
+  cpp: "C++",
+  csharp: "C#",
+  go: "Go",
+  html: "HTML",
+  css: "CSS",
+};
+
+/**
+ * Display name for an execution profile's language, e.g. "Python 3.12". Profiles
+ * name languages freely, so unknown ones are shown capitalised rather than hidden.
+ */
+export function languageLabel(language: string, version?: string | null) {
+  const name =
+    LANGUAGE_NAMES[language.toLowerCase()] ??
+    language.charAt(0).toUpperCase() + language.slice(1);
+  return version ? `${name} ${version}` : name;
+}
+
+/** A module with its lessons in reading order. */
+export interface IModuleOutline extends IModule {
+  lessons: ILessonSummary[];
+}
+
+/** A course with every module's lessons — composed client-side from several endpoints. */
+export interface ICourseOutline extends ICourseDetail {
+  modules: IModuleOutline[];
+}
+
+/** Ids of the lessons the learner has completed; opened-only lessons do not count. */
+export function completedLessonIds(rows: ILessonProgress[]): Set<string> {
+  return new Set(
+    rows.filter((row) => row.status === "completed").map((row) => row.lessonId),
+  );
 }
 
 /** The first unfinished lesson in reading order, or the first lesson once all are done. */
-export function nextLesson(course: ICourseDetail): ILessonSummary | undefined {
-  const lessons = course.modules.flatMap((m) => m.lessons);
-  return lessons.find((l) => !l.completed) ?? lessons[0];
+export function nextLesson(
+  outline: ICourseOutline,
+  completed: Set<string>,
+): ILessonSummary | undefined {
+  const lessons = outline.modules.flatMap((m) => m.lessons);
+  return lessons.find((l) => !completed.has(l.id)) ?? lessons[0];
+}
+
+/** Where a lesson sits in its course: its module and its reading-order neighbours. */
+export function lessonContext(outline: ICourseOutline, lessonId: string) {
+  const lessons = outline.modules.flatMap((m) => m.lessons);
+  const index = lessons.findIndex((l) => l.id === lessonId);
+  return {
+    module: outline.modules.find((m) =>
+      m.lessons.some((l) => l.id === lessonId),
+    ),
+    previous: index > 0 ? lessons[index - 1] : undefined,
+    next: index >= 0 ? lessons[index + 1] : undefined,
+  };
 }

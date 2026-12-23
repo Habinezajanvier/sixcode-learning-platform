@@ -3,23 +3,17 @@ import { ExerciseIde } from "@/app/components/ide/ExerciseIde";
 import { LoadError } from "@/app/components/learning/LoadError";
 import { Skeleton } from "@/app/components/ui/skeleton";
 import { useExercise } from "@/app/hooks/learning.hooks";
-
-const INVALID_ID: AppError = {
-  code: "NOT_FOUND",
-  message: "Exercise not found",
-  statusCode: 404,
-};
+import { isUuid, notFound } from "@/app/lib/ids";
 
 export function Exercise() {
   const { exerciseId } = useParams();
-  const id = Number(exerciseId);
-  const { data: exercise, error, isPending, refetch } = useExercise(id);
+  const { data: exercise, error, isPending, refetch } = useExercise(exerciseId);
 
-  if (!Number.isInteger(id) || error) {
+  if (!isUuid(exerciseId) || error) {
     return (
       <div className="m-auto w-full max-w-xl p-6">
         <LoadError
-          error={error ?? INVALID_ID}
+          error={error ?? notFound("Exercise")}
           entity="exercise"
           onRetry={refetch}
         />

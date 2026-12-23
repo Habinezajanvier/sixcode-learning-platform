@@ -63,21 +63,21 @@ export const routes: RouteObject[] = [
                     ),
                   },
                   {
-                    path: "paths/:pathSlug",
+                    path: "paths/:pathId",
                     lazy: page(
                       () => import("./pages/LearningPathDetail"),
                       "LearningPathDetail",
                     ),
                   },
                   {
-                    path: "courses/:courseSlug",
+                    path: "courses/:courseId",
                     lazy: page(
                       () => import("./pages/CourseDetail"),
                       "CourseDetail",
                     ),
                   },
                   {
-                    path: "courses/:courseSlug/lessons/:lessonSlug",
+                    path: "courses/:courseId/lessons/:lessonId",
                     lazy: page(
                       () => import("./pages/LessonDetail"),
                       "LessonDetail",
