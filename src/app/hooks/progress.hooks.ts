@@ -89,3 +89,41 @@ export function useCompleteLesson() {
     },
   });
 }
+
+/** Joining or leaving a path changes enrollments, path progress and the dashboard. */
+function useInvalidateEnrollment() {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: keys.all() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all() });
+  };
+}
+
+/** Enrolls the learner in a published path; joining again reactivates a path they left. */
+export function useEnroll() {
+  const invalidate = useInvalidateEnrollment();
+  const { notify } = useNotification();
+
+  return useMutation({
+    mutationFn: (learningPathId: string) => api.progress.enroll(learningPathId),
+    onSuccess: () => {
+      invalidate();
+      notify("You've joined this learning path", "success");
+    },
+  });
+}
+
+/** Leaves a path. Lesson and exercise progress stay, so rejoining picks up where the learner was. */
+export function useLeavePath() {
+  const invalidate = useInvalidateEnrollment();
+  const { notify } = useNotification();
+
+  return useMutation({
+    mutationFn: (learningPathId: string) =>
+      api.progress.dropEnrollment(learningPathId),
+    onSuccess: () => {
+      invalidate();
+      notify("You've left this learning path", "success");
+    },
+  });
+}
