@@ -7,7 +7,7 @@ import { LessonContent } from "@/app/components/learning/LessonContent";
 import { LessonFooter } from "@/app/components/learning/LessonFooter";
 import { LoadError } from "@/app/components/learning/LoadError";
 import { MetaItem } from "@/app/components/learning/MetaItem";
-import { PageSkeleton } from "@/app/components/learning/PageSkeleton";
+import { PageSkeleton } from "@/app/components/ui/page-skeleton";
 import { Section } from "@/app/components/ui/section";
 import { Typography } from "@/app/components/ui/typography";
 import { useLesson } from "@/app/hooks/learning.hooks";
@@ -15,7 +15,12 @@ import { learnPaths } from "@/app/lib/learning";
 
 export function LessonDetail() {
   const { courseSlug = "", lessonSlug = "" } = useParams();
-  const { data: lesson, error, isPending } = useLesson(courseSlug, lessonSlug);
+  const {
+    data: lesson,
+    error,
+    isPending,
+    refetch,
+  } = useLesson(courseSlug, lessonSlug);
 
   return (
     <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] xl:gap-16">
@@ -32,7 +37,7 @@ export function LessonDetail() {
         {isPending ? (
           <PageSkeleton />
         ) : error ? (
-          <LoadError error={error} entity="lesson" />
+          <LoadError error={error} entity="lesson" onRetry={refetch} />
         ) : (
           <div className="space-y-10">
             <div className="space-y-4">

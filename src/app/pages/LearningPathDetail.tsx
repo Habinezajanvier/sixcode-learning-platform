@@ -6,7 +6,7 @@ import { CourseCard } from "@/app/components/learning/CourseCard";
 import { DifficultyBadge } from "@/app/components/learning/DifficultyBadge";
 import { LoadError } from "@/app/components/learning/LoadError";
 import { MetaItem } from "@/app/components/learning/MetaItem";
-import { PageSkeleton } from "@/app/components/learning/PageSkeleton";
+import { PageSkeleton } from "@/app/components/ui/page-skeleton";
 import { Section } from "@/app/components/ui/section";
 import { Typography } from "@/app/components/ui/typography";
 import { useLearningPath } from "@/app/hooks/learning.hooks";
@@ -14,10 +14,11 @@ import { learnPaths, pluralize } from "@/app/lib/learning";
 
 export function LearningPathDetail() {
   const { pathSlug = "" } = useParams();
-  const { data: path, error, isPending } = useLearningPath(pathSlug);
+  const { data: path, error, isPending, refetch } = useLearningPath(pathSlug);
 
   if (isPending) return <PageSkeleton />;
-  if (error) return <LoadError error={error} entity="learning path" />;
+  if (error)
+    return <LoadError error={error} entity="learning path" onRetry={refetch} />;
 
   return (
     <div className="space-y-12">

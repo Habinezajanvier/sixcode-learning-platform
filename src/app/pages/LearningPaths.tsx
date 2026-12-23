@@ -1,11 +1,11 @@
-import { PageSkeleton } from "@/app/components/learning/PageSkeleton";
+import { PageSkeleton } from "@/app/components/ui/page-skeleton";
 import { LoadError } from "@/app/components/learning/LoadError";
 import { PathCard } from "@/app/components/learning/PathCard";
 import { Typography } from "@/app/components/ui/typography";
 import { useLearningPaths } from "@/app/hooks/learning.hooks";
 
 export function LearningPaths() {
-  const { data: paths, error, isPending } = useLearningPaths();
+  const { data: paths, error, isPending, refetch } = useLearningPaths();
 
   return (
     <div className="space-y-10">
@@ -20,7 +20,7 @@ export function LearningPaths() {
       {isPending ? (
         <PageSkeleton />
       ) : error ? (
-        <LoadError error={error} entity="catalog" />
+        <LoadError error={error} entity="catalog" onRetry={refetch} />
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           {paths.map((path) => (

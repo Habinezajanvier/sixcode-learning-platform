@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type MouseEvent } from "react";
+import { useMemo, useState, type MouseEvent } from "react";
 import { cn } from "@/app/components/ui/utils";
 import { EmptyState } from "@/app/components/ui/empty-state";
 import { Pagination } from "@/app/components/ui/pagination";
@@ -74,9 +74,13 @@ export function DataTable<TData>({
     new Set(),
   );
 
-  useEffect(() => {
+  // Indices point into the old rows, so a new page of data clears the selection
+  // during render rather than after a stale frame.
+  const [selectionData, setSelectionData] = useState(data);
+  if (selectionData !== data) {
+    setSelectionData(data);
     setSelectedIndices(new Set());
-  }, [data]);
+  }
 
   const allSelected =
     displayData.length > 0 && selectedIndices.size === displayData.length;
