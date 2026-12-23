@@ -1,6 +1,7 @@
 import { Clock } from "lucide-react";
 import { useParams } from "react-router";
 import { Breadcrumbs } from "@/app/components/ui/breadcrumbs";
+import { CourseOutlineDialog } from "@/app/components/learning/CourseOutlineDialog";
 import { CourseSidebar } from "@/app/components/learning/CourseSidebar";
 import { ExerciseCard } from "@/app/components/learning/ExerciseCard";
 import { LessonContent } from "@/app/components/learning/LessonContent";
@@ -17,21 +18,21 @@ import {
   useLesson,
 } from "@/app/hooks/learning.hooks";
 import {
-  useCompletedLessons,
   useCourseProgress,
+  useLessonStatuses,
 } from "@/app/hooks/progress.hooks";
 import { isUuid, notFound } from "@/app/lib/ids";
 import { learnPaths, lessonContext } from "@/app/lib/learning";
 import { MAX_PAGE_SIZE } from "@/app/lib/api/request";
 
-const NONE = new Set<string>();
+const NO_STATUSES = new Map<string, LessonProgressStatus>();
 
 export function LessonDetail() {
   const { courseId = "", lessonId } = useParams();
   const lesson = useLesson(lessonId);
   const outline = useCourseOutline(courseId);
   const { data: progress } = useCourseProgress(courseId);
-  const { data: completed = NONE } = useCompletedLessons(courseId);
+  const { data: statuses = NO_STATUSES } = useLessonStatuses(courseId);
   const { data: exercises } = useExercises(
     { lessonId, limit: MAX_PAGE_SIZE },
     isUuid(lessonId),
@@ -51,7 +52,7 @@ export function LessonDetail() {
           {outline.data ? (
             <CourseSidebar
               outline={outline.data}
-              completed={completed}
+              statuses={statuses}
               progress={progress}
               activeLessonId={lessonId ?? ""}
             />
@@ -80,6 +81,21 @@ export function LessonDetail() {
                   ...(context?.module ? [{ label: context.module.title }] : []),
                 ]}
               />
+              {outline.data && (
+                <div className="lg:hidden">
+                  <CourseOutlineDialog
+                    outline={outline.data}
+                    statuses={statuses}
+                    progress={progress}
+                    activeLessonId={lesson.data.id}
+                  />
+                </div>
+              )}
+              {context?.moduleNumber && (
+                <Typography variant="overline" className="font-mono">
+                  Module {context.moduleNumber}
+                </Typography>
+              )}
               <Typography variant="h1">{lesson.data.title}</Typography>
               {lesson.data.estimatedDuration !== null && (
                 <MetaItem icon={Clock}>
@@ -109,9 +125,10 @@ export function LessonDetail() {
             <LessonFooter
               courseId={courseId}
               lessonId={lesson.data.id}
-              completed={completed.has(lesson.data.id)}
+              completed={statuses.get(lesson.data.id) === "completed"}
               previous={context?.previous}
               next={context?.next}
+              nextModule={context?.nextModule}
             />
           </div>
         )}

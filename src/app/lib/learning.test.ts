@@ -37,13 +37,21 @@ describe("learning helpers", () => {
     expect(context.module?.title).toBe("Basics");
     expect(context.previous?.id).toBe("a");
     expect(context.next?.id).toBe("c");
+    expect(context.moduleNumber).toBe(1);
+    expect(context.nextModule?.id).toBe(outline.modules[1].id);
+  });
+
+  it("reports no module change between lessons of the same module", () => {
+    expect(lessonContext(outline, "a").nextModule).toBeUndefined();
   });
 
   it("has no neighbours for a lesson outside the course", () => {
     expect(lessonContext(outline, "zzz")).toEqual({
       module: undefined,
+      moduleNumber: undefined,
       previous: undefined,
       next: undefined,
+      nextModule: undefined,
     });
   });
 

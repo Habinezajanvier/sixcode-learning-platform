@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  courseStatus,
+  progressStatus,
   enrollmentStatus,
   isEnrolled,
+  lessonStatus,
   nextCourse,
 } from "./progress";
 
@@ -32,11 +33,19 @@ describe("isEnrolled", () => {
   });
 });
 
-describe("courseStatus", () => {
+describe("progressStatus", () => {
   it("reads the backend percentage", () => {
-    expect(courseStatus(summary(0)).label).toBe("Not started");
-    expect(courseStatus(summary(40)).label).toBe("In progress");
-    expect(courseStatus(summary(100)).label).toBe("Completed");
+    expect(progressStatus(summary(0)).label).toBe("Not started");
+    expect(progressStatus(summary(40)).label).toBe("In progress");
+    expect(progressStatus(summary(100)).label).toBe("Completed");
+  });
+});
+
+describe("lessonStatus", () => {
+  it("treats a lesson without a progress row as not started", () => {
+    expect(lessonStatus(undefined).label).toBe("Not started");
+    expect(lessonStatus("in_progress").label).toBe("In progress");
+    expect(lessonStatus("completed").label).toBe("Completed");
   });
 });
 

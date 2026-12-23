@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "@/app/lib/api";
 import { queryRequest } from "@/app/lib/api/request";
 import { isUuid } from "@/app/lib/ids";
-import { completedLessonIds } from "@/app/lib/learning";
+import { completedLessonIds, lessonStatuses } from "@/app/lib/learning";
 import { queryKeys } from "@/app/lib/queryKeys";
 import { useNotification } from "@/app/context/notificationContext";
 
@@ -68,6 +68,18 @@ export function useCompletedLessons(courseId: string | undefined) {
     queryFn: ({ signal }) =>
       api.progress.lessons(scope, queryRequest({ signal })),
     select: (res) => completedLessonIds(res.data),
+    enabled: isUuid(courseId),
+  });
+}
+
+/** Each opened lesson's status in a course; shares its request with `useCompletedLessons`. */
+export function useLessonStatuses(courseId: string | undefined) {
+  const scope = { courseId };
+  return useQuery({
+    queryKey: keys.lessons(scope),
+    queryFn: ({ signal }) =>
+      api.progress.lessons(scope, queryRequest({ signal })),
+    select: (res) => lessonStatuses(res.data),
     enabled: isUuid(courseId),
   });
 }

@@ -23,11 +23,20 @@ export function isEnrolled(enrollment: IEnrollment | null | undefined) {
   return enrollment?.status === "active" || enrollment?.status === "completed";
 }
 
-/** A course's state, read from the backend's percentage. */
-export function courseStatus(progress: IProgressSummary): StatusView {
+/** A course's or module's state, read from the backend's percentage. */
+export function progressStatus(progress: IProgressSummary): StatusView {
   if (progress.percentage >= 100)
     return { tone: "success", label: "Completed" };
   if (progress.percentage > 0) return { tone: "info", label: "In progress" };
+  return { tone: "neutral", label: "Not started" };
+}
+
+/** A lesson's state; no progress row means the learner hasn't opened it. */
+export function lessonStatus(
+  status: LessonProgressStatus | undefined,
+): StatusView {
+  if (status === "completed") return { tone: "success", label: "Completed" };
+  if (status === "in_progress") return { tone: "info", label: "In progress" };
   return { tone: "neutral", label: "Not started" };
 }
 

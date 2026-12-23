@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/app/components/ui/button";
+import { Spinner } from "@/app/components/ui/spinner";
 import { useCompleteLesson } from "@/app/hooks/progress.hooks";
 import { learnPaths } from "@/app/lib/learning";
 
@@ -10,6 +11,8 @@ interface LessonFooterProps {
   completed: boolean;
   previous?: ILessonSummary;
   next?: ILessonSummary;
+  /** Set when the next lesson opens a different module. */
+  nextModule?: IModule;
 }
 
 export function LessonFooter({
@@ -18,6 +21,7 @@ export function LessonFooter({
   completed,
   previous,
   next,
+  nextModule,
 }: LessonFooterProps) {
   const completeLesson = useCompleteLesson();
 
@@ -26,9 +30,10 @@ export function LessonFooter({
       <Button
         variant={completed ? "neutral" : "default"}
         disabled={completed || completeLesson.isPending}
+        aria-busy={completeLesson.isPending || undefined}
         onClick={() => completeLesson.mutate(lessonId)}
       >
-        <Check />
+        {completeLesson.isPending ? <Spinner decorative /> : <Check />}
         {completed ? "Completed" : "Mark as complete"}
       </Button>
 
@@ -41,7 +46,7 @@ export function LessonFooter({
             </Link>
           </Button>
         )}
-        <Button asChild variant="ink">
+        <Button asChild variant="ink" className="h-auto min-h-9 py-1.5">
           <Link
             to={
               next
@@ -49,7 +54,18 @@ export function LessonFooter({
                 : learnPaths.course(courseId)
             }
           >
-            {next ? "Next lesson" : "Back to course"}
+            <span className="flex flex-col items-start leading-tight">
+              {next && (
+                <span className="text-xs font-normal opacity-70">
+                  {nextModule
+                    ? `Next module: ${nextModule.title}`
+                    : "Next lesson"}
+                </span>
+              )}
+              <span className="max-w-56 truncate">
+                {next ? next.title : "Back to course"}
+              </span>
+            </span>
             <ArrowRight />
           </Link>
         </Button>
