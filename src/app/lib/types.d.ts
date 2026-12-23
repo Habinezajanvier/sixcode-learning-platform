@@ -11,16 +11,22 @@ interface IUser {
   permissions: string[];
 }
 
-interface IPaginationFilters {
-  page: number;
-  limit: number;
-}
-
 interface PaginationMeta {
   page: number;
   limit: number;
   total: number;
   totalPages: number;
+  hasNext: boolean;
+  hasPrevious: boolean;
+}
+
+/** Query string every paginated list endpoint accepts; `limit` is capped at 100. */
+interface ListQuery {
+  page?: number;
+  limit?: number;
+  orderBy?: string;
+  orderType?: "asc" | "desc";
+  search?: string;
 }
 
 interface ServerResponse<T> {
@@ -73,142 +79,213 @@ interface LoginPayload {
   password: string;
 }
 
-/* Learning content. Entities mirror the backend tables: each child row holds its
- * parent's id and a `position` that orders it among its siblings. */
+/* Learning content, as the backend serialises its TypeORM models: UUID ids, ISO
+ * timestamps, and a `position` ordering each child among its siblings. Fields the
+ * backend sends but learners must never rely on (assessment configuration) are
+ * deliberately left out. */
 
 type Difficulty = "beginner" | "intermediate" | "advanced";
+type PublicationStatus = "draft" | "published" | "archived";
+type LessonContentType = "markdown" | "video" | "interactive";
+type ExerciseType = "coding" | "project" | "debugging";
+type ExerciseVisibility = "public" | "contest_only";
+type RuntimeType = "container" | "browser";
+type ExecutionMode = "batch" | "interactive";
 
-type CodeLanguage = "javascript" | "typescript" | "python" | "sql";
+interface IEntity {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
-interface ILearningPath {
-  id: number;
-  slug: string;
+interface ILearningPath extends IEntity {
   title: string;
-  summary: string;
+  description: string | null;
   difficulty: Difficulty;
-  estimatedHours: number;
-  tags: string[];
+  status: PublicationStatus;
+}
+
+interface ICourse extends IEntity {
+  learningPathId: string;
+  title: string;
+  description: string | null;
+  position: number;
+  status: PublicationStatus;
+}
+
+interface IModule extends IEntity {
+  courseId: string;
+  title: string;
+  description: string | null;
   position: number;
 }
 
-interface ICourse {
-  id: number;
-  pathId: number;
-  slug: string;
+interface LearningPathQuery extends ListQuery {
+  status?: PublicationStatus;
+  difficulty?: Difficulty;
+}
+
+interface CourseQuery extends ListQuery {
+  learningPathId?: string;
+  status?: PublicationStatus;
+}
+
+interface ExerciseQuery extends ListQuery {
+  moduleId?: string;
+  lessonId?: string;
+  difficulty?: Difficulty;
+  exerciseType?: ExerciseType;
+}
+
+/** `GET /courses/:id` — the course with its modules in order. */
+interface ICourseDetail extends ICourse {
+  modules: IModule[];
+}
+
+/** A lesson as `GET /lessons` lists it: everything but the content. */
+interface ILessonSummary extends IEntity {
+  moduleId: string;
   title: string;
-  summary: string;
+  contentType: LessonContentType;
+  position: number;
+  /** Minutes. */
+  estimatedDuration: number | null;
+}
+
+interface ILesson extends ILessonSummary {
+  content: string | null;
+}
+
+interface IExerciseSample {
+  input: string;
+  output: string;
+  explanation?: string;
+}
+
+interface IExercise extends IEntity {
+  moduleId: string;
+  lessonId: string | null;
+  title: string;
+  description: string | null;
+  instructions: string | null;
+  inputDescription: string | null;
+  outputDescription: string | null;
+  samples: IExerciseSample[];
   difficulty: Difficulty;
-  estimatedHours: number;
+  exerciseType: ExerciseType;
+  maxScore: number;
+  /** Milliseconds. */
+  timeLimit: number | null;
+  /** Megabytes. */
+  memoryLimit: number | null;
   position: number;
+  status: PublicationStatus;
+  visibility: ExerciseVisibility;
 }
 
-interface IModule {
-  id: number;
-  courseId: number;
-  title: string;
-  summary: string;
-  position: number;
-}
-
-type LessonBlock =
-  | { type: "heading"; text: string }
-  | { type: "paragraph"; text: string }
-  | { type: "code"; language: CodeLanguage; code: string }
-  | {
-      type: "callout";
-      variant: "info" | "success" | "warning";
-      title?: string;
-      text: string;
-    };
-
-interface ILesson {
-  id: number;
-  moduleId: number;
-  /** Unique within its course. */
-  slug: string;
-  title: string;
-  durationMinutes: number;
-  content: LessonBlock[];
-  position: number;
-}
-
-interface IExerciseFile {
-  /** File name shown on the tab; unique within the exercise. */
+/** The learner-visible slice of an execution profile, as exercise detail embeds it. */
+interface IExecutionProfileSummary {
+  id: string;
   name: string;
-  language: CodeLanguage;
-  starterCode: string;
-  readOnly?: boolean;
+  runtimeType: RuntimeType;
+  language: string;
+  languageVersion: string | null;
+  executionMode: ExecutionMode;
+  entryPoint: string | null;
 }
 
-interface IExercise {
-  id: number;
-  lessonId: number;
-  title: string;
-  prompt: string;
-  instructions: string[];
-  hints: string[];
-  difficulty: Difficulty;
-  language: CodeLanguage;
-  /** Name of the file the runner executes. */
-  entryFile: string;
-  files: IExerciseFile[];
+/** One language an exercise can be solved in. */
+interface IExerciseLanguage extends IEntity {
+  exerciseId: string;
+  executionProfileId: string;
+  isDefault: boolean;
   position: number;
+  executionProfile: IExecutionProfileSummary;
 }
 
-/** A per-learner row: which lessons the signed-in learner has finished. */
-interface ILessonProgress {
-  lessonId: number;
-  completedAt: string;
+interface IExerciseFile extends IEntity {
+  exerciseId: string;
+  /** `null` for files shared by every language of the exercise. */
+  exerciseLanguageId: string | null;
+  /** Unique within its language (or among shared files). */
+  filePath: string;
+  /** Starter code. */
+  content: string;
+  /** Monaco language id; falls back to the language's profile when `null`. */
+  language: string | null;
+  isEntryPoint: boolean;
+  isReadOnly: boolean;
+  isRequired: boolean;
 }
 
-type EntityRef = { slug: string; title: string };
-
-interface ILearningPathSummary extends ILearningPath {
-  courseCount: number;
-  lessonCount: number;
-  completedLessonCount: number;
-}
-
-interface ICourseSummary extends ICourse {
-  moduleCount: number;
-  lessonCount: number;
-  exerciseCount: number;
-  completedLessonCount: number;
-}
-
-interface ILearningPathDetail extends ILearningPathSummary {
-  courses: ICourseSummary[];
-}
-
-interface ILessonSummary extends Omit<ILesson, "content"> {
-  exerciseCount: number;
-  completed: boolean;
-}
-
-interface IModuleDetail extends IModule {
-  lessons: ILessonSummary[];
-}
-
-interface ICourseDetail extends ICourseSummary {
-  path: EntityRef;
-  modules: IModuleDetail[];
-}
-
-type IExerciseSummary = Pick<
-  IExercise,
-  "id" | "title" | "prompt" | "difficulty" | "language"
->;
-
-interface ILessonDetail extends ILesson {
-  completed: boolean;
-  course: EntityRef;
-  module: Pick<IModule, "id" | "title">;
-  exercises: IExerciseSummary[];
-  previous: EntityRef | null;
-  next: EntityRef | null;
-}
-
+/** `GET /exercises/:id` — the exercise with its languages and starter files. */
 interface IExerciseDetail extends IExercise {
-  course: EntityRef;
-  lesson: EntityRef;
+  languages: IExerciseLanguage[];
+  files: IExerciseFile[];
+}
+
+/* Learner progress. Counts and percentages are computed by the backend; the
+ * frontend only displays them. */
+
+type EnrollmentStatus = "active" | "completed" | "dropped";
+type LessonProgressStatus = "in_progress" | "completed";
+type ExerciseProgressStatus = "attempted" | "passed";
+
+interface IProgressSummary {
+  totalLessons: number;
+  completedLessons: number;
+  totalExercises: number;
+  passedExercises: number;
+  /** Whole percent of lessons and exercises done. */
+  percentage: number;
+}
+
+interface IEnrollment extends IEntity {
+  learnerReference: string;
+  learningPathId: string;
+  status: EnrollmentStatus;
+  enrolledAt: string;
+  lastActivityAt: string | null;
+  completedAt: string | null;
+}
+
+interface IEnrollmentWithPath extends IEnrollment {
+  learningPath: ILearningPath;
+}
+
+interface ILearningPathProgress extends IProgressSummary {
+  learningPathId: string;
+  enrollment: IEnrollment | null;
+  courses: (IProgressSummary & { courseId: string; title: string })[];
+}
+
+interface ICourseProgress extends IProgressSummary {
+  courseId: string;
+  modules: (IProgressSummary & { moduleId: string; title: string })[];
+}
+
+interface ILessonProgress extends IEntity {
+  learnerReference: string;
+  lessonId: string;
+  status: LessonProgressStatus;
+  startedAt: string;
+  completedAt: string | null;
+  lastAccessedAt: string;
+}
+
+interface IExerciseProgress extends IEntity {
+  learnerReference: string;
+  exerciseId: string;
+  status: ExerciseProgressStatus;
+  attempts: number;
+  bestScore: number | null;
+  bestSubmissionId: string | null;
+  lastAttemptedAt: string | null;
+  passedAt: string | null;
+}
+
+/** Narrows `GET /progress/lessons` and `GET /progress/exercises` to part of the catalog. */
+interface IProgressScope {
+  courseId?: string;
+  moduleId?: string;
 }

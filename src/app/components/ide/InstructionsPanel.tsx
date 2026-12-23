@@ -1,19 +1,21 @@
+import { DifficultyBadge } from "@/app/components/learning/DifficultyBadge";
 import { Badge } from "@/app/components/ui/badge";
 import { Separator } from "@/app/components/ui/separator";
 import { Typography } from "@/app/components/ui/typography";
 import { cn } from "@/app/components/ui/utils";
-import { DifficultyBadge } from "@/app/components/learning/DifficultyBadge";
-import { RichText } from "@/app/components/learning/RichText";
-import { LANGUAGE_LABELS } from "@/app/lib/learning";
-import { HintList } from "./HintList";
+import { languageLabel } from "@/app/lib/learning";
 
 interface InstructionsPanelProps {
   exercise: IExerciseDetail;
+  language?: IExerciseLanguage;
   className?: string;
 }
 
+// Task 4.2 adds samples, input/output descriptions and limits; this is the minimum
+// the IDE needs to stay usable on real data.
 export function InstructionsPanel({
   exercise,
+  language,
   className,
 }: InstructionsPanelProps) {
   return (
@@ -23,45 +25,39 @@ export function InstructionsPanel({
     >
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
-          <Badge variant="outline">{LANGUAGE_LABELS[exercise.language]}</Badge>
+          {language && (
+            <Badge variant="outline">
+              {languageLabel(
+                language.executionProfile.language,
+                language.executionProfile.languageVersion,
+              )}
+            </Badge>
+          )}
           <DifficultyBadge difficulty={exercise.difficulty} />
         </div>
         <Typography variant="h4" as="h2">
           {exercise.title}
         </Typography>
-        <Typography variant="small" className="text-muted-foreground">
-          <RichText text={exercise.prompt} />
-        </Typography>
+        {exercise.description && (
+          <Typography
+            variant="small"
+            className="whitespace-pre-wrap text-muted-foreground"
+          >
+            {exercise.description}
+          </Typography>
+        )}
       </div>
 
-      <Separator />
-
-      <div className="space-y-3">
-        <Typography variant="overline" as="h3" className="font-mono">
-          Steps
-        </Typography>
-        <ol className="space-y-3">
-          {exercise.instructions.map((step, index) => (
-            <li key={index} className="flex gap-3 text-sm leading-6">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary font-mono text-xs font-semibold text-secondary-foreground">
-                {index + 1}
-              </span>
-              <span>
-                <RichText text={step} />
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      {exercise.hints.length > 0 && (
+      {exercise.instructions && (
         <>
           <Separator />
           <div className="space-y-3">
             <Typography variant="overline" as="h3" className="font-mono">
-              Hints
+              Instructions
             </Typography>
-            <HintList hints={exercise.hints} />
+            <Typography variant="small" className="whitespace-pre-wrap">
+              {exercise.instructions}
+            </Typography>
           </div>
         </>
       )}

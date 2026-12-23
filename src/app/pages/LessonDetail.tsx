@@ -9,69 +9,110 @@ import { LoadError } from "@/app/components/learning/LoadError";
 import { MetaItem } from "@/app/components/learning/MetaItem";
 import { PageSkeleton } from "@/app/components/ui/page-skeleton";
 import { Section } from "@/app/components/ui/section";
+import { Skeleton } from "@/app/components/ui/skeleton";
 import { Typography } from "@/app/components/ui/typography";
-import { useLesson } from "@/app/hooks/learning.hooks";
-import { learnPaths } from "@/app/lib/learning";
+import {
+  useCourseOutline,
+  useExercises,
+  useLesson,
+} from "@/app/hooks/learning.hooks";
+import {
+  useCompletedLessons,
+  useCourseProgress,
+} from "@/app/hooks/progress.hooks";
+import { isUuid, notFound } from "@/app/lib/ids";
+import { learnPaths, lessonContext } from "@/app/lib/learning";
+import { MAX_PAGE_SIZE } from "@/app/lib/api/request";
+
+const NONE = new Set<string>();
 
 export function LessonDetail() {
-  const { courseSlug = "", lessonSlug = "" } = useParams();
-  const {
-    data: lesson,
-    error,
-    isPending,
-    refetch,
-  } = useLesson(courseSlug, lessonSlug);
+  const { courseId = "", lessonId } = useParams();
+  const lesson = useLesson(lessonId);
+  const outline = useCourseOutline(courseId);
+  const { data: progress } = useCourseProgress(courseId);
+  const { data: completed = NONE } = useCompletedLessons(courseId);
+  const { data: exercises } = useExercises(
+    { lessonId, limit: MAX_PAGE_SIZE },
+    isUuid(lessonId),
+  );
+
+  const context = outline.data
+    ? lessonContext(outline.data, lessonId ?? "")
+    : undefined;
+
+  const error =
+    isUuid(courseId) && isUuid(lessonId) ? lesson.error : notFound("Lesson");
 
   return (
     <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] xl:gap-16">
       <aside className="hidden lg:block">
         <div className="sticky top-24">
-          <CourseSidebar
-            courseSlug={courseSlug}
-            activeLessonSlug={lessonSlug}
-          />
+          {outline.data ? (
+            <CourseSidebar
+              outline={outline.data}
+              completed={completed}
+              progress={progress}
+              activeLessonId={lessonId ?? ""}
+            />
+          ) : (
+            <Skeleton className="h-80 w-full rounded-xl" />
+          )}
         </div>
       </aside>
 
       <div className="max-w-3xl min-w-0">
-        {isPending ? (
+        {error ? (
+          <LoadError error={error} entity="lesson" onRetry={lesson.refetch} />
+        ) : !lesson.data ? (
           <PageSkeleton />
-        ) : error ? (
-          <LoadError error={error} entity="lesson" onRetry={refetch} />
         ) : (
           <div className="space-y-10">
             <div className="space-y-4">
               <Breadcrumbs
                 items={[
-                  {
-                    label: lesson.course.title,
-                    to: learnPaths.course(lesson.course.slug),
-                  },
-                  { label: lesson.module.title },
+                  outline.data
+                    ? {
+                        label: outline.data.title,
+                        to: learnPaths.course(courseId),
+                      }
+                    : { label: "Course", to: learnPaths.course(courseId) },
+                  ...(context?.module ? [{ label: context.module.title }] : []),
                 ]}
               />
-              <Typography variant="h1">{lesson.title}</Typography>
-              <MetaItem icon={Clock}>
-                {lesson.durationMinutes} min read
-              </MetaItem>
+              <Typography variant="h1">{lesson.data.title}</Typography>
+              {lesson.data.estimatedDuration !== null && (
+                <MetaItem icon={Clock}>
+                  {lesson.data.estimatedDuration} min read
+                </MetaItem>
+              )}
             </div>
 
-            <LessonContent lessonId={lesson.id} blocks={lesson.content} />
+            <LessonContent
+              content={lesson.data.content}
+              contentType={lesson.data.contentType}
+            />
 
-            {lesson.exercises.length > 0 && (
+            {exercises && exercises.data.length > 0 && (
               <Section
                 title="Practice"
                 description="Open an exercise in the IDE to apply what you just learned."
               >
                 <div className="space-y-4">
-                  {lesson.exercises.map((exercise) => (
+                  {exercises.data.map((exercise) => (
                     <ExerciseCard key={exercise.id} exercise={exercise} />
                   ))}
                 </div>
               </Section>
             )}
 
-            <LessonFooter lesson={lesson} />
+            <LessonFooter
+              courseId={courseId}
+              lessonId={lesson.data.id}
+              completed={completed.has(lesson.data.id)}
+              previous={context?.previous}
+              next={context?.next}
+            />
           </div>
         )}
       </div>

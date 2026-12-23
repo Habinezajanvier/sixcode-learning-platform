@@ -1,74 +1,84 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  RUNNABLE_LANGUAGES,
-  runJavaScript,
-  type RunResult,
-} from "@/app/lib/codeRunner";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { runJavaScript, type RunResult } from "@/app/lib/codeRunner";
+import { defaultLanguage, entryFile, languageFiles } from "@/app/lib/exercise";
 
+/** Edited source per file path. */
 type Drafts = Record<string, string>;
 
-const draftKey = (exerciseId: number) => `exercise-draft:${exerciseId}`;
+const draftKey = (exerciseId: string, languageId: string | undefined) =>
+  `exercise-draft:${exerciseId}:${languageId ?? "none"}`;
 
-const starterDrafts = (exercise: IExerciseDetail): Drafts =>
-  Object.fromEntries(exercise.files.map((f) => [f.name, f.starterCode]));
+const starterDrafts = (files: IExerciseFile[]): Drafts =>
+  Object.fromEntries(files.map((f) => [f.filePath, f.content]));
 
 // Starter code is the fallback per file, so a file added to the exercise after a
 // draft was saved still opens with its starter code.
-function loadDrafts(exercise: IExerciseDetail): Drafts {
-  const stored = localStorage.getItem(draftKey(exercise.id));
+function loadDrafts(key: string, files: IExerciseFile[]): Drafts {
+  const stored = localStorage.getItem(key);
   const saved = stored ? (JSON.parse(stored) as Drafts) : {};
-  return { ...starterDrafts(exercise), ...saved };
+  return { ...starterDrafts(files), ...saved };
 }
 
 /**
- * The learner's working copy of an exercise: the open file and an edited draft per
- * file, saved locally so a reload never loses work.
+ * The learner's working copy of an exercise in its default language: the open file
+ * and an edited draft per file, saved locally so a reload never loses work.
  */
 export function useExerciseWorkspace(exercise: IExerciseDetail) {
-  const [drafts, setDrafts] = useState(() => loadDrafts(exercise));
+  const language = defaultLanguage(exercise);
+  const files = useMemo(
+    () => languageFiles(exercise, language?.id),
+    [exercise, language?.id],
+  );
+  const entry = entryFile(files);
+  const key = draftKey(exercise.id, language?.id);
+
+  const [drafts, setDrafts] = useState(() => loadDrafts(key, files));
   // Monaco reports edits outside React's event system, so state can lag a keystroke
   // behind; Run reads this ref, which is updated synchronously on every edit.
   const latest = useRef(drafts);
-  const [activeFileName, setActiveFileName] = useState(exercise.entryFile);
+  const [activePath, setActivePath] = useState(entry?.filePath);
 
   useEffect(() => {
-    localStorage.setItem(draftKey(exercise.id), JSON.stringify(drafts));
-  }, [exercise.id, drafts]);
+    localStorage.setItem(key, JSON.stringify(drafts));
+  }, [key, drafts]);
 
-  const activeFile =
-    exercise.files.find((f) => f.name === activeFileName) ?? exercise.files[0];
+  const activeFile = files.find((f) => f.filePath === activePath) ?? files[0];
 
   const commit = useCallback((next: Drafts) => {
     latest.current = next;
     setDrafts(next);
   }, []);
 
+  const activeFilePath = activeFile?.filePath;
   const updateActiveFile = useCallback(
-    (code: string) => commit({ ...latest.current, [activeFile.name]: code }),
-    [commit, activeFile.name],
+    (code: string) => {
+      if (activeFilePath) commit({ ...latest.current, [activeFilePath]: code });
+    },
+    [commit, activeFilePath],
   );
 
-  const readDraft = useCallback((name: string) => latest.current[name], []);
+  const readDraft = useCallback((path: string) => latest.current[path], []);
 
-  const isDirty = exercise.files.some((f) => drafts[f.name] !== f.starterCode);
+  const isDirty = files.some((f) => drafts[f.filePath] !== f.content);
 
   return {
+    language,
+    files,
+    entry,
     drafts,
     activeFile,
-    setActiveFileName,
+    setActivePath,
     updateActiveFile,
     readDraft,
     isDirty,
-    resetAll: () => commit(starterDrafts(exercise)),
+    resetAll: () => commit(starterDrafts(files)),
   };
 }
 
-/** Runs an exercise's entry file and keeps the latest result for the console. */
-export function useCodeRunner(language: CodeLanguage) {
+/** Runs browser-executable code and keeps the latest result for the console. */
+export function useCodeRunner(canRun: boolean) {
   const [result, setResult] = useState<RunResult | null>(null);
   const [isRunning, setIsRunning] = useState(false);
-
-  const canRun = RUNNABLE_LANGUAGES.includes(language);
 
   const run = useCallback(
     async (code: string) => {

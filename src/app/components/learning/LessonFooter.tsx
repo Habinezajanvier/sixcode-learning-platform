@@ -1,28 +1,41 @@
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/app/components/ui/button";
-import { useCompleteLesson } from "@/app/hooks/learning.hooks";
+import { useCompleteLesson } from "@/app/hooks/progress.hooks";
 import { learnPaths } from "@/app/lib/learning";
 
-export function LessonFooter({ lesson }: { lesson: ILessonDetail }) {
+interface LessonFooterProps {
+  courseId: string;
+  lessonId: string;
+  completed: boolean;
+  previous?: ILessonSummary;
+  next?: ILessonSummary;
+}
+
+export function LessonFooter({
+  courseId,
+  lessonId,
+  completed,
+  previous,
+  next,
+}: LessonFooterProps) {
   const completeLesson = useCompleteLesson();
-  const courseSlug = lesson.course.slug;
 
   return (
     <div className="flex flex-col gap-4 border-t pt-8 sm:flex-row sm:items-center">
       <Button
-        variant={lesson.completed ? "neutral" : "default"}
-        disabled={lesson.completed || completeLesson.isPending}
-        onClick={() => completeLesson.mutate(lesson.id)}
+        variant={completed ? "neutral" : "default"}
+        disabled={completed || completeLesson.isPending}
+        onClick={() => completeLesson.mutate(lessonId)}
       >
         <Check />
-        {lesson.completed ? "Completed" : "Mark as complete"}
+        {completed ? "Completed" : "Mark as complete"}
       </Button>
 
       <div className="flex gap-2 sm:ml-auto">
-        {lesson.previous && (
+        {previous && (
           <Button asChild variant="neutral">
-            <Link to={learnPaths.lesson(courseSlug, lesson.previous.slug)}>
+            <Link to={learnPaths.lesson(courseId, previous.id)}>
               <ArrowLeft />
               Previous
             </Link>
@@ -31,12 +44,12 @@ export function LessonFooter({ lesson }: { lesson: ILessonDetail }) {
         <Button asChild variant="ink">
           <Link
             to={
-              lesson.next
-                ? learnPaths.lesson(courseSlug, lesson.next.slug)
-                : learnPaths.course(courseSlug)
+              next
+                ? learnPaths.lesson(courseId, next.id)
+                : learnPaths.course(courseId)
             }
           >
-            {lesson.next ? "Next lesson" : "Back to course"}
+            {next ? "Next lesson" : "Back to course"}
             <ArrowRight />
           </Link>
         </Button>

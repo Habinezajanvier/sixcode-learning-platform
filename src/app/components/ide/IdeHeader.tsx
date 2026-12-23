@@ -5,6 +5,7 @@ import { UserMenu } from "@/app/components/layout/UserMenu";
 import { Button } from "@/app/components/ui/button";
 import { Spinner } from "@/app/components/ui/spinner";
 import { Typography } from "@/app/components/ui/typography";
+import { useModule } from "@/app/hooks/learning.hooks";
 import { learnPaths } from "@/app/lib/learning";
 
 interface IdeHeaderProps {
@@ -24,19 +25,30 @@ export function IdeHeader({
   onRun,
   onReset,
 }: IdeHeaderProps) {
+  // Exercises record their module, not their course; the module supplies the course id.
+  const { data: module } = useModule(exercise.moduleId);
+  const back = !module
+    ? { to: learnPaths.index(), label: "Back to learning paths" }
+    : exercise.lessonId
+      ? {
+          to: learnPaths.lesson(module.courseId, exercise.lessonId),
+          label: "Back to lesson",
+        }
+      : { to: learnPaths.course(module.courseId), label: "Back to course" };
+
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b px-3 sm:px-4">
-      <Button asChild variant="ghost" size="icon" aria-label="Back to lesson">
-        <Link
-          to={learnPaths.lesson(exercise.course.slug, exercise.lesson.slug)}
-        >
+      <Button asChild variant="ghost" size="icon" aria-label={back.label}>
+        <Link to={back.to}>
           <ArrowLeft />
         </Link>
       </Button>
       <div className="min-w-0 flex-1">
-        <Typography variant="caption" className="block truncate">
-          {exercise.course.title} · {exercise.lesson.title}
-        </Typography>
+        {module && (
+          <Typography variant="caption" className="block truncate">
+            {module.title}
+          </Typography>
+        )}
         <Typography variant="label" as="h1" className="block truncate">
           {exercise.title}
         </Typography>

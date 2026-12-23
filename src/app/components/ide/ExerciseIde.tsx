@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { CodeEditor } from "@/app/components/ui/code-editor";
+import { EmptyState } from "@/app/components/ui/empty-state";
 import { cn } from "@/app/components/ui/utils";
+import { canRunInBrowser, editorLanguage } from "@/app/lib/exercise";
+import { languageLabel } from "@/app/lib/learning";
 import {
   useCodeRunner,
   useExerciseWorkspace,
@@ -11,22 +14,23 @@ import { IdeHeader } from "./IdeHeader";
 import { InstructionsPanel } from "./InstructionsPanel";
 import { PanelSwitcher, type IdePanel } from "./PanelSwitcher";
 
-const modelPath = (exerciseId: number, fileName: string) =>
-  `file:///exercises/${exerciseId}/${fileName}`;
+const modelPath = (exerciseId: string, filePath: string) =>
+  `file:///exercises/${exerciseId}/${filePath}`;
 
 /** Mount with `key={exercise.id}` so switching exercises starts a fresh workspace. */
 export function ExerciseIde({ exercise }: { exercise: IExerciseDetail }) {
   const workspace = useExerciseWorkspace(exercise);
-  const runner = useCodeRunner(exercise.language);
+  const { language, files, entry, activeFile, drafts, readDraft } = workspace;
+  const runner = useCodeRunner(canRunInBrowser(language) && !!entry);
   const [panel, setPanel] = useState<IdePanel>("code");
-  const { activeFile, drafts, readDraft } = workspace;
   const { canRun, isRunning, run: execute } = runner;
+  const entryPath = entry?.filePath;
 
   const run = useCallback(() => {
-    if (!canRun || isRunning) return;
+    if (!canRun || isRunning || !entryPath) return;
     setPanel("console");
-    void execute(readDraft(exercise.entryFile));
-  }, [canRun, isRunning, execute, readDraft, exercise.entryFile]);
+    void execute(readDraft(entryPath));
+  }, [canRun, isRunning, execute, readDraft, entryPath]);
 
   // Capture phase, because Monaco claims Ctrl/⌘+Enter before the event bubbles.
   useEffect(() => {
@@ -63,6 +67,7 @@ export function ExerciseIde({ exercise }: { exercise: IExerciseDetail }) {
       <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(20rem,26rem)_1fr]">
         <InstructionsPanel
           exercise={exercise}
+          language={language}
           className={cn(
             "lg:block lg:border-r",
             panel !== "instructions" && "hidden",
@@ -81,32 +86,49 @@ export function ExerciseIde({ exercise }: { exercise: IExerciseDetail }) {
               panel === "code" ? "flex" : "hidden",
             )}
           >
-            <FileTabs
-              files={exercise.files}
-              activeFile={activeFile.name}
-              onSelect={workspace.setActiveFileName}
-            />
-            <div className="relative min-h-0 flex-1">
-              <CodeEditor
-                path={modelPath(exercise.id, activeFile.name)}
-                language={activeFile.language}
-                value={drafts[activeFile.name]}
-                onChange={workspace.updateActiveFile}
-                readOnly={activeFile.readOnly}
-                siblingFiles={exercise.files.map((file) => ({
-                  path: modelPath(exercise.id, file.name),
-                  language: file.language,
-                  value: drafts[file.name],
-                }))}
-                aria-label={`Editor for ${activeFile.name}`}
-                height="100%"
-                className="absolute inset-0 rounded-none border-0"
+            {activeFile ? (
+              <>
+                <FileTabs
+                  files={files}
+                  activePath={activeFile.filePath}
+                  onSelect={workspace.setActivePath}
+                />
+                <div className="relative min-h-0 flex-1">
+                  <CodeEditor
+                    path={modelPath(exercise.id, activeFile.filePath)}
+                    language={editorLanguage(activeFile, language)}
+                    value={drafts[activeFile.filePath]}
+                    onChange={workspace.updateActiveFile}
+                    readOnly={activeFile.isReadOnly}
+                    siblingFiles={files.map((file) => ({
+                      path: modelPath(exercise.id, file.filePath),
+                      language: editorLanguage(file, language),
+                      value: drafts[file.filePath],
+                    }))}
+                    aria-label={`Editor for ${activeFile.filePath}`}
+                    height="100%"
+                    className="absolute inset-0 rounded-none border-0"
+                  />
+                </div>
+              </>
+            ) : (
+              <EmptyState
+                title="No starter files"
+                description="This exercise has no files to edit yet."
+                className="m-6"
               />
-            </div>
+            )}
           </div>
 
           <ConsolePanel
-            language={exercise.language}
+            languageName={
+              language
+                ? languageLabel(
+                    language.executionProfile.language,
+                    language.executionProfile.languageVersion,
+                  )
+                : "This exercise"
+            }
             canRun={canRun}
             result={runner.result}
             onClear={runner.clear}

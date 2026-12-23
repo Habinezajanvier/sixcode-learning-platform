@@ -8,11 +8,27 @@ export const queryKeys = {
   },
   learning: {
     all: () => ["learning"] as const,
-    paths: () => ["learning", "paths"] as const,
-    path: (slug: string) => ["learning", "paths", slug] as const,
-    course: (slug: string) => ["learning", "courses", slug] as const,
-    lesson: (courseSlug: string, lessonSlug: string) =>
-      ["learning", "courses", courseSlug, "lessons", lessonSlug] as const,
-    exercise: (id: number) => ["learning", "exercises", id] as const,
+    paths: (query: LearningPathQuery) =>
+      ["learning", "paths", "list", query] as const,
+    path: (id: string) => ["learning", "paths", id] as const,
+    courses: (query: CourseQuery) =>
+      ["learning", "courses", "list", query] as const,
+    course: (id: string) => ["learning", "courses", id] as const,
+    module: (id: string) => ["learning", "modules", id] as const,
+    moduleLessons: (moduleId: string) =>
+      ["learning", "modules", moduleId, "lessons"] as const,
+    lesson: (id: string) => ["learning", "lessons", id] as const,
+    exercises: (query: ExerciseQuery) =>
+      ["learning", "exercises", "list", query] as const,
+    exercise: (id: string) => ["learning", "exercises", id] as const,
+  },
+  progress: {
+    all: () => ["progress"] as const,
+    enrollments: () => ["progress", "enrollments"] as const,
+    path: (id: string) => ["progress", "paths", id] as const,
+    course: (id: string) => ["progress", "courses", id] as const,
+    lessons: (scope: IProgressScope) => ["progress", "lessons", scope] as const,
+    exercises: (scope: IProgressScope) =>
+      ["progress", "exercises", scope] as const,
   },
 };
