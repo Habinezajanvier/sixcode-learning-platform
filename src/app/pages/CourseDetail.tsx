@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/app/components/learning/Breadcrumbs";
 import { DifficultyBadge } from "@/app/components/learning/DifficultyBadge";
 import { LoadError } from "@/app/components/learning/LoadError";
 import { ModuleCard } from "@/app/components/learning/ModuleCard";
-import { PageSkeleton } from "@/app/components/learning/PageSkeleton";
+import { PageSkeleton } from "@/app/components/ui/page-skeleton";
 import { Button } from "@/app/components/ui/button";
 import { Section } from "@/app/components/ui/section";
 import { StatGridCard } from "@/app/components/ui/stat-grid-card";
@@ -14,10 +14,11 @@ import { completionPercent, learnPaths, nextLesson } from "@/app/lib/learning";
 
 export function CourseDetail() {
   const { courseSlug = "" } = useParams();
-  const { data: course, error, isPending } = useCourse(courseSlug);
+  const { data: course, error, isPending, refetch } = useCourse(courseSlug);
 
   if (isPending) return <PageSkeleton />;
-  if (error) return <LoadError error={error} entity="course" />;
+  if (error)
+    return <LoadError error={error} entity="course" onRetry={refetch} />;
 
   const upNext = nextLesson(course);
   const started = course.completedLessonCount > 0;

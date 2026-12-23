@@ -1,4 +1,4 @@
-import { Skeleton } from "@/app/components/ui/skeleton";
+import { Skeleton } from "./skeleton";
 
 export function PageSkeleton() {
   return (

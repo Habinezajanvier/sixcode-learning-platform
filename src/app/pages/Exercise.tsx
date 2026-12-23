@@ -13,12 +13,16 @@ const INVALID_ID: AppError = {
 export function Exercise() {
   const { exerciseId } = useParams();
   const id = Number(exerciseId);
-  const { data: exercise, error, isPending } = useExercise(id);
+  const { data: exercise, error, isPending, refetch } = useExercise(id);
 
   if (!Number.isInteger(id) || error) {
     return (
       <div className="m-auto w-full max-w-xl p-6">
-        <LoadError error={error ?? INVALID_ID} entity="exercise" />
+        <LoadError
+          error={error ?? INVALID_ID}
+          entity="exercise"
+          onRetry={refetch}
+        />
       </div>
     );
   }

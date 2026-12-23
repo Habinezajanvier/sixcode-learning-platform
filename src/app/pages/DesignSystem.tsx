@@ -4,6 +4,7 @@ import { CodeEditorShowcase } from "@/app/components/designSystem/CodeEditorShow
 import { ColorSwatches } from "@/app/components/designSystem/ColorSwatches";
 import { ComponentShowcase } from "@/app/components/designSystem/ComponentShowcase";
 import { DataTableShowcase } from "@/app/components/designSystem/DataTableShowcase";
+import { FeedbackShowcase } from "@/app/components/designSystem/FeedbackShowcase";
 import { TypographyScale } from "@/app/components/designSystem/TypographyScale";
 import { Section } from "@/app/components/ui/section";
 import { Typography } from "@/app/components/ui/typography";
@@ -47,6 +48,13 @@ export function DesignSystem() {
         description="Persistent inline messages — use a toast for transient feedback."
       >
         <AlertShowcase />
+      </Section>
+
+      <Section
+        title="Loading, empty and error states"
+        description="Every screen that fetches data renders one of these in place of its content."
+      >
+        <FeedbackShowcase />
       </Section>
 
       <Section

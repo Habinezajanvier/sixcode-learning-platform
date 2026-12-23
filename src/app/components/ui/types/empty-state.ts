@@ -8,4 +8,6 @@ export interface EmptyStateProps {
   /** Call to action under the description, such as a button that clears filters. */
   action?: React.ReactNode;
   className?: string;
+  /** `alert` when the state reports a failure, so screen readers announce it. */
+  role?: React.AriaRole;
 }

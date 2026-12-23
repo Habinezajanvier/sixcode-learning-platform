@@ -1,42 +1,48 @@
-import { createBrowserRouter, Outlet } from "react-router";
+import type { ComponentType } from "react";
+import { createBrowserRouter, type RouteObject } from "react-router";
 import { RequireAuth } from "./components/auth/RequireAuth";
-import { AuthProvider } from "./context/authContext";
-import { NotificationProvider } from "./context/notificationContext";
-import { ThemeProvider } from "./context/themeContext";
+import { AppLoading } from "./components/layout/AppLoading";
+import { AppProviders } from "./context/AppProviders";
 import { IdeLayout } from "./layouts/ide/IdeLayout";
 import { LearnLayout } from "./layouts/learn/LearnLayout";
 import { PublicLayout } from "./layouts/public/PublicLayout";
-import { CourseDetail } from "./pages/CourseDetail";
-import { DesignSystem } from "./pages/DesignSystem";
-import { Exercise } from "./pages/Exercise";
-import { Home } from "./pages/Home";
-import { LearningPathDetail } from "./pages/LearningPathDetail";
-import { LearningPaths } from "./pages/LearningPaths";
-import { LessonDetail } from "./pages/LessonDetail";
-import { Login } from "./pages/Login";
 import { NotFound } from "./pages/NotFound";
+import { RouteError } from "./pages/RouteError";
 
-function AppProviders() {
-  return (
-    <AuthProvider>
-      <ThemeProvider>
-        <NotificationProvider>
-          <Outlet />
-        </NotificationProvider>
-      </ThemeProvider>
-    </AuthProvider>
-  );
-}
+/** Loads a page's chunk on first visit, so Monaco and the catalog stay out of the entry bundle. */
+const page =
+  <M extends Record<string, ComponentType>>(
+    load: () => Promise<M>,
+    name: keyof M,
+  ) =>
+  async () => ({ Component: (await load())[name] });
 
-export const router = createBrowserRouter([
+/**
+ * Each layout's pages sit under a pathless route that owns the error boundary, so a
+ * crashing page is replaced inside its layout and the navigation stays usable.
+ */
+export const routes: RouteObject[] = [
   {
     Component: AppProviders,
+    ErrorBoundary: RouteError,
+    HydrateFallback: AppLoading,
     children: [
       {
         Component: PublicLayout,
         children: [
-          { path: "/", Component: Home },
-          { path: "/design-system", Component: DesignSystem },
+          {
+            ErrorBoundary: RouteError,
+            children: [
+              { path: "/", lazy: page(() => import("./pages/Home"), "Home") },
+              {
+                path: "/design-system",
+                lazy: page(
+                  () => import("./pages/DesignSystem"),
+                  "DesignSystem",
+                ),
+              },
+            ],
+          },
         ],
       },
       {
@@ -46,25 +52,57 @@ export const router = createBrowserRouter([
             path: "/learn",
             Component: LearnLayout,
             children: [
-              { index: true, Component: LearningPaths },
-              { path: "paths/:pathSlug", Component: LearningPathDetail },
-              { path: "courses/:courseSlug", Component: CourseDetail },
               {
-                path: "courses/:courseSlug/lessons/:lessonSlug",
-                Component: LessonDetail,
+                ErrorBoundary: RouteError,
+                children: [
+                  {
+                    index: true,
+                    lazy: page(
+                      () => import("./pages/LearningPaths"),
+                      "LearningPaths",
+                    ),
+                  },
+                  {
+                    path: "paths/:pathSlug",
+                    lazy: page(
+                      () => import("./pages/LearningPathDetail"),
+                      "LearningPathDetail",
+                    ),
+                  },
+                  {
+                    path: "courses/:courseSlug",
+                    lazy: page(
+                      () => import("./pages/CourseDetail"),
+                      "CourseDetail",
+                    ),
+                  },
+                  {
+                    path: "courses/:courseSlug/lessons/:lessonSlug",
+                    lazy: page(
+                      () => import("./pages/LessonDetail"),
+                      "LessonDetail",
+                    ),
+                  },
+                ],
               },
             ],
           },
           {
             Component: IdeLayout,
             children: [
-              { path: "/learn/exercises/:exerciseId", Component: Exercise },
+              {
+                path: "/learn/exercises/:exerciseId",
+                ErrorBoundary: RouteError,
+                lazy: page(() => import("./pages/Exercise"), "Exercise"),
+              },
             ],
           },
         ],
       },
-      { path: "/login", Component: Login },
+      { path: "/login", lazy: page(() => import("./pages/Login"), "Login") },
       { path: "*", Component: NotFound },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);

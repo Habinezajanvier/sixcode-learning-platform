@@ -9,10 +9,12 @@ export function EmptyState({
   icon: Icon = SearchX,
   action,
   className,
+  role,
 }: EmptyStateProps) {
   return (
     <div
       data-slot="empty-state"
+      role={role}
       className={cn(
         "flex flex-col items-center justify-center rounded-2xl border border-dashed border-border px-6 py-16 text-center",
         className,

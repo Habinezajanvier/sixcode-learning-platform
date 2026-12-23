@@ -8,6 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 pnpm dev            # start dev server (Vite)
 pnpm build          # production build
 pnpm typecheck      # type-check both TS projects (tsc -b)
+pnpm lint           # ESLint (typescript-eslint, react-hooks, react-refresh)
+pnpm test           # Vitest, once; `pnpm test:watch` / `pnpm test:coverage`
 pnpm format         # format the repo with Prettier
 pnpm format:check   # verify formatting without writing
 ```
@@ -35,13 +37,15 @@ Copy `.env.example` to `.env` and set `VITE_API_BASE_URL` to the backend.
 - `src/app/lib/learning.ts` — `learnPaths` URL builders (always link through them) and learning display helpers. `src/app/lib/codeRunner.ts` runs JavaScript in a throwaway Web Worker with a timeout; other languages wait for the execution service.
 - `src/app/lib/session.ts` — token and user storage, shared by the request layer and `AuthContext`.
 - `src/app/hooks/<domain>.hooks.ts` — TanStack Query hooks. Query keys come from `src/app/lib/queryKeys.ts`.
-- `src/app/context/` — providers composed in `AppProviders` (`src/app/routes.tsx`): `AuthProvider → ThemeProvider → NotificationProvider`.
+- `src/app/context/` — providers composed in `AppProviders.tsx`, the root route component: `AuthProvider → ThemeProvider → NotificationProvider`.
+- `src/app/routes.tsx` — the route tree. Layouts load eagerly; every page loads through `lazy: page(...)` so heavy pages (Monaco, the IDE) stay out of the entry bundle. Each layout's pages sit under a pathless route with `ErrorBoundary: RouteError`, so a crashing page is replaced inside its layout; the root boundary catches the rest. `routes.test.ts` enforces both.
 - `NotificationProvider` toasts every `api:error` centrally; use `useNotification().notify()` for feedback and `useReportError()` only for errors the request layer does not raise.
 - `src/app/layouts/` — route shells: `PublicLayout` (marketing), `LearnLayout` (`/learn` catalog, courses, lessons) and `IdeLayout` (full-viewport exercise IDE at `/learn/exercises/:id`).
 - `src/app/components/learning/` and `src/app/components/ide/` — the learner catalog and the exercise IDE. Exercise drafts live in localStorage (`exerciseWorkspace.hooks.ts`); lesson progress lives in the mock DB until the backend owns it.
 - `src/app/components/ui/` — shadcn-style primitives (Radix + Tailwind v4 + cva). Shared prop types go in `ui/types/<component>.ts`.
 - `src/app/components/forms/` — react-hook-form + Zod forms; schemas live in `src/app/lib/zod-schema/` and are re-exported from its `index.ts`.
 - `src/app/components/<feature>/` — feature components; `src/app/pages/` — route components.
+- New backend domains (progress, submissions, contests, admin) follow the same split: `lib/api/features/<domain>.api.ts` registered on `Api`, `hooks/<domain>.hooks.ts`, keys in `queryKeys.ts`, ambient types in `types.d.ts`, components in `components/<domain>/`.
 - `src/app/lib/types.d.ts` — ambient backend/data types (`IUser`, `AppError`, `ServerResponse<T>`, …), no import needed.
 - `src/stubs/` — static fixtures for the design system only; never import into feature code.
 
@@ -50,10 +54,18 @@ Copy `.env.example` to `.env` and set `VITE_API_BASE_URL` to the backend.
 - One exported component per file (ui primitive families excepted); keep files under ~150 lines.
 - Use `<Card>` for surfaces, `<StatGridCard>` for metric rows and `<Section>` for titled page sections.
 - Use `<Alert>` for persistent inline messages and `notify()` toasts for transient feedback.
+- Every screen that fetches data renders exactly one of: `<PageSkeleton>` (or a layout-shaped `<Skeleton>`) while pending, `<ErrorState error onRetry={refetch}>` on failure, `<EmptyState>` when there is nothing to show. `ErrorState` picks copy from the failure (404, 403, offline, server) and offers a retry only where one can help. Learning pages use `<LoadError>`, which adds the link back to the catalog.
+- Query failures are shown inline, so their requests pass `silent: true`; mutation failures rely on the central `api:error` toast.
 - List screens use `<DataTable>` from `ui/data-table` with columns defined in a `<feature>Columns.tsx` file; it switches to stacked cards below `md`, so set `mobileRole` on columns where the default placement is wrong. With no rows it renders `<EmptyState>` in place of the grid — pass `emptyTitle`/`emptyDescription`, or your own `emptyState` node.
 - Styling through Tailwind utilities and design tokens only — no hex values in components, no `tailwind.config.js`.
 - Never call axios from a component — go through a hook. Mutations invalidate the `all()` key of every affected domain.
 - Avoid `any`; use `unknown` at boundaries and narrow (`isAppError`).
+
+### Testing
+
+- Tests sit beside the code as `*.test.ts(x)`; shared setup and helpers live in `src/test/` (`renderRoutes`, `renderWithRouter`).
+- Query by role and label as a user would; never assert on Tailwind classes.
+- `DataTable` renders its grid and card layouts at once (CSS picks one), so its controls appear twice in the DOM.
 
 ### Comments
 
