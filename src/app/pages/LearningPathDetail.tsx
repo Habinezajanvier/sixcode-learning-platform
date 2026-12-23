@@ -49,7 +49,7 @@ export function LearningPathDetail() {
       <div className="space-y-5">
         <Breadcrumbs
           items={[
-            { label: "Learning paths", to: learnPaths.index() },
+            { label: "Learning paths", to: learnPaths.catalog() },
             { label: path.data.title },
           ]}
         />

@@ -28,7 +28,7 @@ export function IdeHeader({
   // Exercises record their module, not their course; the module supplies the course id.
   const { data: module } = useModule(exercise.moduleId);
   const back = !module
-    ? { to: learnPaths.index(), label: "Back to learning paths" }
+    ? { to: learnPaths.dashboard(), label: "Back to dashboard" }
     : exercise.lessonId
       ? {
           to: learnPaths.lesson(module.courseId, exercise.lessonId),

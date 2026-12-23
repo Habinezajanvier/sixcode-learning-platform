@@ -1,6 +1,7 @@
 /** URL builders for the learning section, so links and route patterns stay in step. */
 export const learnPaths = {
-  index: () => "/learn",
+  dashboard: () => "/learn",
+  catalog: () => "/learn/paths",
   path: (id: string) => `/learn/paths/${id}`,
   course: (id: string) => `/learn/courses/${id}`,
   lesson: (courseId: string, lessonId: string) =>

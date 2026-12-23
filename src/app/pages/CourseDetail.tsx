@@ -41,7 +41,7 @@ export function CourseDetail() {
       <div className="space-y-5">
         <Breadcrumbs
           items={[
-            { label: "Learning paths", to: learnPaths.index() },
+            { label: "Learning paths", to: learnPaths.catalog() },
             ...(path
               ? [{ label: path.title, to: learnPaths.path(path.id) }]
               : []),

@@ -289,3 +289,28 @@ interface IProgressScope {
   courseId?: string;
   moduleId?: string;
 }
+
+/* Proposed contracts for dashboard data the backend does not serve yet. Until it
+ * does, `features/dashboard.api.ts` returns sample rows of these shapes; agree
+ * them with the backend (or change them here) when the endpoints are built. */
+
+/** A course the learner opened recently, newest first. */
+interface IRecentCourse {
+  course: Pick<ICourse, "id" | "title">;
+  learningPath: Pick<ILearningPath, "id" | "title">;
+  lastAccessedAt: string;
+  progress: IProgressSummary;
+}
+
+type RecommendationKind = "lesson" | "exercise" | "course";
+
+/** A next step the backend suggests to the learner. */
+interface IRecommendation {
+  kind: RecommendationKind;
+  id: string;
+  title: string;
+  /** Why it is suggested, shown to the learner. */
+  reason: string;
+  /** Where it sits, e.g. its course title. */
+  context: string;
+}

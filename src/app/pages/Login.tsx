@@ -14,7 +14,7 @@ export function Login() {
   const from = (location.state as { from?: Location } | null)?.from;
   const redirectTo = from
     ? `${from.pathname}${from.search}${from.hash}`
-    : learnPaths.index();
+    : learnPaths.dashboard();
 
   if (isAuthenticated) return <Navigate to={redirectTo} replace />;
 
