@@ -1,23 +1,24 @@
 import { Alert } from "@/app/components/ui/alert";
+import type { LessonDocument } from "@/app/lib/markdown";
+import { LessonExercise } from "./LessonExercise";
+import { LessonPlayground } from "./LessonPlayground";
+import { LessonVideo } from "./LessonVideo";
+import { Markdown } from "./markdown/Markdown";
 
 interface LessonContentProps {
-  content: string | null;
-  contentType: LessonContentType;
+  title: string;
+  moduleId: string;
+  document: LessonDocument;
 }
 
-// Lessons arrive as Markdown source. Rendering it needs a Markdown renderer, which
-// Task 3.4 adds; until then the source is shown as written so nothing is lost.
-export function LessonContent({ content, contentType }: LessonContentProps) {
-  if (contentType !== "markdown") {
-    return (
-      <Alert variant="info" title="This lesson format isn't supported yet">
-        {contentType === "video" ? "Video" : "Interactive"} lessons arrive in a
-        later release.
-      </Alert>
-    );
-  }
+export function LessonContent({
+  title,
+  moduleId,
+  document,
+}: LessonContentProps) {
+  const { media, body, headings } = document;
 
-  if (!content?.trim()) {
+  if (!media && !body) {
     return (
       <Alert variant="info" title="This lesson has no content yet">
         Check back soon.
@@ -26,8 +27,17 @@ export function LessonContent({ content, contentType }: LessonContentProps) {
   }
 
   return (
-    <article className="text-base leading-7 break-words whitespace-pre-wrap text-foreground/90">
-      {content}
-    </article>
+    <div className="space-y-8">
+      {media?.kind === "video" && (
+        <LessonVideo video={media.video} title={title} />
+      )}
+      {media?.kind === "embed" && (
+        <LessonPlayground embed={media} title={title} />
+      )}
+      {media?.kind === "exercise" && (
+        <LessonExercise exerciseId={media.exerciseId} moduleId={moduleId} />
+      )}
+      {body && <Markdown content={body} headings={headings} />}
+    </div>
   );
 }

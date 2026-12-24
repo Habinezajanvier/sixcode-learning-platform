@@ -3,11 +3,20 @@ import { Link } from "react-router";
 import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
 import { Card, CardContent } from "@/app/components/ui/card";
+import { StatusBadge } from "@/app/components/ui/status-badge";
 import { Typography } from "@/app/components/ui/typography";
 import { learnPaths } from "@/app/lib/learning";
+import { exerciseStatus } from "@/app/lib/progress";
 import { DifficultyBadge } from "./DifficultyBadge";
 
-export function ExerciseCard({ exercise }: { exercise: IExercise }) {
+interface ExerciseCardProps {
+  exercise: IExercise;
+  /** The learner's attempts, once loaded; absent when they never tried it. */
+  progress?: IExerciseProgress;
+}
+
+export function ExerciseCard({ exercise, progress }: ExerciseCardProps) {
+  const status = exerciseStatus(progress);
   return (
     <Card>
       <CardContent className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center">
@@ -21,6 +30,7 @@ export function ExerciseCard({ exercise }: { exercise: IExercise }) {
               {exercise.exerciseType}
             </Badge>
             <DifficultyBadge difficulty={exercise.difficulty} />
+            {status && <StatusBadge {...status} />}
           </div>
           {exercise.description && (
             <Typography
@@ -31,6 +41,11 @@ export function ExerciseCard({ exercise }: { exercise: IExercise }) {
             </Typography>
           )}
         </div>
+        {progress?.bestScore != null && (
+          <Typography variant="caption" className="shrink-0 font-mono">
+            Best {progress.bestScore}/{exercise.maxScore}
+          </Typography>
+        )}
         <Button asChild variant="outline" className="shrink-0">
           <Link to={learnPaths.exercise(exercise.id)}>
             Open in IDE

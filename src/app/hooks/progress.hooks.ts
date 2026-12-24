@@ -1,3 +1,4 @@
+import { useEffect, useEffectEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "@/app/lib/api";
 import { queryRequest } from "@/app/lib/api/request";
@@ -36,6 +37,18 @@ export function useExerciseProgress() {
     queryFn: ({ signal }) =>
       api.progress.exercises(scope, queryRequest({ signal })),
     select: (res) => res.data,
+  });
+}
+
+/** The learner's attempts at a module's exercises, keyed by exercise id. */
+export function useModuleExerciseProgress(moduleId: string | undefined) {
+  const scope = { moduleId };
+  return useQuery({
+    queryKey: keys.exercises(scope),
+    queryFn: ({ signal }) =>
+      api.progress.exercises(scope, queryRequest({ signal })),
+    select: (res) => new Map(res.data.map((row) => [row.exerciseId, row])),
+    enabled: isUuid(moduleId),
   });
 }
 
@@ -82,6 +95,32 @@ export function useLessonStatuses(courseId: string | undefined) {
     select: (res) => lessonStatuses(res.data),
     enabled: isUuid(courseId),
   });
+}
+
+/**
+ * Records that the learner opened a lesson, once per lesson shown. `ready` waits
+ * for the lesson's current status, which tells a first visit from a return.
+ * Silent: a missed visit costs nothing the learner would notice.
+ */
+export function useRecordLessonVisit(
+  lessonId: string | undefined,
+  status: LessonProgressStatus | undefined,
+  ready: boolean,
+) {
+  const queryClient = useQueryClient();
+  const { mutate } = useMutation({
+    mutationFn: ({ id }: { id: string; first: boolean }) =>
+      api.progress.updateLesson(id, "in_progress", { silent: true }),
+    onSuccess: (_, { first }) => {
+      // A first visit adds an "in progress" row other screens show; later visits only move timestamps.
+      if (first) void queryClient.invalidateQueries({ queryKey: keys.all() });
+    },
+  });
+  const visit = useEffectEvent((id: string) => mutate({ id, first: !status }));
+
+  useEffect(() => {
+    if (ready && lessonId && isUuid(lessonId)) visit(lessonId);
+  }, [lessonId, ready]);
 }
 
 /** Marks a lesson complete. Counts appear on paths, courses, modules and the dashboard, so all of them refetch. */

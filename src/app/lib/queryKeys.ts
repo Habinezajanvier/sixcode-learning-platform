@@ -27,6 +27,10 @@ export const queryKeys = {
     recentCourses: () => ["dashboard", "recent-courses"] as const,
     recommendations: () => ["dashboard", "recommendations"] as const,
   },
+  files: {
+    all: () => ["files"] as const,
+    signedUrl: (id: string) => ["files", id, "signed-url"] as const,
+  },
   progress: {
     all: () => ["progress"] as const,
     enrollments: () => ["progress", "enrollments"] as const,

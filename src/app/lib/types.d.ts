@@ -152,8 +152,38 @@ interface ILessonSummary extends IEntity {
   estimatedDuration: number | null;
 }
 
+type VideoProvider = "youtube" | "vimeo";
+type EmbedProvider = "codepen" | "stackblitz" | "codesandbox";
+
+type VideoSource =
+  | { kind: "external"; provider: VideoProvider; url: string }
+  /** An uploaded file, played through a signed link. */
+  | { kind: "file"; fileId: string };
+
+interface IVideoPayload {
+  source: VideoSource;
+  durationSeconds?: number;
+  posterFileId?: string;
+  /** `language` is a BCP 47 tag; each file is WebVTT. */
+  captions?: { language: string; fileId: string }[];
+}
+
+type InteractivePayload =
+  /** An exercise of the same module, solved in the IDE. */
+  | { kind: "exercise"; exerciseId: string }
+  | { kind: "embed"; provider: EmbedProvider; url: string; height?: number };
+
 interface ILesson extends ILessonSummary {
+  /** Markdown: the body, or the notes beside a video or interactive lesson. */
   content: string | null;
+  /** Only on `GET /lessons/:id`; null for Markdown lessons. */
+  payload: IVideoPayload | InteractivePayload | null;
+}
+
+/** A link that serves one file without an Authorization header, until it expires. */
+interface ISignedFileUrl {
+  url: string;
+  expiresAt: string;
 }
 
 interface IExerciseSample {
