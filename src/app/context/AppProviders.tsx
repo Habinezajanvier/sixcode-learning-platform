@@ -1,4 +1,4 @@
-import { Outlet } from "react-router";
+import { Outlet, ScrollRestoration } from "react-router";
 import { NavigationProgress } from "@/app/components/layout/NavigationProgress";
 import { AuthProvider } from "./authContext";
 import { NotificationProvider } from "./notificationContext";
@@ -11,6 +11,8 @@ export function AppProviders() {
       <ThemeProvider>
         <NotificationProvider>
           <NavigationProgress />
+          {/* New pages open at the top; back and forward return to where the learner was. */}
+          <ScrollRestoration />
           <Outlet />
         </NotificationProvider>
       </ThemeProvider>

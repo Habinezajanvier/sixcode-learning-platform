@@ -1,29 +1,25 @@
-import { Clock } from "lucide-react";
+import { useMemo } from "react";
 import { useParams } from "react-router";
-import { Breadcrumbs } from "@/app/components/ui/breadcrumbs";
-import { CourseOutlineDialog } from "@/app/components/learning/CourseOutlineDialog";
 import { CourseSidebar } from "@/app/components/learning/CourseSidebar";
-import { ExerciseCard } from "@/app/components/learning/ExerciseCard";
 import { LessonContent } from "@/app/components/learning/LessonContent";
 import { LessonFooter } from "@/app/components/learning/LessonFooter";
+import { LessonHeader } from "@/app/components/learning/LessonHeader";
+import { LessonPractice } from "@/app/components/learning/LessonPractice";
+import { LessonToc } from "@/app/components/learning/LessonToc";
 import { LoadError } from "@/app/components/learning/LoadError";
-import { MetaItem } from "@/app/components/learning/MetaItem";
+import { ResumeReading } from "@/app/components/learning/ResumeReading";
 import { PageSkeleton } from "@/app/components/ui/page-skeleton";
-import { Section } from "@/app/components/ui/section";
 import { Skeleton } from "@/app/components/ui/skeleton";
-import { Typography } from "@/app/components/ui/typography";
-import {
-  useCourseOutline,
-  useExercises,
-  useLesson,
-} from "@/app/hooks/learning.hooks";
+import { useCourseOutline, useLesson } from "@/app/hooks/learning.hooks";
 import {
   useCourseProgress,
   useLessonStatuses,
+  useRecordLessonVisit,
 } from "@/app/hooks/progress.hooks";
+import { useReadingPosition } from "@/app/hooks/readingPosition.hooks";
 import { isUuid, notFound } from "@/app/lib/ids";
-import { learnPaths, lessonContext } from "@/app/lib/learning";
-import { MAX_PAGE_SIZE } from "@/app/lib/api/request";
+import { lessonContext } from "@/app/lib/learning";
+import { lessonDocument } from "@/app/lib/markdown";
 
 const NO_STATUSES = new Map<string, LessonProgressStatus>();
 
@@ -32,12 +28,21 @@ export function LessonDetail() {
   const lesson = useLesson(lessonId);
   const outline = useCourseOutline(courseId);
   const { data: progress } = useCourseProgress(courseId);
-  const { data: statuses = NO_STATUSES } = useLessonStatuses(courseId);
-  const { data: exercises } = useExercises(
-    { lessonId, limit: MAX_PAGE_SIZE },
-    isUuid(lessonId),
-  );
+  const lessonStatuses = useLessonStatuses(courseId);
+  const statuses = lessonStatuses.data ?? NO_STATUSES;
+  const status = lessonId ? statuses.get(lessonId) : undefined;
+  const completed = status === "completed";
 
+  useRecordLessonVisit(
+    lessonId,
+    status,
+    !!lesson.data && !lessonStatuses.isPending,
+  );
+  const position = useReadingPosition(lessonId, !!lesson.data && !completed);
+  const document = useMemo(
+    () => (lesson.data ? lessonDocument(lesson.data) : undefined),
+    [lesson.data],
+  );
   const context = outline.data
     ? lessonContext(outline.data, lessonId ?? "")
     : undefined;
@@ -46,9 +51,9 @@ export function LessonDetail() {
     isUuid(courseId) && isUuid(lessonId) ? lesson.error : notFound("Lesson");
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] xl:gap-16">
+    <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_12rem] xl:gap-12">
       <aside className="hidden lg:block">
-        <div className="sticky top-24">
+        <div className="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto pb-6">
           {outline.data ? (
             <CourseSidebar
               outline={outline.data}
@@ -65,67 +70,36 @@ export function LessonDetail() {
       <div className="max-w-3xl min-w-0">
         {error ? (
           <LoadError error={error} entity="lesson" onRetry={lesson.refetch} />
-        ) : !lesson.data ? (
+        ) : !lesson.data || !document ? (
           <PageSkeleton />
         ) : (
           <div className="space-y-10">
-            <div className="space-y-4">
-              <Breadcrumbs
-                items={[
-                  outline.data
-                    ? {
-                        label: outline.data.title,
-                        to: learnPaths.course(courseId),
-                      }
-                    : { label: "Course", to: learnPaths.course(courseId) },
-                  ...(context?.module ? [{ label: context.module.title }] : []),
-                ]}
-              />
-              {outline.data && (
-                <div className="lg:hidden">
-                  <CourseOutlineDialog
-                    outline={outline.data}
-                    statuses={statuses}
-                    progress={progress}
-                    activeLessonId={lesson.data.id}
-                  />
-                </div>
-              )}
-              {context?.moduleNumber && (
-                <Typography variant="overline" className="font-mono">
-                  Module {context.moduleNumber}
-                </Typography>
-              )}
-              <Typography variant="h1">{lesson.data.title}</Typography>
-              {lesson.data.estimatedDuration !== null && (
-                <MetaItem icon={Clock}>
-                  {lesson.data.estimatedDuration} min read
-                </MetaItem>
-              )}
-            </div>
-
-            <LessonContent
-              content={lesson.data.content}
-              contentType={lesson.data.contentType}
+            <LessonHeader
+              lesson={lesson.data}
+              courseId={courseId}
+              outline={outline.data}
+              module={context?.module}
+              moduleNumber={context?.moduleNumber}
+              statuses={statuses}
+              progress={progress}
             />
-
-            {exercises && exercises.data.length > 0 && (
-              <Section
-                title="Practice"
-                description="Open an exercise in the IDE to apply what you just learned."
-              >
-                <div className="space-y-4">
-                  {exercises.data.map((exercise) => (
-                    <ExerciseCard key={exercise.id} exercise={exercise} />
-                  ))}
-                </div>
-              </Section>
+            {!completed && (
+              <ResumeReading
+                lessonId={lesson.data.id}
+                offset={position.saved}
+              />
             )}
-
+            <LessonContent
+              title={lesson.data.title}
+              moduleId={lesson.data.moduleId}
+              document={document}
+            />
+            <LessonPractice lesson={lesson.data} />
             <LessonFooter
               courseId={courseId}
               lessonId={lesson.data.id}
-              completed={statuses.get(lesson.data.id) === "completed"}
+              completed={completed}
+              onComplete={position.forget}
               previous={context?.previous}
               next={context?.next}
               nextModule={context?.nextModule}
@@ -133,6 +107,14 @@ export function LessonDetail() {
           </div>
         )}
       </div>
+
+      {document && (
+        <aside className="hidden xl:block">
+          <div className="sticky top-24">
+            <LessonToc headings={document.headings} />
+          </div>
+        </aside>
+      )}
     </div>
   );
 }

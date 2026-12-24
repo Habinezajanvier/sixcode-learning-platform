@@ -69,10 +69,12 @@ export default {
   updateLesson: async (
     lessonId: string,
     status: LessonProgressStatus,
+    options: RequestOptions = {},
   ): Promise<ServerResponse<ILessonProgress>> => {
     const { data } = await axiosInstance.put<ServerResponse<ILessonProgress>>(
       `${url}/lessons/${lessonId}`,
       { status },
+      options,
     );
     return data;
   },

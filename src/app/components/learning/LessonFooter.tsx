@@ -9,6 +9,8 @@ interface LessonFooterProps {
   courseId: string;
   lessonId: string;
   completed: boolean;
+  /** Runs once the backend has recorded the completion. */
+  onComplete?: () => void;
   previous?: ILessonSummary;
   next?: ILessonSummary;
   /** Set when the next lesson opens a different module. */
@@ -19,6 +21,7 @@ export function LessonFooter({
   courseId,
   lessonId,
   completed,
+  onComplete,
   previous,
   next,
   nextModule,
@@ -31,7 +34,9 @@ export function LessonFooter({
         variant={completed ? "neutral" : "default"}
         disabled={completed || completeLesson.isPending}
         aria-busy={completeLesson.isPending || undefined}
-        onClick={() => completeLesson.mutate(lessonId)}
+        onClick={() =>
+          completeLesson.mutate(lessonId, { onSuccess: onComplete })
+        }
       >
         {completeLesson.isPending ? <Spinner decorative /> : <Check />}
         {completed ? "Completed" : "Mark as complete"}

@@ -40,6 +40,17 @@ export function lessonStatus(
   return { tone: "neutral", label: "Not started" };
 }
 
+/** An exercise's state for the learner; `undefined` when they have never attempted it. */
+export function exerciseStatus(
+  progress: IExerciseProgress | undefined,
+): StatusView | undefined {
+  if (progress?.status === "passed")
+    return { tone: "success", label: "Passed" };
+  if (progress?.status === "attempted")
+    return { tone: "info", label: "Attempted" };
+  return undefined;
+}
+
 /**
  * The course to send the learner to: the first unfinished one in path order,
  * or `undefined` when every course is done. The backend lists courses in order.
