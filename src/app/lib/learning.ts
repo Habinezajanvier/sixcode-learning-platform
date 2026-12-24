@@ -2,6 +2,7 @@
 export const learnPaths = {
   dashboard: () => "/learn",
   catalog: () => "/learn/paths",
+  progress: () => "/learn/progress",
   path: (id: string) => `/learn/paths/${id}`,
   course: (id: string) => `/learn/courses/${id}`,
   lesson: (courseId: string, lessonId: string) =>

@@ -5,10 +5,16 @@ import { pluralize } from "@/app/lib/learning";
 interface CompletionMeterProps {
   /** Backend-computed totals; the percentage is shown as given, never recomputed. */
   progress: IProgressSummary;
+  /** What the bar measures, for its accessible name where several share a page. */
+  name?: string;
   className?: string;
 }
 
-export function CompletionMeter({ progress, className }: CompletionMeterProps) {
+export function CompletionMeter({
+  progress,
+  name,
+  className,
+}: CompletionMeterProps) {
   const {
     completedLessons,
     totalLessons,
@@ -29,7 +35,10 @@ export function CompletionMeter({ progress, className }: CompletionMeterProps) {
           {percentage}%
         </Typography>
       </div>
-      <Progress value={percentage} label={`${percentage}% complete`} />
+      <Progress
+        value={percentage}
+        label={`${name ? `${name}: ` : ""}${percentage}% complete`}
+      />
     </div>
   );
 }

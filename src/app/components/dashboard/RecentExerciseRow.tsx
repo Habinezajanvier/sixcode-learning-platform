@@ -6,11 +6,12 @@ import { useExercise } from "@/app/hooks/learning.hooks";
 import { errorKind } from "@/app/lib/api/errorMessage";
 import { timeAgo } from "@/app/lib/format";
 import { learnPaths, pluralize } from "@/app/lib/learning";
+import { exerciseStatus } from "@/app/lib/progress";
 
 export function RecentExerciseRow({ attempt }: { attempt: IExerciseProgress }) {
   // The progress row carries no title; the exercise query is shared with the IDE's cache.
   const { data: exercise, error, isPending } = useExercise(attempt.exerciseId);
-  const passed = attempt.status === "passed";
+  const status = exerciseStatus(attempt);
 
   const title = isPending ? (
     <Skeleton className="h-4 w-40" />
@@ -46,10 +47,7 @@ export function RecentExerciseRow({ attempt }: { attempt: IExerciseProgress }) {
           Best {attempt.bestScore}/{exercise.maxScore}
         </Typography>
       )}
-      <StatusBadge
-        tone={passed ? "success" : "neutral"}
-        label={passed ? "Passed" : "Attempted"}
-      />
+      {status && <StatusBadge {...status} />}
     </li>
   );
 }
