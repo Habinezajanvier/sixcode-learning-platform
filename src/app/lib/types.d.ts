@@ -130,11 +130,21 @@ interface CourseQuery extends ListQuery {
   status?: PublicationStatus;
 }
 
+type ExerciseProgressFilter = "passed" | "attempted" | "not_started";
+
 interface ExerciseQuery extends ListQuery {
+  learningPathId?: string;
+  courseId?: string;
   moduleId?: string;
   lessonId?: string;
   difficulty?: Difficulty;
   exerciseType?: ExerciseType;
+  /** Language names, any of which matches; case is ignored. */
+  language?: string[];
+  /** The signed-in learner's own progress. */
+  progress?: ExerciseProgressFilter;
+  /** Path, course, module, then exercise order. An `orderBy` overrides it. */
+  sort?: "curriculum";
 }
 
 /** `GET /courses/:id` — the course with its modules in order. */
@@ -246,6 +256,38 @@ interface IExerciseFile extends IEntity {
   isEntryPoint: boolean;
   isReadOnly: boolean;
   isRequired: boolean;
+}
+
+/** A language as `GET /exercises` lists it on each exercise. */
+interface IExerciseLanguageSummary {
+  id: string;
+  executionProfileId: string;
+  isDefault: boolean;
+  language: string;
+  languageVersion: string | null;
+}
+
+/** The learner's own attempts, as `GET /exercises` embeds them. */
+type IExerciseProgressSummary = Pick<
+  IExerciseProgress,
+  "status" | "attempts" | "bestScore"
+>;
+
+/** `GET /exercises` — an exercise with its languages, the learner's progress and where it sits. */
+interface IExerciseListItem extends IExercise {
+  languages: IExerciseLanguageSummary[];
+  progress: IExerciseProgressSummary | null;
+  module: Pick<IModule, "id" | "title" | "position" | "courseId"> & {
+    course: Pick<ICourse, "id" | "title" | "position" | "learningPathId"> & {
+      learningPath: Pick<ILearningPath, "id" | "title">;
+    };
+  };
+}
+
+/** `GET /exercises/languages` — a language and how many visible exercises use it. */
+interface IExerciseLanguageCount {
+  language: string;
+  exerciseCount: number;
 }
 
 /** `GET /exercises/:id` — the exercise with its languages and starter files. */

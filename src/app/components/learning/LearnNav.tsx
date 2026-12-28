@@ -9,6 +9,7 @@ const LINKS = [
   // `end`: the dashboard is the prefix of every learning URL.
   { to: learnPaths.dashboard(), label: "Dashboard", end: true },
   { to: learnPaths.catalog(), label: "Learning paths", end: false },
+  { to: learnPaths.exercises(), label: "Exercises", end: true },
   { to: learnPaths.progress(), label: "Progress", end: false },
 ];
 

@@ -2,6 +2,7 @@ import { Alert } from "@/app/components/ui/alert";
 import { Skeleton } from "@/app/components/ui/skeleton";
 import { useExercise } from "@/app/hooks/learning.hooks";
 import { useModuleExerciseProgress } from "@/app/hooks/progress.hooks";
+import { languageNames } from "@/app/lib/learning";
 import { ExerciseCard } from "./ExerciseCard";
 
 interface LessonExerciseProps {
@@ -25,6 +26,9 @@ export function LessonExercise({ exerciseId, moduleId }: LessonExerciseProps) {
   return (
     <ExerciseCard
       exercise={exercise.data}
+      languages={languageNames(
+        exercise.data.languages.map((l) => l.executionProfile.language),
+      )}
       progress={progress?.get(exerciseId)}
     />
   );

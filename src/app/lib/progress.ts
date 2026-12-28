@@ -42,7 +42,7 @@ export function lessonStatus(
 
 /** An exercise's state for the learner; `undefined` when they have never attempted it. */
 export function exerciseStatus(
-  progress: IExerciseProgress | undefined,
+  progress: Pick<IExerciseProgress, "status"> | null | undefined,
 ): StatusView | undefined {
   if (progress?.status === "passed")
     return { tone: "success", label: "Passed" };

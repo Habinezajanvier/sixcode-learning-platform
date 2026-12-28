@@ -20,6 +20,7 @@ export const queryKeys = {
     lesson: (id: string) => ["learning", "lessons", id] as const,
     exercises: (query: ExerciseQuery) =>
       ["learning", "exercises", "list", query] as const,
+    exerciseLanguages: () => ["learning", "exercises", "languages"] as const,
     exercise: (id: string) => ["learning", "exercises", id] as const,
   },
   dashboard: {
