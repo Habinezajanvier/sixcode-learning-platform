@@ -7,6 +7,7 @@ export const learnPaths = {
   course: (id: string) => `/learn/courses/${id}`,
   lesson: (courseId: string, lessonId: string) =>
     `/learn/courses/${courseId}/lessons/${lessonId}`,
+  exercises: () => "/learn/exercises",
   exercise: (id: string) => `/learn/exercises/${id}`,
 };
 
@@ -38,6 +39,11 @@ export function languageLabel(language: string, version?: string | null) {
     LANGUAGE_NAMES[language.toLowerCase()] ??
     language.charAt(0).toUpperCase() + language.slice(1);
   return version ? `${name} ${version}` : name;
+}
+
+/** Distinct display names for an exercise's languages, in the order given. */
+export function languageNames(languages: string[]) {
+  return [...new Set(languages.map((language) => languageLabel(language)))];
 }
 
 /** A module with its lessons in reading order. */

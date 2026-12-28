@@ -46,6 +46,22 @@ describe("learning api contracts", () => {
     });
   });
 
+  it("lets the curriculum sort apply and sends languages as one value", async () => {
+    http = mockHttp(axiosInstance, () => ({ status: 200, data: page([]) }));
+
+    await learningApi.exercises({
+      sort: "curriculum",
+      language: ["python", "javascript"],
+      progress: "not_started",
+    });
+
+    expect(http.calls[0].params).toEqual({
+      sort: "curriculum",
+      language: "python,javascript",
+      progress: "not_started",
+    });
+  });
+
   it("collects every page of a module's lessons in reading order", async () => {
     http = mockHttp(axiosInstance, (config) => {
       const n = config.params.page as number;

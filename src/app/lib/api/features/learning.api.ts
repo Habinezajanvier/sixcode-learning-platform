@@ -96,13 +96,32 @@ export default {
 
   /** One page of exercises; the backend hides unpublished and contest-only ones from learners. */
   exercises: async (
-    params: ExerciseQuery = {},
+    { language, ...params }: ExerciseQuery = {},
     options: RequestOptions = {},
-  ): Promise<PaginatedResult<IExercise>> => {
-    const { data } = await axiosInstance.get<PaginatedResult<IExercise>>(
-      "/exercises",
-      { params: { ...BY_POSITION, ...params }, ...options },
-    );
+  ): Promise<PaginatedResult<IExerciseListItem>> => {
+    // `orderBy` would override `sort`, so authored order applies only without either.
+    const order = params.sort || params.orderBy ? {} : BY_POSITION;
+    const { data } = await axiosInstance.get<
+      PaginatedResult<IExerciseListItem>
+    >("/exercises", {
+      params: {
+        ...order,
+        ...params,
+        // One comma-separated value: axios would otherwise send `language[]=`.
+        ...(language?.length && { language: language.join(",") }),
+      },
+      ...options,
+    });
+    return data;
+  },
+
+  /** The languages of the exercises the learner can see, with how many use each. */
+  exerciseLanguages: async (
+    options: RequestOptions = {},
+  ): Promise<ServerResponse<IExerciseLanguageCount[]>> => {
+    const { data } = await axiosInstance.get<
+      ServerResponse<IExerciseLanguageCount[]>
+    >("/exercises/languages", options);
     return data;
   },
 

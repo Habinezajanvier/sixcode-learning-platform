@@ -255,13 +255,12 @@ describe("LessonDetail reading", () => {
             difficulty: "beginner",
             maxScore: 10,
             description: null,
+            languages: [{ language: "python" }],
+            progress: { status: "passed", attempts: 2, bestScore: 10 },
           },
         ],
         meta: {},
       }),
-    );
-    api.progress.exercises.mockImplementation(() =>
-      ok([{ exerciseId: EXERCISE, status: "passed", bestScore: 10 }]),
     );
     render(L2);
 
@@ -271,10 +270,7 @@ describe("LessonDetail reading", () => {
     expect(
       within(practice).getByRole("link", { name: /Open in IDE/ }),
     ).toHaveAttribute("href", `/learn/exercises/${EXERCISE}`);
-    expect(api.progress.exercises).toHaveBeenCalledWith(
-      { moduleId: MODULE },
-      expect.anything(),
-    );
+    expect(within(practice).getByText("Python")).toBeInTheDocument();
   });
 
   it("embeds a video lesson and keeps its notes", async () => {
@@ -344,9 +340,15 @@ describe("LessonDetail reading", () => {
       maxScore: 20,
       description: null,
     };
-    api.learning.exercise.mockImplementation(() => ok(fizzBuzz));
+    api.learning.exercise.mockImplementation(() =>
+      ok({ ...fizzBuzz, languages: [], files: [] }),
+    );
     api.learning.exercises.mockImplementation(() =>
-      Promise.resolve({ success: true, data: [fizzBuzz], meta: {} }),
+      Promise.resolve({
+        success: true,
+        data: [{ ...fizzBuzz, languages: [], progress: null }],
+        meta: {},
+      }),
     );
     render(L2);
 

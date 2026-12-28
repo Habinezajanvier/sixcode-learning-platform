@@ -1,7 +1,7 @@
 import { Section } from "@/app/components/ui/section";
 import { useExercises } from "@/app/hooks/learning.hooks";
-import { useModuleExerciseProgress } from "@/app/hooks/progress.hooks";
 import { MAX_PAGE_SIZE } from "@/app/lib/api/request";
+import { languageNames } from "@/app/lib/learning";
 import { ExerciseCard } from "./ExerciseCard";
 
 interface LessonPracticeProps {
@@ -13,8 +13,6 @@ export function LessonPractice({ lesson }: LessonPracticeProps) {
     lessonId: lesson.id,
     limit: MAX_PAGE_SIZE,
   });
-  // Statuses decorate the cards; without them the exercises still show.
-  const { data: progress } = useModuleExerciseProgress(lesson.moduleId);
 
   const featured =
     lesson.payload &&
@@ -36,7 +34,8 @@ export function LessonPractice({ lesson }: LessonPracticeProps) {
           <ExerciseCard
             key={exercise.id}
             exercise={exercise}
-            progress={progress?.get(exercise.id)}
+            languages={languageNames(exercise.languages.map((l) => l.language))}
+            progress={exercise.progress}
           />
         ))}
       </div>

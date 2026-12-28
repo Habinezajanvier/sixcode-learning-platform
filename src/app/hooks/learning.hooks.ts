@@ -109,13 +109,25 @@ export function useLesson(id: string | undefined) {
   });
 }
 
-/** One page of exercises matching `query`. */
+/** One page of exercises matching `query`; the previous page stays on screen while the next loads. */
 export function useExercises(query: ExerciseQuery, enabled = true) {
   return useQuery({
     queryKey: keys.exercises(query),
     queryFn: ({ signal }) =>
       api.learning.exercises(query, queryRequest({ signal })),
+    placeholderData: keepPreviousData,
     enabled,
+  });
+}
+
+/** The languages learners can filter exercises by. */
+export function useExerciseLanguages() {
+  return useQuery({
+    queryKey: keys.exerciseLanguages(),
+    queryFn: ({ signal }) =>
+      api.learning.exerciseLanguages(queryRequest({ signal })),
+    select: (res) => res.data,
+    staleTime: 5 * 60_000,
   });
 }
 
