@@ -1,13 +1,23 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/app/components/ui/button";
+import { cn } from "@/app/components/ui/utils";
 
 interface CodeBlockProps {
   code: string;
+  /** Shown in the caption. */
   language?: string;
+  /** The copy button's name, for blocks that are not code. */
+  copyLabel?: string;
+  className?: string;
 }
 
-export function CodeBlock({ code, language }: CodeBlockProps) {
+export function CodeBlock({
+  code,
+  language,
+  copyLabel = "Copy code",
+  className,
+}: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -21,7 +31,12 @@ export function CodeBlock({ code, language }: CodeBlockProps) {
   };
 
   return (
-    <figure className="my-6 overflow-hidden rounded-xl border bg-muted/40">
+    <figure
+      className={cn(
+        "my-6 overflow-hidden rounded-xl border bg-muted/40",
+        className,
+      )}
+    >
       <figcaption className="flex items-center justify-between border-b px-4 py-1.5">
         <span className="font-mono text-xs text-muted-foreground">
           {language ?? "code"}
@@ -30,7 +45,7 @@ export function CodeBlock({ code, language }: CodeBlockProps) {
           variant="ghost"
           size="sm"
           onClick={() => void copy()}
-          aria-label={copied ? "Copied" : "Copy code"}
+          aria-label={copied ? "Copied" : copyLabel}
         >
           {copied ? <Check /> : <Copy />}
           <span aria-hidden>{copied ? "Copied" : "Copy"}</span>
