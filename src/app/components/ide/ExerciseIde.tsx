@@ -68,6 +68,13 @@ export function ExerciseIde({ exercise }: { exercise: IExerciseDetail }) {
         <InstructionsPanel
           exercise={exercise}
           language={language}
+          files={files}
+          entryPath={entryPath}
+          canRun={canRun}
+          onOpenFile={(path) => {
+            workspace.setActivePath(path);
+            setPanel("code");
+          }}
           className={cn(
             "lg:block lg:border-r",
             panel !== "instructions" && "hidden",
