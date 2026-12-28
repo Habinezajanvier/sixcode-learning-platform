@@ -1,4 +1,4 @@
-import { ArrowLeft, Play, RotateCcw } from "lucide-react";
+import { ArrowLeft, Play, RotateCcw, Send } from "lucide-react";
 import { Link } from "react-router";
 import { ThemeToggle } from "@/app/components/layout/ThemeToggle";
 import { UserMenu } from "@/app/components/layout/UserMenu";
@@ -37,7 +37,7 @@ export function IdeHeader({
       : { to: learnPaths.course(module.courseId), label: "Back to course" };
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b px-3 sm:px-4">
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:gap-3 sm:px-4">
       <Button asChild variant="ghost" size="icon" aria-label={back.label}>
         <Link to={back.to}>
           <ArrowLeft />
@@ -64,6 +64,7 @@ export function IdeHeader({
         <span className="hidden sm:inline">Reset</span>
       </Button>
       <Button
+        variant="neutral"
         size="sm"
         disabled={!canRun || isRunning}
         onClick={onRun}
@@ -73,7 +74,18 @@ export function IdeHeader({
         {isRunning ? <Spinner decorative className="text-current" /> : <Play />}
         Run
       </Button>
-      <ThemeToggle />
+      <Button
+        size="sm"
+        disabled
+        aria-label="Submit"
+        title="Submitting isn't available yet"
+      >
+        <Send />
+        <span className="hidden sm:inline">Submit</span>
+      </Button>
+      <div className="hidden sm:contents">
+        <ThemeToggle />
+      </div>
       <UserMenu />
     </header>
   );
