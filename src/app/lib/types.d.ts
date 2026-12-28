@@ -356,6 +356,47 @@ interface IExerciseProgress extends IEntity {
   passedAt: string | null;
 }
 
+type SubmissionStatus =
+  | "pending"
+  | "queued"
+  | "running"
+  | "executed"
+  | "assessing"
+  | "awaiting_review"
+  | "accepted"
+  | "rejected"
+  | "failed"
+  | "cancelled";
+
+type SubmissionContext = "practice" | "contest";
+
+/** One attempt as `GET /submissions` lists it to the learner who made it. */
+interface ISubmissionSummary extends IEntity {
+  exerciseId: string;
+  context: SubmissionContext;
+  attemptNumber: number;
+  status: SubmissionStatus;
+  /** `null` until the attempt is assessed. */
+  score: number | null;
+  maxScore: number | null;
+  passed: boolean | null;
+  submittedAt: string;
+  completedAt: string | null;
+  executionProfile: Pick<
+    IExecutionProfileSummary,
+    "id" | "language" | "languageVersion"
+  > | null;
+  exercise: { id: string; title: string };
+}
+
+/** The learner's own submissions, newest first. */
+interface SubmissionQuery extends ListQuery {
+  exerciseId?: string;
+  status?: SubmissionStatus;
+  context?: SubmissionContext;
+  passed?: boolean;
+}
+
 /** Narrows `GET /progress/lessons` and `GET /progress/exercises` to part of the catalog. */
 interface IProgressScope {
   courseId?: string;

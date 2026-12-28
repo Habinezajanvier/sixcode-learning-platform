@@ -17,7 +17,11 @@ export function usePanelSize(
   });
 
   useEffect(() => {
-    localStorage.setItem(storageKey, String(size));
+    try {
+      localStorage.setItem(storageKey, String(size));
+    } catch {
+      // Remembering a size is a nicety; full or blocked storage must not break the page.
+    }
   }, [storageKey, size]);
 
   return [Math.min(max, Math.max(min, size)), setSize] as const;

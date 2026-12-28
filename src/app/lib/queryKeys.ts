@@ -22,6 +22,8 @@ export const queryKeys = {
       ["learning", "exercises", "list", query] as const,
     exerciseLanguages: () => ["learning", "exercises", "languages"] as const,
     exercise: (id: string) => ["learning", "exercises", id] as const,
+    courseExercises: (courseId: string) =>
+      ["learning", "courses", courseId, "exercises"] as const,
   },
   dashboard: {
     all: () => ["dashboard"] as const,
@@ -40,5 +42,9 @@ export const queryKeys = {
     lessons: (scope: IProgressScope) => ["progress", "lessons", scope] as const,
     exercises: (scope: IProgressScope) =>
       ["progress", "exercises", scope] as const,
+  },
+  submissions: {
+    all: () => ["submissions"] as const,
+    list: (query: SubmissionQuery) => ["submissions", "list", query] as const,
   },
 };

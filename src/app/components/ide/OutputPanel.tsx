@@ -1,4 +1,4 @@
-import { ClipboardCheck, Terminal, Trash2 } from "lucide-react";
+import { ClipboardCheck, History, Terminal, Trash2 } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import {
   Tabs,
@@ -11,10 +11,12 @@ import { cn } from "@/app/components/ui/utils";
 import type { RunResult } from "@/app/lib/codeRunner";
 import { AssessmentResults } from "./AssessmentResults";
 import { ConsoleOutput } from "./ConsoleOutput";
+import { SubmissionHistory } from "./SubmissionHistory";
 
-export type OutputTab = "console" | "results";
+export type OutputTab = "console" | "results" | "history";
 
 interface OutputPanelProps {
+  exerciseId: string;
   tab: OutputTab;
   onTabChange: (tab: OutputTab) => void;
   languageName: string;
@@ -25,8 +27,9 @@ interface OutputPanelProps {
   className?: string;
 }
 
-/** Run's output and the assessment results, kept in separate tabs. */
+/** Run's output, the assessment results and past submissions, each in its own tab. */
 export function OutputPanel({
+  exerciseId,
   tab,
   onTabChange,
   languageName,
@@ -51,6 +54,10 @@ export function OutputPanel({
           <TabsTrigger value="results">
             <ClipboardCheck />
             Results
+          </TabsTrigger>
+          <TabsTrigger value="history">
+            <History />
+            History
           </TabsTrigger>
         </TabsList>
         {tab === "console" && (
@@ -85,6 +92,12 @@ export function OutputPanel({
         className="min-h-0 flex-1 overflow-y-auto rounded-none"
       >
         <AssessmentResults maxScore={maxScore} />
+      </TabsContent>
+      <TabsContent
+        value="history"
+        className="min-h-0 flex-1 overflow-y-auto rounded-none"
+      >
+        <SubmissionHistory exerciseId={exerciseId} />
       </TabsContent>
     </Tabs>
   );
