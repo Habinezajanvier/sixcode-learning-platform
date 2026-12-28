@@ -8,6 +8,7 @@ import { DialogShowcase } from "@/app/components/designSystem/DialogShowcase";
 import { FeedbackShowcase } from "@/app/components/designSystem/FeedbackShowcase";
 import { FormControlsShowcase } from "@/app/components/designSystem/FormControlsShowcase";
 import { NavigationShowcase } from "@/app/components/designSystem/NavigationShowcase";
+import { ResizeHandleShowcase } from "@/app/components/designSystem/ResizeHandleShowcase";
 import { TypographyScale } from "@/app/components/designSystem/TypographyScale";
 import { Section } from "@/app/components/ui/section";
 import { Typography } from "@/app/components/ui/typography";
@@ -93,6 +94,13 @@ export function DesignSystem() {
         description="Monaco, themed from the design tokens and loaded on demand. Edits persist per file tab."
       >
         <CodeEditorShowcase />
+      </Section>
+
+      <Section
+        title="Resize handle"
+        description="A separator between panels. Drag it, or focus it and use the arrow keys; Shift takes bigger steps."
+      >
+        <ResizeHandleShowcase />
       </Section>
     </div>
   );

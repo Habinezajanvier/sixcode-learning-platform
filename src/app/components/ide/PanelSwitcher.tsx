@@ -1,11 +1,11 @@
 import { Button } from "@/app/components/ui/button";
 
-export type IdePanel = "instructions" | "code" | "console";
+export type IdePanel = "instructions" | "code" | "output";
 
 const PANELS: { id: IdePanel; label: string }[] = [
   { id: "instructions", label: "Instructions" },
   { id: "code", label: "Code" },
-  { id: "console", label: "Console" },
+  { id: "output", label: "Output" },
 ];
 
 interface PanelSwitcherProps {

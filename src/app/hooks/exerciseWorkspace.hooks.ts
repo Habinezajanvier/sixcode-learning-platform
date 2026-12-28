@@ -92,3 +92,19 @@ export function useCodeRunner(canRun: boolean) {
 
   return { result, isRunning, canRun, run, clear: () => setResult(null) };
 }
+
+/** Runs the code on Ctrl/⌘ + Enter, even while the editor has focus. */
+export function useRunShortcut(run: () => void) {
+  // Capture phase, because Monaco claims Ctrl/⌘+Enter before the event bubbles.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+        event.preventDefault();
+        event.stopPropagation();
+        run();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [run]);
+}
