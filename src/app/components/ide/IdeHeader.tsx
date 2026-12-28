@@ -7,6 +7,7 @@ import { Spinner } from "@/app/components/ui/spinner";
 import { Typography } from "@/app/components/ui/typography";
 import { useModule } from "@/app/hooks/learning.hooks";
 import { learnPaths } from "@/app/lib/learning";
+import { ExerciseNavigator } from "./ExerciseNavigator";
 
 interface IdeHeaderProps {
   exercise: IExerciseDetail;
@@ -53,6 +54,7 @@ export function IdeHeader({
           {exercise.title}
         </Typography>
       </div>
+      <ExerciseNavigator exerciseId={exercise.id} courseId={module?.courseId} />
       <Button
         variant="neutral"
         size="sm"

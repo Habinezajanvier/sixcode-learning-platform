@@ -7,6 +7,7 @@ import {
   useExerciseWorkspace,
   useRunShortcut,
 } from "@/app/hooks/exerciseWorkspace.hooks";
+import { DraftNotice } from "./DraftNotice";
 import { FileExplorer } from "./FileExplorer";
 import { IdeHeader } from "./IdeHeader";
 import { InstructionsPanel } from "./InstructionsPanel";
@@ -76,19 +77,28 @@ export function ExerciseIde({ exercise }: { exercise: IExerciseDetail }) {
           )
         }
         editor={
-          <WorkspaceEditor
-            exerciseId={exercise.id}
-            language={language}
-            files={files}
-            activeFile={activeFile}
-            drafts={workspace.drafts}
-            onSelect={workspace.setActivePath}
-            onChange={workspace.updateActiveFile}
-            className="flex min-h-0 flex-1"
-          />
+          <>
+            <DraftNotice
+              restored={workspace.restored && workspace.isDirty}
+              syncedFromOtherTab={workspace.syncedFromOtherTab}
+              saveFailed={workspace.saveFailed}
+              onStartOver={() => setConfirmingReset(true)}
+            />
+            <WorkspaceEditor
+              exerciseId={exercise.id}
+              language={language}
+              files={files}
+              activeFile={activeFile}
+              drafts={workspace.drafts}
+              onSelect={workspace.setActivePath}
+              onChange={workspace.updateActiveFile}
+              className="flex min-h-0 flex-1"
+            />
+          </>
         }
         output={
           <OutputPanel
+            exerciseId={exercise.id}
             tab={outputTab}
             onTabChange={setOutputTab}
             languageName={

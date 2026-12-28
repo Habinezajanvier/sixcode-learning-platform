@@ -1,6 +1,6 @@
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import api from "@/app/lib/api";
-import { queryRequest } from "@/app/lib/api/request";
+import { fetchAllPages, queryRequest } from "@/app/lib/api/request";
 import { isUuid } from "@/app/lib/ids";
 import type { ICourseOutline } from "@/app/lib/learning";
 import { queryKeys } from "@/app/lib/queryKeys";
@@ -117,6 +117,21 @@ export function useExercises(query: ExerciseQuery, enabled = true) {
       api.learning.exercises(query, queryRequest({ signal })),
     placeholderData: keepPreviousData,
     enabled,
+  });
+}
+
+/** Every exercise of a course in curriculum order, for moving between them. */
+export function useCourseExercises(courseId: string | undefined) {
+  return useQuery({
+    queryKey: keys.courseExercises(courseId ?? ""),
+    queryFn: ({ signal }) =>
+      fetchAllPages((page) =>
+        api.learning.exercises(
+          { courseId, sort: "curriculum", limit: 100, page },
+          queryRequest({ signal }),
+        ),
+      ),
+    enabled: isUuid(courseId),
   });
 }
 

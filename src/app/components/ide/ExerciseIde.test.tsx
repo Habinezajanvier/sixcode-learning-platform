@@ -1,11 +1,17 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  browserExercise as exercise,
+  COURSE_ID,
+  exerciseFile as file,
+  MODULE_ID as MODULE,
+} from "@/test/exercise";
 import { renderWithRouter } from "@/test/render";
 import { ExerciseIde } from "./ExerciseIde";
 
 const api = vi.hoisted(() => ({
-  learning: { module: vi.fn() },
+  learning: { module: vi.fn(), exercises: vi.fn() },
   progress: { exercises: vi.fn() },
 }));
 vi.mock("@/app/lib/api", () => ({ default: api }));
@@ -33,45 +39,6 @@ vi.mock("@/app/components/layout/ThemeToggle", () => ({
 }));
 vi.mock("@/app/components/layout/UserMenu", () => ({ UserMenu: () => null }));
 
-const EXERCISE = "00000000-0000-4000-8000-000000000001";
-const MODULE = "00000000-0000-4000-8000-000000000002";
-
-const file = (filePath: string, overrides: Partial<IExerciseFile> = {}) =>
-  ({
-    id: filePath,
-    filePath,
-    content: `// ${filePath}`,
-    exerciseLanguageId: null,
-    isEntryPoint: false,
-    isReadOnly: false,
-    isRequired: false,
-    ...overrides,
-  }) as IExerciseFile;
-
-const exercise = (files: IExerciseFile[]) =>
-  ({
-    id: EXERCISE,
-    moduleId: MODULE,
-    title: "FizzBuzz",
-    description: "Print the numbers.",
-    samples: [],
-    difficulty: "beginner",
-    exerciseType: "coding",
-    maxScore: 10,
-    languages: [
-      {
-        id: "l1",
-        isDefault: true,
-        executionProfile: {
-          language: "javascript",
-          languageVersion: "ES2022",
-          runtimeType: "browser",
-        },
-      },
-    ],
-    files,
-  }) as unknown as IExerciseDetail;
-
 const twoFiles = [
   file("main.js", { isEntryPoint: true }),
   file("util.js", { isReadOnly: true }),
@@ -84,7 +51,12 @@ describe("ExerciseIde", () => {
   beforeEach(() => {
     api.learning.module.mockResolvedValue({
       success: true,
-      data: { id: MODULE, title: "Loops", courseId: MODULE },
+      data: { id: MODULE, title: "Loops", courseId: COURSE_ID },
+    });
+    api.learning.exercises.mockResolvedValue({
+      success: true,
+      data: [],
+      meta: { page: 1, hasNext: false },
     });
     api.progress.exercises.mockResolvedValue({ success: true, data: [] });
     runner.runJavaScript.mockResolvedValue({
