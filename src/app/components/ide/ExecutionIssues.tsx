@@ -1,34 +1,21 @@
 import { Alert } from "@/app/components/ui/alert";
 import { Typography } from "@/app/components/ui/typography";
 import {
+  EXECUTION_ISSUE_TITLES,
   executionIssues,
   type ExecutionIssue,
 } from "@/app/lib/submissionExecution";
 
-const ISSUES: Record<
+const DESCRIPTIONS: Record<
   Exclude<ExecutionIssue, "infrastructure">,
-  { title: string; description: string }
+  string
 > = {
-  compilation_error: {
-    title: "Compilation error",
-    description: "Your code didn't compile on the server, so it couldn't run.",
-  },
-  runtime_error: {
-    title: "Runtime error",
-    description: "Your program stopped with an error",
-  },
-  time_limit: {
-    title: "Time limit exceeded",
-    description: "Your program ran out of time",
-  },
-  memory_limit: {
-    title: "Memory limit exceeded",
-    description: "Your program used more memory than it's allowed",
-  },
-  output_limit: {
-    title: "Too much output",
-    description: "Your program printed more than it's allowed",
-  },
+  compilation_error:
+    "Your code didn't compile on the server, so it couldn't run.",
+  runtime_error: "Your program stopped with an error",
+  time_limit: "Your program ran out of time",
+  memory_limit: "Your program used more memory than it's allowed",
+  output_limit: "Your program printed more than it's allowed",
 };
 
 const inTests = (tests: number | null) =>
@@ -62,7 +49,8 @@ export function ExecutionIssues({ submission }: ExecutionIssuesProps) {
         <section aria-label="Problems running your code" className="space-y-2">
           <ul className="space-y-2">
             {own.map(({ issue, tests }) => {
-              const copy = ISSUES[issue as keyof typeof ISSUES];
+              const description =
+                DESCRIPTIONS[issue as keyof typeof DESCRIPTIONS];
               return (
                 <li
                   key={issue}
@@ -73,12 +61,12 @@ export function ExecutionIssues({ submission }: ExecutionIssuesProps) {
                     as="p"
                     className="text-destructive"
                   >
-                    {copy.title}
+                    {EXECUTION_ISSUE_TITLES[issue]}
                   </Typography>
                   <Typography variant="small" as="p">
                     {issue === "compilation_error"
-                      ? copy.description
-                      : copy.description + inTests(tests)}
+                      ? description
+                      : description + inTests(tests)}
                   </Typography>
                 </li>
               );

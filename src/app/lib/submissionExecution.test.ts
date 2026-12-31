@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  executionDurationMs,
   executionIssues,
   executionStage,
   executionStageView,
+  formatDuration,
+  formatMemory,
+  runOutput,
+  testExecutionIssue,
 } from "./submissionExecution";
 
 type Execution = ISubmissionDetail["execution"];
@@ -138,5 +143,42 @@ describe("executionIssues", () => {
         }),
       })[0],
     ).toEqual({ issue: "infrastructure", tests: 1 });
+  });
+});
+
+describe("execution result formatting", () => {
+  it("measures the server run from its own timestamps", () => {
+    expect(
+      executionDurationMs({
+        status: "succeeded",
+        startedAt: "2026-01-01T10:00:00.000Z",
+        completedAt: "2026-01-01T10:00:01.400Z",
+      }),
+    ).toBe(1400);
+    expect(executionDurationMs(job("running"))).toBeNull();
+  });
+
+  it("formats durations and memory for people", () => {
+    expect(formatDuration(850)).toBe("850 ms");
+    expect(formatDuration(1400)).toBe("1.4 s");
+    expect(formatMemory(812)).toBe("812 KB");
+    expect(formatMemory(25088)).toBe("24.5 MB");
+  });
+
+  it("reads printed output and returned values", () => {
+    expect(runOutput({ output: "5\n" })).toEqual({
+      kind: "output",
+      text: "5\n",
+    });
+    expect(runOutput({ value: [1, 2] })).toEqual({
+      kind: "value",
+      text: "[\n  1,\n  2\n]",
+    });
+    expect(runOutput(null)).toBeNull();
+  });
+
+  it("names execution problems, but not wrong answers", () => {
+    expect(testExecutionIssue("memory_limit_exceeded")).toBe("memory_limit");
+    expect(testExecutionIssue("wrong_answer")).toBeNull();
   });
 });

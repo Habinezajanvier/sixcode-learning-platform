@@ -10,6 +10,7 @@ import { languageLabel } from "@/app/lib/learning";
 import { canCancelSubmission, submissionStatus } from "@/app/lib/submission";
 import { ExecutionIssues } from "./ExecutionIssues";
 import { ExecutionProgress } from "./ExecutionProgress";
+import { ExecutionResults } from "./ExecutionResults";
 
 interface SubmissionSummaryProps {
   submission: ISubmissionDetail;
@@ -67,6 +68,7 @@ export function SubmissionSummary({
         </Button>
       )}
       <ExecutionIssues submission={submission} />
+      <ExecutionResults submission={submission} />
 
       {/* Failures are worded by ExecutionIssues; this is the backend's progress note. */}
       {assessment?.message &&
