@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from "react-router";
-import { useAuth } from "@/app/context/authContext";
+import { useAuth } from "@/app/context/auth";
 
 export function RequireAuth() {
   const { isAuthenticated } = useAuth();

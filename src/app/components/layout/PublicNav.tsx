@@ -3,7 +3,7 @@ import { HomeLogoLink } from "@/app/components/layout/HomeLogoLink";
 import { ThemeToggle } from "@/app/components/layout/ThemeToggle";
 import { UserMenu } from "@/app/components/layout/UserMenu";
 import { Button } from "@/app/components/ui/button";
-import { useAuth } from "@/app/context/authContext";
+import { useAuth } from "@/app/context/auth";
 
 const NAV_LINKS = [
   { href: "#tracks", label: "Tracks" },

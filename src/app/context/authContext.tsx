@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "@/app/lib/api";
 import { queryClient } from "@/app/lib/queryClient";
 import {
@@ -15,15 +9,7 @@ import {
   storeSession,
   storeUser,
 } from "@/app/lib/session";
-
-interface AuthContextValue {
-  user: IUser | null;
-  isAuthenticated: boolean;
-  login: (payload: LoginPayload) => Promise<IUser>;
-  logout: () => void;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
+import { AuthContext } from "./auth";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<IUser | null>(readStoredUser);
@@ -75,10 +61,4 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
-  return ctx;
 }
