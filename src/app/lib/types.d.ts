@@ -616,3 +616,23 @@ interface IContestRegistration {
   disqualificationReason: string | null;
   serverTime: string;
 }
+
+/** An exercise as a contest sets it; scoring configuration stays on the server. */
+interface IContestExercise {
+  id: string;
+  exerciseId: string;
+  /** The points the exercise is worth in the contest. */
+  maximumScore: number;
+  /** Multiplies the exercise's points in the total. */
+  scoringWeight: number;
+  position: number;
+  exercise: Pick<
+    IExercise,
+    "id" | "title" | "description" | "difficulty" | "timeLimit" | "memoryLimit"
+  >;
+}
+
+/** `GET /contests/:id`: `exercises` is sent only once the contest has started. */
+interface IContestDetail extends IContest {
+  exercises?: IContestExercise[];
+}

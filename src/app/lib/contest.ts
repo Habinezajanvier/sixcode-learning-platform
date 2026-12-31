@@ -68,3 +68,38 @@ export function registrationPeriod(
     ? `${formatDateTime(contest.registrationStartAt)} – ${closes}`
     : `Until ${closes}`;
 }
+
+const LEADERBOARDS: Record<LeaderboardVisibility, string> = {
+  live: "Everyone’s standings are shown while the contest runs.",
+  after_end:
+    "You see your own standing while it runs, and everyone’s once it ends.",
+  hidden: "Only your own standing is shown.",
+};
+
+/** Who sees the standings, and when. */
+export function leaderboardText(visibility: LeaderboardVisibility) {
+  return LEADERBOARDS[visibility];
+}
+
+/** How many submissions count per exercise; the backend enforces it. */
+export function submissionLimitText(limit: number | null) {
+  if (!limit) return "No limit on submissions.";
+  return `Up to ${limit} ${limit === 1 ? "submission" : "submissions"} per exercise. Submissions that fail or are cancelled don’t count.`;
+}
+
+/** What happens to work submitted after the learner's time is up. */
+export function latePolicyText(policy: LateSubmissionPolicy) {
+  return policy === "accept_unscored"
+    ? "Submissions after your time is up are kept but not scored."
+    : "Submissions after your time is up are not accepted.";
+}
+
+/** The points a contest exercise adds to the total, weight included. */
+export function exercisePointsText(
+  exercise: Pick<IContestExercise, "maximumScore" | "scoringWeight">,
+) {
+  const points = `${exercise.maximumScore} ${exercise.maximumScore === 1 ? "point" : "points"}`;
+  return exercise.scoringWeight === 1
+    ? points
+    : `${points} × ${exercise.scoringWeight}`;
+}

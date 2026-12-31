@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { Badge } from "@/app/components/ui/badge";
 import { Card, CardContent } from "@/app/components/ui/card";
 import { StatusBadge } from "@/app/components/ui/status-badge";
@@ -8,6 +9,7 @@ import {
   registrationPeriod,
 } from "@/app/lib/contest";
 import { formatDateTime } from "@/app/lib/format";
+import { learnPaths } from "@/app/lib/learning";
 import { ContestEligibility } from "./ContestEligibility";
 import { ContestRegistration } from "./ContestRegistration";
 
@@ -29,7 +31,12 @@ export function ContestCard({ contest }: { contest: IContest }) {
           )}
         </div>
         <Typography variant="h3" id={titleId}>
-          {contest.title}
+          <Link
+            to={learnPaths.contest(contest.id)}
+            className="rounded-sm hover:text-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            {contest.title}
+          </Link>
         </Typography>
         {contest.description && (
           <Typography

@@ -15,6 +15,16 @@ export function useContests(query: ContestQuery) {
   });
 }
 
+/** One contest. Disabled until the id is a UUID. */
+export function useContest(id: string | undefined) {
+  return useQuery({
+    queryKey: keys.detail(id ?? ""),
+    queryFn: ({ signal }) => api.contests.get(id!, queryRequest({ signal })),
+    select: (res) => res.data,
+    enabled: isUuid(id),
+  });
+}
+
 /** The learner's registration for a contest; `null` when they haven't registered. */
 export function useContestRegistration(id: string | undefined) {
   return useQuery({

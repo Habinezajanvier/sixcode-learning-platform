@@ -47,6 +47,7 @@ export const queryKeys = {
     all: () => ["contests"] as const,
     lists: () => ["contests", "list"] as const,
     list: (query: ContestQuery) => ["contests", "list", query] as const,
+    detail: (id: string) => ["contests", id] as const,
     registration: (id: string) => ["contests", id, "registration"] as const,
   },
   submissions: {

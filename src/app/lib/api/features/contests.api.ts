@@ -16,6 +16,18 @@ export default {
     return data;
   },
 
+  /** One contest; its exercises are included once it has started. */
+  get: async (
+    id: string,
+    options: RequestOptions = {},
+  ): Promise<ServerResponse<IContestDetail>> => {
+    const { data } = await axiosInstance.get<ServerResponse<IContestDetail>>(
+      `${url}/${id}`,
+      options,
+    );
+    return data;
+  },
+
   /** The learner's registration, or `null` when they haven't registered (a 404). */
   registration: async (
     id: string,
