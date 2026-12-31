@@ -28,6 +28,7 @@ vi.mock("@/app/components/ui/code-editor", () => ({
     useImperativeHandle(ref, () => ({
       format: () => format(props),
       focus: () => {},
+      revealPosition: () => {},
     }));
     return (
       <textarea

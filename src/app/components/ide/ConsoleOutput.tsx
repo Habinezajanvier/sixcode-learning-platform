@@ -1,54 +1,52 @@
+import { useLayoutEffect, useRef } from "react";
 import { Alert } from "@/app/components/ui/alert";
-import { cn } from "@/app/components/ui/utils";
-import type {
-  ConsoleLevel,
-  ConsoleLine,
-  ExecutionError,
-  RunResult,
-} from "@/app/lib/execution/types";
-import type { RunPhase } from "@/app/hooks/codeRunner.hooks";
-
-const LEVEL_CLASS: Record<ConsoleLevel, string> = {
-  log: "text-foreground",
-  info: "text-info",
-  warn: "text-warning",
-  error: "text-destructive",
-};
-
-const where = ({ file, line, column }: ExecutionError) =>
-  file ? `${file}${line ? `:${line}${column ? `:${column}` : ""}` : ""}` : "";
+import type { WorkspaceRunner } from "@/app/hooks/workspaceRunner.hooks";
+import type { SourceLocation } from "@/app/lib/execution/types";
+import { ConsoleLineView } from "./ConsoleLineView";
+import { ExecutionErrors } from "./ExecutionErrors";
 
 interface ConsoleOutputProps {
   /** Display name of the exercise language, e.g. "Python 3.12". */
   languageName: string;
-  canRun: boolean;
-  phase: RunPhase;
-  lines: ConsoleLine[];
-  result: RunResult | null;
-  /** The run renders a page, so silence here is expected. */
-  isPreview?: boolean;
-  /** Shown before the code starts, e.g. "Starting Python…". */
-  preparingLabel?: string;
+  runner: WorkspaceRunner;
+  /** Paths in the workspace, so only places that exist become links. */
+  filePaths: string[];
+  onOpenLocation: (location: SourceLocation) => void;
 }
 
 export function ConsoleOutput({
   languageName,
-  canRun,
-  phase,
-  lines,
-  result,
-  isPreview,
-  preparingLabel = "Compiling…",
+  runner,
+  filePaths,
+  onOpenLocation,
 }: ConsoleOutputProps) {
-  // Runtime errors already appear in the stream, where they happened.
-  const errors = result?.errors.filter((e) => e.kind !== "runtime") ?? [];
-  const idle = phase === "idle" && !result;
+  const { canRun, phase, lines, errors, result, status, ranPlan } = runner;
+  const log = useRef<HTMLDivElement>(null);
+  // Follows new output unless the learner has scrolled up to read.
+  const following = useRef(true);
+
+  useLayoutEffect(() => {
+    if (following.current && log.current) {
+      log.current.scrollTop = log.current.scrollHeight;
+    }
+  }, [lines.length, errors.length]);
+
+  const openLocation = (location: SourceLocation) =>
+    filePaths.includes(location.file)
+      ? () => onOpenLocation(location)
+      : undefined;
+  const isEmpty = !lines.length && !errors.length;
 
   return (
     <div
+      ref={log}
       role="log"
       aria-label="Console output"
       aria-live="polite"
+      onScroll={({ currentTarget: el }) => {
+        following.current =
+          el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+      }}
       className="h-full overflow-y-auto px-4 py-3 text-[13px] leading-6"
     >
       {!canRun ? (
@@ -56,55 +54,32 @@ export function ConsoleOutput({
           {languageName} runs on the server, which arrives with submissions.
           Your work is saved in this browser.
         </Alert>
-      ) : idle ? (
+      ) : phase === "idle" && !result && isEmpty ? (
         <p className="font-mono text-muted-foreground">
           Press Run to execute your code. Output appears here.
         </p>
       ) : (
         <>
-          {phase === "compiling" && (
-            <p className="font-mono text-muted-foreground">{preparingLabel}</p>
+          {phase === "compiling" && status && (
+            <p className="font-mono text-muted-foreground">{status.label}…</p>
           )}
           {lines.map((line, index) => (
-            <pre
+            <ConsoleLineView
               key={index}
-              className={cn(
-                "font-mono wrap-break-word whitespace-pre-wrap",
-                LEVEL_CLASS[line.level],
-              )}
-            >
-              {line.text}
-            </pre>
+              line={line}
+              openLocation={openLocation}
+            />
           ))}
-          {result?.status === "compile-error" && (
-            <p className="font-mono text-destructive">
-              Your code didn't compile:
-            </p>
-          )}
-          {result?.status === "unavailable" && (
-            <p className="font-mono text-warning">
-              The runner couldn't start, so your code didn't run:
-            </p>
-          )}
-          {errors.map((error, index) => (
-            <pre
-              key={index}
-              className={cn(
-                "font-mono wrap-break-word whitespace-pre-wrap",
-                error.kind === "setup" ? "text-warning" : "text-destructive",
-              )}
-            >
-              {where(error) && (
-                <span className="text-muted-foreground">{where(error)} </span>
-              )}
-              {error.message}
-            </pre>
-          ))}
+          <ExecutionErrors
+            status={result?.status}
+            errors={errors}
+            openLocation={openLocation}
+          />
           {result?.status === "succeeded" &&
-            lines.length === 0 &&
-            !isPreview && (
+            result.lines.length === 0 &&
+            ranPlan?.mode === "console" && (
               <p className="font-mono text-muted-foreground">
-                Finished with no output — try adding a console.log().
+                Finished with no output — try printing something.
               </p>
             )}
           {result?.status === "stopped" && (

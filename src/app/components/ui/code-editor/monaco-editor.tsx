@@ -48,6 +48,13 @@ export function MonacoEditor({
       return true;
     },
     focus: () => editorRef.current?.focus(),
+    revealPosition: (lineNumber, column = 1) => {
+      const editor = editorRef.current;
+      if (!editor) return;
+      editor.setPosition({ lineNumber, column });
+      editor.revealPositionInCenter({ lineNumber, column });
+      editor.focus();
+    },
   }));
 
   useEffect(() => () => siblings.current?.dispose(), []);

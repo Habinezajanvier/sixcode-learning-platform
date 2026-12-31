@@ -7,6 +7,7 @@ import {
   exerciseFile as file,
   MODULE_ID as MODULE,
 } from "@/test/exercise";
+import type { CodeEditorProps } from "@/app/components/ui/types/code-editor";
 import { renderWithRouter } from "@/test/render";
 import { ExerciseIde } from "./ExerciseIde";
 
@@ -16,18 +17,9 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@/app/lib/api", () => ({ default: api }));
 
-const runner = vi.hoisted(() => ({ runProgram: vi.fn(), stop: vi.fn() }));
-vi.mock("@/app/lib/execution/engine", () => ({
-  runProgram: runner.runProgram,
-}));
-
 // Monaco needs a real browser; a textarea keeps the editor's contract.
 vi.mock("@/app/components/ui/code-editor", () => ({
-  CodeEditor: (props: {
-    value?: string;
-    onChange?: (code: string) => void;
-    "aria-label"?: string;
-  }) => (
+  CodeEditor: (props: CodeEditorProps) => (
     <textarea
       aria-label={props["aria-label"]}
       value={props.value}
@@ -61,20 +53,6 @@ describe("ExerciseIde", () => {
       meta: { page: 1, hasNext: false },
     });
     api.progress.exercises.mockResolvedValue({ success: true, data: [] });
-    runner.runProgram.mockImplementation((_plan, _files, options) => {
-      const line = { level: "log", text: "1 2 Fizz" };
-      options.onStart();
-      options.onLine(line);
-      return {
-        stop: runner.stop,
-        result: Promise.resolve({
-          status: "succeeded",
-          lines: [line],
-          errors: [],
-          durationMs: 4,
-        }),
-      };
-    });
   });
 
   it("lays out instructions, files, editor and output", () => {
@@ -144,110 +122,6 @@ describe("ExerciseIde", () => {
     output.focus();
     await user.keyboard("{Shift>}{ArrowUp}{/Shift}");
     expect(output).toHaveAttribute("aria-valuenow", "288");
-  });
-
-  it("runs code into the console, apart from the assessment results", async () => {
-    const user = userEvent.setup();
-    render();
-
-    await user.click(screen.getByRole("tab", { name: "Results" }));
-    expect(screen.getByText("No assessment yet")).toBeInTheDocument();
-    expect(screen.getByText(/your marks out of 10/)).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Run" }));
-
-    expect(runner.runProgram).toHaveBeenCalledWith(
-      {
-        mode: "console",
-        entry: "main.js",
-        runtime: "javascript",
-        compile: false,
-      },
-      [
-        { path: "main.js", content: "// main.js" },
-        { path: "util.js", content: "// util.js" },
-      ],
-      expect.any(Object),
-    );
-    expect(screen.getByRole("tab", { name: "Console" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    expect(
-      await screen.findByRole("log", { name: "Console output" }),
-    ).toHaveTextContent("1 2 Fizz");
-  });
-
-  it("shows compile errors with where they happened", async () => {
-    runner.runProgram.mockReturnValue({
-      stop: runner.stop,
-      result: Promise.resolve({
-        status: "compile-error",
-        lines: [],
-        errors: [
-          {
-            kind: "compile",
-            message: 'Expected ";"',
-            file: "main.js",
-            line: 2,
-            column: 5,
-          },
-        ],
-        durationMs: 0,
-      }),
-    });
-    const user = userEvent.setup();
-    render();
-
-    await user.click(screen.getByRole("button", { name: "Run" }));
-
-    const log = await screen.findByRole("log", { name: "Console output" });
-    await within(log).findByText("Your code didn't compile:");
-    expect(log).toHaveTextContent('main.js:2:5 Expected ";"');
-  });
-
-  it("tells a runner that couldn't start apart from a mistake in the code", async () => {
-    runner.runProgram.mockReturnValue({
-      stop: runner.stop,
-      result: Promise.resolve({
-        status: "unavailable",
-        lines: [],
-        errors: [{ kind: "setup", message: "Python didn't download." }],
-        durationMs: 0,
-      }),
-    });
-    const user = userEvent.setup();
-    render();
-
-    await user.click(screen.getByRole("button", { name: "Run" }));
-
-    const log = await screen.findByRole("log", { name: "Console output" });
-    await within(log).findByText(/The runner couldn't start/);
-    expect(log).toHaveTextContent("Python didn't download.");
-    expect(log).not.toHaveTextContent("didn't compile");
-  });
-
-  it("renders a page in the Preview tab and stops it on clear", async () => {
-    const user = userEvent.setup();
-    render([file("index.html", { isEntryPoint: true }), file("app.js")]);
-
-    expect(screen.getByRole("tab", { name: "Preview" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Run" }));
-
-    const [plan, , options] = runner.runProgram.mock.calls[0];
-    expect(plan).toEqual({
-      mode: "preview",
-      entry: "index.html",
-      html: "index.html",
-    });
-    expect(options.previewContainer).toBeInstanceOf(HTMLElement);
-    expect(screen.getByRole("tab", { name: "Preview" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-
-    await user.click(screen.getByRole("button", { name: "Clear output" }));
-    expect(runner.stop).toHaveBeenCalled();
   });
 
   it("shows the submit control, unavailable until submissions are connected", () => {

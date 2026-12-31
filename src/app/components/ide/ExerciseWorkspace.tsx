@@ -1,8 +1,9 @@
 import { useCallback, useState } from "react";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { useExerciseWorkspace } from "@/app/hooks/exerciseWorkspace.hooks";
-import { useWorkspaceRunner } from "@/app/hooks/codeRunner.hooks";
+import { useWorkspaceRunner } from "@/app/hooks/workspaceRunner.hooks";
 import { useIdeShortcuts } from "@/app/hooks/ide.hooks";
+import type { SourceLocation } from "@/app/lib/execution/types";
 import { DraftNotice } from "./DraftNotice";
 import { FileActionDialogs, type FileAction } from "./FileActionDialogs";
 import { FileExplorer } from "./FileExplorer";
@@ -31,6 +32,7 @@ export function ExerciseWorkspace({
   const [outputTab, setOutputTab] = useState<OutputTab>("console");
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [fileAction, setFileAction] = useState<FileAction | null>(null);
+  const [reveal, setReveal] = useState<SourceLocation | null>(null);
   const showOutput = useCallback((mode: OutputTab) => {
     setPanel("output");
     setOutputTab(mode);
@@ -45,6 +47,11 @@ export function ExerciseWorkspace({
     if (!files.some((f) => f.filePath === path)) return;
     workspace.setActivePath(path);
     setPanel("code");
+  };
+
+  const openLocation = (location: SourceLocation) => {
+    openFile(location.file);
+    setReveal({ ...location });
   };
 
   return (
@@ -102,6 +109,7 @@ export function ExerciseWorkspace({
               onSelect={workspace.setActivePath}
               onChange={workspace.updateActiveFile}
               onFileAction={setFileAction}
+              reveal={reveal}
               className="flex min-h-0 flex-1"
             />
           </>
@@ -109,23 +117,12 @@ export function ExerciseWorkspace({
         output={
           <OutputPanel
             exerciseId={exercise.id}
-            tab={
-              outputTab === "preview" && !runner.hasPreview
-                ? "console"
-                : outputTab
-            }
+            tab={outputTab}
             onTabChange={setOutputTab}
             language={language}
-            canRun={canRun}
-            hasPreview={runner.hasPreview}
-            previewRef={runner.previewRef}
-            isPreviewLive={runner.isPreviewLive}
-            phase={runner.phase}
-            preparingLabel={runner.preparingLabel}
-            lines={runner.lines}
-            result={runner.result}
-            onStop={runner.stop}
-            onClear={runner.clear}
+            runner={runner}
+            filePaths={files.map((f) => f.filePath)}
+            onOpenLocation={openLocation}
             maxScore={exercise.maxScore}
             className="min-h-0 flex-1"
           />
