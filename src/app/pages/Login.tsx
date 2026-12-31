@@ -4,7 +4,7 @@ import { LoginForm } from "@/app/components/forms/LoginForm";
 import { HomeLogoLink } from "@/app/components/layout/HomeLogoLink";
 import { ThemeToggle } from "@/app/components/layout/ThemeToggle";
 import { Typography } from "@/app/components/ui/typography";
-import { useAuth } from "@/app/context/authContext";
+import { useAuth } from "@/app/context/auth";
 import { learnPaths } from "@/app/lib/learning";
 
 export function Login() {

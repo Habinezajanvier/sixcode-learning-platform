@@ -6,7 +6,7 @@ import { RecentCoursesSection } from "@/app/components/dashboard/RecentCoursesSe
 import { RecentExercisesSection } from "@/app/components/dashboard/RecentExercisesSection";
 import { RecommendationsSection } from "@/app/components/dashboard/RecommendationsSection";
 import { Typography } from "@/app/components/ui/typography";
-import { useAuth } from "@/app/context/authContext";
+import { useAuth } from "@/app/context/auth";
 
 // Each section loads and fails on its own, so one slow or broken endpoint never
 // blanks the whole dashboard.

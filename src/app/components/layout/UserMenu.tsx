@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/app/components/ui/dropdown-menu";
 import { Typography } from "@/app/components/ui/typography";
-import { useAuth } from "@/app/context/authContext";
+import { useAuth } from "@/app/context/auth";
 
 export function UserMenu() {
   const { user, logout } = useAuth();

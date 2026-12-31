@@ -1,15 +1,25 @@
 import Editor, { type Monaco, type OnMount } from "@monaco-editor/react";
-import { useEffect, useRef, useState } from "react";
+import type { editor as MonacoEditorApi } from "monaco-editor";
+import {
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import {
   applyMonacoTheme,
   MONACO_THEME,
+  onFormatFailure as onAnyFormatFailure,
   registerSiblingFiles,
 } from "@/app/lib/monaco";
+import type { FormatFailure } from "@/app/lib/pythonFormatter";
 import { Skeleton } from "../skeleton";
 import type { CodeEditorProps } from "../types/code-editor";
 import { cn } from "../utils";
 
 export function MonacoEditor({
+  ref,
   value,
   defaultValue,
   language = "typescript",
@@ -17,14 +27,38 @@ export function MonacoEditor({
   onChange,
   siblingFiles,
   readOnly = false,
+  fontSize = 14,
+  wordWrap = false,
+  onFormatFailure,
   height = 320,
   "aria-label": ariaLabel,
   className,
 }: CodeEditorProps) {
   const [monaco, setMonaco] = useState<Monaco | null>(null);
   const siblings = useRef<{ dispose: () => void } | null>(null);
+  const editorRef = useRef<MonacoEditorApi.IStandaloneCodeEditor | null>(null);
+
+  useImperativeHandle(ref, () => ({
+    format: async () => {
+      const action = editorRef.current?.getAction(
+        "editor.action.formatDocument",
+      );
+      if (!action?.isSupported()) return false;
+      await action.run();
+      return true;
+    },
+    focus: () => editorRef.current?.focus(),
+  }));
 
   useEffect(() => () => siblings.current?.dispose(), []);
+
+  const reportFormatFailure = useEffectEvent(
+    (modelUri: string, reason: FormatFailure) => {
+      if (modelUri === editorRef.current?.getModel()?.uri.toString())
+        onFormatFailure?.(reason);
+    },
+  );
+  useEffect(() => onAnyFormatFailure(reportFormatFailure), []);
 
   // ThemeProvider flips `.dark` on <html>; rebuild the theme once the new tokens apply.
   useEffect(() => {
@@ -38,6 +72,7 @@ export function MonacoEditor({
   }, [monaco]);
 
   const handleMount: OnMount = (editor, instance) => {
+    editorRef.current = editor;
     editor.updateOptions({
       fontFamily: getComputedStyle(editor.getContainerDomNode()).fontFamily,
     });
@@ -69,8 +104,10 @@ export function MonacoEditor({
           readOnly,
           ariaLabel,
           automaticLayout: true,
-          fontSize: 14,
-          lineHeight: 22,
+          fontSize,
+          lineHeight: Math.round(fontSize * 1.6),
+          lineNumbers: "on",
+          wordWrap: wordWrap ? "on" : "off",
           tabSize: 2,
           minimap: { enabled: false },
           overviewRulerLanes: 0,

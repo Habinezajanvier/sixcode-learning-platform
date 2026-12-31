@@ -79,6 +79,16 @@ describe("exercise helpers", () => {
     expect(editorLanguage(file("a", null), py)).toBe("python");
   });
 
+  it("reads a file's language from its extension before the exercise's", () => {
+    const [js] = exercise.languages;
+    expect(editorLanguage(file("style.css", null), js)).toBe("css");
+    expect(editorLanguage(file("src/App.TSX", null), js)).toBe("typescript");
+    expect(editorLanguage(file("Makefile", null), js)).toBe("javascript");
+    expect(
+      editorLanguage(file("main", null), language("c", "container", "C++")),
+    ).toBe("cpp");
+  });
+
   it("runs only browser-runtime JavaScript in the browser", () => {
     const [js, py] = exercise.languages;
     expect(canRunInBrowser(js)).toBe(true);

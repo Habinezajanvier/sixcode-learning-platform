@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import api from "@/app/lib/api";
 import { isAppError } from "@/app/lib/api/axios";
 import { queryKeys } from "@/app/lib/queryKeys";
-import { useAuth } from "@/app/context/authContext";
+import { useAuth } from "@/app/context/auth";
 import { useNotification } from "@/app/context/notificationContext";
 import { useReportError } from "@/app/hooks/error.hooks";
 

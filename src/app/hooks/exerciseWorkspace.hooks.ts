@@ -11,13 +11,19 @@ import {
 import { defaultLanguage, entryFile, languageFiles } from "@/app/lib/exercise";
 
 /**
- * The learner's working copy of an exercise in its default language: the open file
+ * The learner's working copy of an exercise in one language (the default unless
+ * another is given): the open file
  * and an edited draft per file, saved in this browser on every edit so leaving the
  * exercise, or reloading, never loses work. Tabs open on the same exercise stay in
  * step, so none saves an older copy over another's edits.
  */
-export function useExerciseWorkspace(exercise: IExerciseDetail) {
-  const language = defaultLanguage(exercise);
+export function useExerciseWorkspace(
+  exercise: IExerciseDetail,
+  languageId?: string,
+) {
+  const language =
+    exercise.languages.find((l) => l.id === languageId) ??
+    defaultLanguage(exercise);
   const files = useMemo(
     () => languageFiles(exercise, language?.id),
     [exercise, language?.id],
@@ -111,18 +117,51 @@ export function useCodeRunner(canRun: boolean) {
   return { result, isRunning, canRun, run, clear: () => setResult(null) };
 }
 
-/** Runs the code on Ctrl/⌘ + Enter, even while the editor has focus. */
-export function useRunShortcut(run: () => void) {
-  // Capture phase, because Monaco claims Ctrl/⌘+Enter before the event bubbles.
+/**
+ * IDE shortcuts that work even while the editor has focus: Ctrl/⌘ + Enter runs the
+ * code, and Ctrl/⌘ + S is swallowed, since work saves as you type and the browser
+ * would otherwise offer to save the page.
+ */
+export function useIdeShortcuts(run: () => void) {
+  // Capture phase, because Monaco claims these keys before the event bubbles.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      if (!(event.metaKey || event.ctrlKey)) return;
+      if (event.key === "Enter") {
         event.preventDefault();
         event.stopPropagation();
         run();
+      } else if (event.key.toLowerCase() === "s" && !event.altKey) {
+        event.preventDefault();
       }
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [run]);
+}
+
+const languageKey = (exerciseId: string) => `exercise-language:${exerciseId}`;
+
+/**
+ * The language the learner works in, remembered per exercise in this browser. A
+ * remembered language the exercise no longer offers falls back to its default.
+ */
+export function useExerciseLanguage(exercise: IExerciseDetail) {
+  const [languageId, setLanguageId] = useState(() => {
+    const stored = localStorage.getItem(languageKey(exercise.id));
+    return exercise.languages.some((l) => l.id === stored)
+      ? stored!
+      : defaultLanguage(exercise)?.id;
+  });
+
+  const choose = (id: string) => {
+    setLanguageId(id);
+    try {
+      localStorage.setItem(languageKey(exercise.id), id);
+    } catch {
+      // The choice still applies for this visit.
+    }
+  };
+
+  return [languageId, choose] as const;
 }

@@ -17,6 +17,21 @@ export function FormControlsShowcase() {
           <option value="advanced">Advanced</option>
         </Select>
       </FormField>
+      <FormField
+        id="ds-toolbar-language"
+        label="Compact select"
+        hint={'size="sm" fits toolbars, such as the editor\'s language picker.'}
+      >
+        <Select
+          id="ds-toolbar-language"
+          size="sm"
+          defaultValue="python"
+          className="w-auto"
+        >
+          <option value="javascript">JavaScript ES2022</option>
+          <option value="python">Python 3.12</option>
+        </Select>
+      </FormField>
       <FormField id="ds-language" label="Language" error="Pick a language">
         <Select id="ds-language" defaultValue="" aria-invalid>
           <option value="" disabled>
