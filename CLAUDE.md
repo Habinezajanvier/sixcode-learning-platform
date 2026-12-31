@@ -49,6 +49,7 @@ Copy `.env.example` to `.env` and set `VITE_API_BASE_URL` to the backend.
 - `src/app/components/ui/` — shadcn-style primitives (Radix + Tailwind v4 + cva). Shared prop types go in `ui/types/<component>.ts`.
 - `src/app/components/forms/` — react-hook-form + Zod forms; schemas live in `src/app/lib/zod-schema/` and are re-exported from its `index.ts`.
 - `src/app/components/<feature>/` — feature components; `src/app/pages/` — route components.
+- Submissions go only through the backend (`submissions.api.ts`), never to Judge0 or another provider. Every submit sends a fresh `Idempotency-Key`, so the request layer's retries can't submit twice; `useSubmission` polls an attempt while `isSubmissionInProgress` and refetches history and progress once it settles. Only container profiles are submitted (`canSubmit`); browser profiles are checked with Run. A `failed` submission is a platform problem and never reads as a wrong answer.
 - New backend domains (progress, submissions, contests, admin) follow the same split: `lib/api/features/<domain>.api.ts` registered on `Api`, `hooks/<domain>.hooks.ts`, keys in `queryKeys.ts`, ambient types in `types.d.ts`, components in `components/<domain>/`.
 - `src/app/lib/types.d.ts` — ambient backend/data types (`IUser`, `AppError`, `ServerResponse<T>`, …), no import needed.
 - `src/stubs/` — static fixtures for the design system only; never import into feature code.

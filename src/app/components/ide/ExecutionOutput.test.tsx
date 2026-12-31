@@ -90,8 +90,7 @@ describe("browser execution output", () => {
     render();
 
     await user.click(screen.getByRole("tab", { name: "Results" }));
-    expect(screen.getByText("No assessment yet")).toBeInTheDocument();
-    expect(screen.getByText(/your marks out of 10/)).toBeInTheDocument();
+    expect(screen.getByText("Checked in your browser")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Run" }));
 

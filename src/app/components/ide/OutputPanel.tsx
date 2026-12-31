@@ -6,14 +6,16 @@ import {
   TabsTrigger,
 } from "@/app/components/ui/tabs";
 import { cn } from "@/app/components/ui/utils";
+import type { ExerciseSubmission } from "@/app/hooks/exerciseSubmission.hooks";
 import type { WorkspaceRunner } from "@/app/hooks/workspaceRunner.hooks";
 import type { SourceLocation } from "@/app/lib/execution/types";
 import { languageLabel } from "@/app/lib/learning";
-import { AssessmentResults } from "./AssessmentResults";
+
 import { ConsoleOutput } from "./ConsoleOutput";
 import { PreviewPane } from "./PreviewPane";
 import { RunControls } from "./RunControls";
 import { SubmissionHistory } from "./SubmissionHistory";
+import { SubmissionResults } from "./SubmissionResults";
 
 export type OutputTab = "preview" | "console" | "results" | "history";
 
@@ -23,6 +25,7 @@ interface OutputPanelProps {
   onTabChange: (tab: OutputTab) => void;
   language?: IExerciseLanguage;
   runner: WorkspaceRunner;
+  submission: ExerciseSubmission;
   filePaths: string[];
   onOpenLocation: (location: SourceLocation) => void;
   maxScore: number;
@@ -39,6 +42,7 @@ export function OutputPanel({
   onTabChange,
   language,
   runner,
+  submission,
   filePaths,
   onOpenLocation,
   maxScore,
@@ -113,7 +117,7 @@ export function OutputPanel({
         value="results"
         className="min-h-0 flex-1 overflow-y-auto rounded-none"
       >
-        <AssessmentResults maxScore={maxScore} />
+        <SubmissionResults submission={submission} maxScore={maxScore} />
       </TabsContent>
       <TabsContent
         value="history"

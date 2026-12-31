@@ -124,11 +124,14 @@ describe("ExerciseIde", () => {
     expect(output).toHaveAttribute("aria-valuenow", "288");
   });
 
-  it("shows the submit control, unavailable until submissions are connected", () => {
+  it("doesn't submit a language that only runs in the browser", () => {
     render();
 
     const submit = screen.getByRole("button", { name: "Submit" });
     expect(submit).toBeDisabled();
-    expect(submit).toHaveAttribute("title", "Submitting isn't available yet");
+    expect(submit).toHaveAttribute(
+      "title",
+      "This language runs in your browser, so it isn't submitted for marks",
+    );
   });
 });
