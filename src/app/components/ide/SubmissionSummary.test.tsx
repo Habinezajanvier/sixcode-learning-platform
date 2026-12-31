@@ -106,7 +106,9 @@ describe("SubmissionSummary execution status", () => {
       }),
     );
 
-    expect(screen.getByText("Compilation error")).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Problems running your code" }),
+    ).toHaveTextContent("Compilation error");
     expect(screen.getByLabelText("Compiler output")).toHaveTextContent(
       "SyntaxError",
     );

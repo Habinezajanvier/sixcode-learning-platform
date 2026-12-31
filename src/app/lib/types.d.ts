@@ -444,6 +444,9 @@ interface ITestFeedback {
   maxMarks: number;
   message: string | null;
   input?: string | null;
+  /** Set for a test that calls a function rather than running the program. */
+  invocation?: { functionName: string; arguments: unknown[] } | null;
+  /** The expected output, or `{ value }` for a function test. */
   expected?: unknown;
   actual?: unknown;
   stderr?: string | null;

@@ -9,6 +9,7 @@ import { timeAgo } from "@/app/lib/format";
 import { languageLabel } from "@/app/lib/learning";
 import { canCancelSubmission, submissionStatus } from "@/app/lib/submission";
 import { AssessmentSummary } from "./AssessmentSummary";
+import { TestCaseResults } from "./TestCaseResults";
 import { ExecutionIssues } from "./ExecutionIssues";
 import { ExecutionProgress } from "./ExecutionProgress";
 import { ExecutionResults } from "./ExecutionResults";
@@ -51,6 +52,7 @@ export function SubmissionSummary({
       </div>
 
       <AssessmentSummary submission={submission} />
+      <TestCaseResults assessment={submission.assessment} />
       <ExecutionProgress submission={submission} />
       {canCancelSubmission(submission.status) && (
         <Button
