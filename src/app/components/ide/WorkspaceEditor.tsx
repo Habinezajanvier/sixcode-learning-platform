@@ -8,6 +8,8 @@ import { useEditorSettings } from "@/app/hooks/editorSettings.hooks";
 import { canFormat, editorLanguage } from "@/app/lib/exercise";
 import type { FormatFailure } from "@/app/lib/pythonFormatter";
 import { EditorToolbar } from "./EditorToolbar";
+import type { FileAction } from "./FileActionDialogs";
+import { FileActionsMenu } from "./FileActionsMenu";
 import { FileTabs } from "./FileTabs";
 
 const modelPath = (exerciseId: string, filePath: string) =>
@@ -28,6 +30,7 @@ interface WorkspaceEditorProps {
   drafts: Record<string, string>;
   onSelect: (path: string) => void;
   onChange: (code: string) => void;
+  onFileAction: (action: FileAction) => void;
   className?: string;
 }
 
@@ -41,6 +44,7 @@ export function WorkspaceEditor({
   drafts,
   onSelect,
   onChange,
+  onFileAction,
   className,
 }: WorkspaceEditorProps) {
   const editor = useRef<CodeEditorHandle>(null);
@@ -81,6 +85,11 @@ export function WorkspaceEditor({
           onFormat={() => void format()}
           settings={settings}
           onSettingsChange={updateSettings}
+        />
+        <FileActionsMenu
+          fileCount={files.length}
+          activeFile={activeFile}
+          onAction={onFileAction}
         />
       </div>
 

@@ -1,13 +1,10 @@
 import { useCallback, useState } from "react";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { canRunInBrowser } from "@/app/lib/exercise";
-import { languageLabel } from "@/app/lib/learning";
-import {
-  useCodeRunner,
-  useExerciseWorkspace,
-  useIdeShortcuts,
-} from "@/app/hooks/exerciseWorkspace.hooks";
+import { useExerciseWorkspace } from "@/app/hooks/exerciseWorkspace.hooks";
+import { useCodeRunner, useIdeShortcuts } from "@/app/hooks/ide.hooks";
 import { DraftNotice } from "./DraftNotice";
+import { FileActionDialogs, type FileAction } from "./FileActionDialogs";
 import { FileExplorer } from "./FileExplorer";
 import { IdeHeader } from "./IdeHeader";
 import { InstructionsPanel } from "./InstructionsPanel";
@@ -34,6 +31,7 @@ export function ExerciseWorkspace({
   const [panel, setPanel] = useState<IdePanel>("code");
   const [outputTab, setOutputTab] = useState<OutputTab>("console");
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const [fileAction, setFileAction] = useState<FileAction | null>(null);
   const { canRun, isRunning, run: execute } = runner;
   const entryPath = entry?.filePath;
 
@@ -47,6 +45,7 @@ export function ExerciseWorkspace({
   useIdeShortcuts(run);
 
   const openFile = (path: string) => {
+    if (!files.some((f) => f.filePath === path)) return;
     workspace.setActivePath(path);
     setPanel("code");
   };
@@ -69,7 +68,7 @@ export function ExerciseWorkspace({
           <InstructionsPanel
             exercise={exercise}
             language={language}
-            files={files}
+            files={workspace.starters}
             entryPath={entryPath}
             canRun={canRun}
             onOpenFile={openFile}
@@ -82,6 +81,7 @@ export function ExerciseWorkspace({
               files={files}
               activePath={activeFile?.filePath}
               onOpen={openFile}
+              onAction={setFileAction}
               className="flex min-w-0 flex-1"
             />
           )
@@ -104,6 +104,7 @@ export function ExerciseWorkspace({
               drafts={workspace.drafts}
               onSelect={workspace.setActivePath}
               onChange={workspace.updateActiveFile}
+              onFileAction={setFileAction}
               className="flex min-h-0 flex-1"
             />
           </>
@@ -113,14 +114,7 @@ export function ExerciseWorkspace({
             exerciseId={exercise.id}
             tab={outputTab}
             onTabChange={setOutputTab}
-            languageName={
-              language
-                ? languageLabel(
-                    language.executionProfile.language,
-                    language.executionProfile.languageVersion,
-                  )
-                : "This exercise"
-            }
+            language={language}
             canRun={canRun}
             result={runner.result}
             onClear={runner.clear}
@@ -130,11 +124,19 @@ export function ExerciseWorkspace({
         }
       />
 
+      <FileActionDialogs
+        action={fileAction}
+        onClose={() => setFileAction(null)}
+        files={files}
+        onCreate={workspace.createFile}
+        onRename={workspace.renameFile}
+        onDelete={workspace.deleteFile}
+      />
       <ConfirmDialog
         open={confirmingReset}
         onOpenChange={setConfirmingReset}
         title="Restore the starter code?"
-        description="Your changes to every file in this exercise will be discarded. This can't be undone."
+        description="Your changes to every file will be discarded, files you added are removed and deleted starter files come back. This can't be undone."
         confirmLabel="Discard changes"
         variant="destructive"
         onConfirm={() => {

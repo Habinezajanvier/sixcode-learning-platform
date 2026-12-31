@@ -183,7 +183,8 @@ describe("ExerciseIde navigation and state", () => {
 
     await user.type(editor, "!");
     expect(JSON.parse(localStorage.getItem(DRAFT_KEY)!)).toEqual({
-      "main.js": "fromOtherTab();!",
+      files: { "main.js": "fromOtherTab();!" },
+      deleted: [],
     });
   });
 
