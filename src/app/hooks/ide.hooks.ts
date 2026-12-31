@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { IdePanel } from "@/app/components/ide/PanelSwitcher";
+import type { OutputTab } from "@/app/components/ide/OutputPanel";
 import { defaultLanguage } from "@/app/lib/exercise";
 
 /**
@@ -49,3 +51,20 @@ export function useExerciseLanguage(exercise: IExerciseDetail) {
 
   return [languageId, choose] as const;
 }
+
+/**
+ * Which IDE panel is showing (below `lg`, one at a time) and which output tab;
+ * `showOutput` brings a tab forward when a run or a submission reports.
+ */
+export function useWorkspacePanels() {
+  const [panel, setPanel] = useState<IdePanel>("code");
+  const [outputTab, setOutputTab] = useState<OutputTab>("console");
+  const showOutput = useCallback((mode: OutputTab) => {
+    setPanel("output");
+    setOutputTab(mode);
+  }, []);
+  return { panel, setPanel, outputTab, setOutputTab, showOutput };
+}
+
+/** The IDE's panel state, shared by the practice and contest workspaces. */
+export type WorkspacePanels = ReturnType<typeof useWorkspacePanels>;

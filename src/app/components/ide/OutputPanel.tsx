@@ -6,7 +6,7 @@ import {
   TabsTrigger,
 } from "@/app/components/ui/tabs";
 import { cn } from "@/app/components/ui/utils";
-import type { ExerciseSubmission } from "@/app/hooks/exerciseSubmission.hooks";
+import type { WorkspaceSubmission } from "@/app/hooks/exerciseSubmission.hooks";
 import type { WorkspaceRunner } from "@/app/hooks/workspaceRunner.hooks";
 import type { SourceLocation } from "@/app/lib/execution/types";
 import { languageLabel } from "@/app/lib/learning";
@@ -14,18 +14,18 @@ import { languageLabel } from "@/app/lib/learning";
 import { ConsoleOutput } from "./ConsoleOutput";
 import { PreviewPane } from "./PreviewPane";
 import { RunControls } from "./RunControls";
-import { SubmissionHistory } from "./SubmissionHistory";
 import { SubmissionResults } from "./SubmissionResults";
 
 export type OutputTab = "preview" | "console" | "results" | "history";
 
 interface OutputPanelProps {
-  exerciseId: string;
   tab: OutputTab;
   onTabChange: (tab: OutputTab) => void;
   language?: IExerciseLanguage;
   runner: WorkspaceRunner;
-  submission: ExerciseSubmission;
+  submission: WorkspaceSubmission;
+  /** The History tab's content: the practice attempts, or the contest's. */
+  history: React.ReactNode;
   filePaths: string[];
   onOpenLocation: (location: SourceLocation) => void;
   maxScore: number;
@@ -37,12 +37,12 @@ interface OutputPanelProps {
  * what a run printed never mixes with how a submission was graded.
  */
 export function OutputPanel({
-  exerciseId,
   tab: requested,
   onTabChange,
   language,
   runner,
   submission,
+  history,
   filePaths,
   onOpenLocation,
   maxScore,
@@ -123,7 +123,7 @@ export function OutputPanel({
         value="history"
         className="min-h-0 flex-1 overflow-y-auto rounded-none"
       >
-        <SubmissionHistory exerciseId={exerciseId} />
+        {history}
       </TabsContent>
     </Tabs>
   );

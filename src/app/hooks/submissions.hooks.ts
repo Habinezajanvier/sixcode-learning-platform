@@ -71,11 +71,17 @@ export function useSubmission(id: string | undefined) {
     ) {
       void queryClient.invalidateQueries({ queryKey: keys.lists() });
       void queryClient.invalidateQueries({ queryKey: keys.results(id ?? "") });
+      // A contest attempt also moves the learner's contest points and standing.
+      if (query.data?.context === "contest") {
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.contests.all(),
+        });
+      }
       void queryClient.invalidateQueries({
         queryKey: queryKeys.progress.all(),
       });
     }
-  }, [status, id, queryClient]);
+  }, [status, id, query.data?.context, queryClient]);
 
   return query;
 }
