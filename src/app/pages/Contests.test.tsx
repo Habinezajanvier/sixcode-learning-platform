@@ -99,7 +99,9 @@ describe("Contests", () => {
     ).toBeInTheDocument();
     expect(first).toHaveTextContent("Solve three puzzles.");
     expect(first).toHaveTextContent("StartsJan 10, 2027");
-    expect(first).toHaveTextContent("Duration1 h 30 min from when you start");
+    expect(first).toHaveTextContent(
+      "Duration1 h 30 min each, from the start or from registering, if later",
+    );
     expect(first).toHaveTextContent("RegistrationUntil Jan 10, 2027");
     expect(first).toHaveTextContent("Up to 50 participants");
     await waitFor(() =>

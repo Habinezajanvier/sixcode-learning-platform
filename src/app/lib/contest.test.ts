@@ -29,7 +29,7 @@ describe("contest wording", () => {
         startAt: "2027-01-01T10:00:00Z",
         endAt: "2027-01-04T10:00:00Z",
       }),
-    ).toBe("1 h 30 min from when you start");
+    ).toBe("1 h 30 min each, from the start or from registering, if later");
     expect(
       contestDuration({
         durationMinutes: null,

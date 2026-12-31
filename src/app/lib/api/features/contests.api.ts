@@ -43,4 +43,36 @@ export default {
       throw error;
     }
   },
+
+  /**
+   * Registers the learner. The backend decides everything — window, eligibility,
+   * places, invite code — and says why when it refuses.
+   */
+  register: async (
+    id: string,
+    inviteCode?: string,
+    options: RequestOptions = {},
+  ): Promise<ServerResponse<IContestRegistration>> => {
+    const { data } = await axiosInstance.post<
+      ServerResponse<IContestRegistration>
+    >(`${url}/${id}/registration`, inviteCode ? { inviteCode } : {}, options);
+    return data;
+  },
+
+  /** Withdraws a registration, allowed until the learner first submits. */
+  withdraw: async (id: string): Promise<void> => {
+    await axiosInstance.delete(`${url}/${id}/registration`);
+  },
+
+  /** The contest an invite code opens; a 404 means no listed contest has it. */
+  invitation: async (
+    code: string,
+    options: RequestOptions = {},
+  ): Promise<ServerResponse<IContestDetail>> => {
+    const { data } = await axiosInstance.get<ServerResponse<IContestDetail>>(
+      `${url}/invitations/${encodeURIComponent(code)}`,
+      options,
+    );
+    return data;
+  },
 };

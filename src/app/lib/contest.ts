@@ -41,14 +41,15 @@ export function participantStatus(
 }
 
 /**
- * How long a contest lasts: each participant's own time limit when it has one,
- * otherwise the length of its window, from the backend's dates.
+ * How long a contest lasts: each participant's own time limit when it has one (the
+ * backend starts it at the contest's start, or at registration if later), otherwise
+ * the length of its window, from the backend's dates.
  */
 export function contestDuration(
   contest: Pick<IContest, "durationMinutes" | "startAt" | "endAt">,
 ): string {
   if (contest.durationMinutes) {
-    return `${formatMinutes(contest.durationMinutes)} from when you start`;
+    return `${formatMinutes(contest.durationMinutes)} each, from the start or from registering, if later`;
   }
   const minutes =
     (new Date(contest.endAt).getTime() - new Date(contest.startAt).getTime()) /
@@ -102,4 +103,36 @@ export function exercisePointsText(
   return exercise.scoringWeight === 1
     ? points
     : `${points} × ${exercise.scoringWeight}`;
+}
+
+export type RegistrationOffer =
+  "register" | "closed" | "over" | "registered" | "competing" | "disqualified";
+
+/**
+ * What the learner can do about registering, read from the backend's contest and
+ * participant statuses. Whether registering succeeds — window, eligibility, places —
+ * is the backend's answer, never decided here.
+ */
+export function registrationOffer(
+  contest: Pick<IContest, "status">,
+  registration: IContestRegistration | null,
+): RegistrationOffer {
+  if (registration?.status === "disqualified") return "disqualified";
+  if (registration?.status === "registered") return "registered";
+  if (registration?.status === "active") return "competing";
+  if (contest.status === "published" || contest.status === "active") {
+    return "register";
+  }
+  return contest.status === "scheduled" ? "closed" : "over";
+}
+
+/** A registered learner may withdraw until their first submission, while the contest runs. */
+export function canWithdraw(
+  contest: Pick<IContest, "status">,
+  registration: IContestRegistration | null,
+) {
+  return (
+    registration?.status === "registered" &&
+    ["published", "scheduled", "active"].includes(contest.status)
+  );
 }
