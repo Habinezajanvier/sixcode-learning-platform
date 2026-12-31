@@ -1,0 +1,76 @@
+import { useParams } from "react-router";
+import { ContestExercises } from "@/app/components/contests/ContestExercises";
+import { ContestFacts } from "@/app/components/contests/ContestFacts";
+import { ContestRegistration } from "@/app/components/contests/ContestRegistration";
+import { ContestScoring } from "@/app/components/contests/ContestScoring";
+import { Markdown } from "@/app/components/learning/markdown/Markdown";
+import { Badge } from "@/app/components/ui/badge";
+import { Breadcrumbs } from "@/app/components/ui/breadcrumbs";
+import { ErrorState } from "@/app/components/ui/error-state";
+import { PageSkeleton } from "@/app/components/ui/page-skeleton";
+import { Section } from "@/app/components/ui/section";
+import { StatusBadge } from "@/app/components/ui/status-badge";
+import { Typography } from "@/app/components/ui/typography";
+import { useContest } from "@/app/hooks/contests.hooks";
+import { contestStatus } from "@/app/lib/contest";
+import { isUuid, notFound } from "@/app/lib/ids";
+import { learnPaths } from "@/app/lib/learning";
+
+export function ContestDetail() {
+  const { contestId } = useParams();
+  const contest = useContest(contestId);
+
+  const error = isUuid(contestId) ? contest.error : notFound("Contest");
+  if (error) {
+    return (
+      <ErrorState
+        error={error}
+        entity="contest"
+        onRetry={() => void contest.refetch()}
+      />
+    );
+  }
+  if (!contest.data) return <PageSkeleton />;
+  const data = contest.data;
+
+  return (
+    <div className="space-y-12">
+      <div className="space-y-5">
+        <Breadcrumbs
+          items={[
+            { label: "Contests", to: learnPaths.contests() },
+            { label: data.title },
+          ]}
+        />
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+          <div className="max-w-2xl space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge {...contestStatus(data.status)} />
+              <ContestRegistration contestId={data.id} />
+              {data.visibility === "private" && (
+                <Badge variant="outline">Invite only</Badge>
+              )}
+            </div>
+            <Typography variant="h1">{data.title}</Typography>
+            {data.description && (
+              <Typography variant="lead">{data.description}</Typography>
+            )}
+          </div>
+          <ContestFacts contest={data} className="w-full shrink-0 lg:w-80" />
+        </div>
+      </div>
+
+      {data.instructions && (
+        <Section title="Rules">
+          <Markdown content={data.instructions} />
+        </Section>
+      )}
+      <Section title="Exercises">
+        <ContestExercises contest={data} />
+      </Section>
+      <Section title="Scoring">
+        <ContestScoring contest={data} />
+      </Section>
+    </div>
+  );
+}

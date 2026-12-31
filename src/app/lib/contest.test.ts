@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   contestDuration,
+  exercisePointsText,
+  latePolicyText,
+  leaderboardText,
+  submissionLimitText,
   contestStatus,
   participantStatus,
   registrationPeriod,
@@ -57,5 +61,28 @@ describe("contest wording", () => {
     expect(formatMinutes(45)).toBe("45 min");
     expect(formatMinutes(120)).toBe("2 h");
     expect(formatMinutes(1440)).toBe("1 day");
+  });
+});
+
+describe("contest rules wording", () => {
+  it("states the submission limit and late policy", () => {
+    expect(submissionLimitText(null)).toBe("No limit on submissions.");
+    expect(submissionLimitText(5)).toMatch(/^Up to 5 submissions per exercise/);
+    expect(latePolicyText("accept_unscored")).toMatch(/kept but not scored/);
+    expect(latePolicyText("reject")).toMatch(/not accepted/);
+  });
+
+  it("says who sees the standings", () => {
+    expect(leaderboardText("after_end")).toMatch(/once it ends/);
+    expect(leaderboardText("hidden")).toBe("Only your own standing is shown.");
+  });
+
+  it("shows an exercise's points with its weight", () => {
+    expect(exercisePointsText({ maximumScore: 100, scoringWeight: 1 })).toBe(
+      "100 points",
+    );
+    expect(exercisePointsText({ maximumScore: 150, scoringWeight: 2 })).toBe(
+      "150 points × 2",
+    );
   });
 });

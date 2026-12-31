@@ -90,6 +90,9 @@ describe("Contests", () => {
     render();
 
     const first = await card("Contest 1");
+    expect(
+      within(first).getByRole("link", { name: "Contest 1" }),
+    ).toHaveAttribute("href", `/learn/contests/${uuid(1)}`);
     expect(within(first).getByText("Registration open")).toBeInTheDocument();
     expect(
       await within(first).findByText("Not registered"),
