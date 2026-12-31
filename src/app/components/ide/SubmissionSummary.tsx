@@ -2,17 +2,14 @@ import { useState } from "react";
 import { Alert } from "@/app/components/ui/alert";
 import { Button } from "@/app/components/ui/button";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
-import { Spinner } from "@/app/components/ui/spinner";
 import { StatusBadge } from "@/app/components/ui/status-badge";
 import { Typography } from "@/app/components/ui/typography";
 import { useCancelSubmission } from "@/app/hooks/submissions.hooks";
 import { timeAgo } from "@/app/lib/format";
 import { languageLabel } from "@/app/lib/learning";
-import {
-  canCancelSubmission,
-  isSubmissionInProgress,
-  submissionStatus,
-} from "@/app/lib/submission";
+import { canCancelSubmission, submissionStatus } from "@/app/lib/submission";
+import { ExecutionIssues } from "./ExecutionIssues";
+import { ExecutionProgress } from "./ExecutionProgress";
 
 interface SubmissionSummaryProps {
   submission: ISubmissionDetail;
@@ -29,7 +26,6 @@ export function SubmissionSummary({
   const { attemptNumber, executionProfile, submittedAt, assessment } =
     submission;
   const status = submissionStatus(submission.status);
-  const inProgress = isSubmissionInProgress(submission.status);
   const score = assessment?.score ?? submission.score;
   const maxScore = assessment?.maxScore ?? submission.maxScore;
 
@@ -60,38 +56,24 @@ export function SubmissionSummary({
         <StatusBadge tone={status.tone} label={status.label} />
       </div>
 
-      {inProgress && (
-        <div className="flex flex-wrap items-center gap-3">
-          <Typography
-            variant="small"
-            className="flex items-center gap-2 text-muted-foreground"
-          >
-            <Spinner decorative />
-            Your code is being executed and assessed on the server.
-          </Typography>
-          {canCancelSubmission(submission.status) && (
-            <Button
-              variant="neutral"
-              size="sm"
-              onClick={() => setConfirmingCancel(true)}
-            >
-              Cancel submission
-            </Button>
-          )}
-        </div>
+      <ExecutionProgress submission={submission} />
+      {canCancelSubmission(submission.status) && (
+        <Button
+          variant="neutral"
+          size="sm"
+          onClick={() => setConfirmingCancel(true)}
+        >
+          Cancel submission
+        </Button>
       )}
+      <ExecutionIssues submission={submission} />
 
-      {assessment?.message && (
-        <Alert variant={assessment.status === "error" ? "warning" : "info"}>
-          {assessment.message}
-        </Alert>
-      )}
-      {submission.status === "failed" && !assessment?.message && (
-        <Alert variant="warning" title="This attempt couldn't be checked">
-          A problem on the platform stopped it from being executed or assessed,
-          so it says nothing about your code. Submit again.
-        </Alert>
-      )}
+      {/* Failures are worded by ExecutionIssues; this is the backend's progress note. */}
+      {assessment?.message &&
+        (assessment.status === "pending" ||
+          assessment.status === "awaiting_review") && (
+          <Alert variant="info">{assessment.message}</Alert>
+        )}
       {refreshFailed && (
         <Alert variant="warning">
           Couldn't refresh this submission's status. It updates again
