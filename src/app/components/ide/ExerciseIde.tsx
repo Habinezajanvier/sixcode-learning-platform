@@ -1,4 +1,4 @@
-import { useExerciseLanguage } from "@/app/hooks/exerciseWorkspace.hooks";
+import { useExerciseLanguage } from "@/app/hooks/ide.hooks";
 import { ExerciseWorkspace } from "./ExerciseWorkspace";
 
 /**

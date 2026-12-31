@@ -1,5 +1,17 @@
+import type { WorkspaceState } from "./workspaceState";
+
 /** Edited source per file path. */
 export type Drafts = Record<string, string>;
+
+/**
+ * What a workspace saves: every file's source by path, and the starter files the
+ * learner deleted, so a deleted file stays gone while a starter file the author adds
+ * later still appears.
+ */
+export interface SavedWorkspace {
+  files: Drafts;
+  deleted: string[];
+}
 
 /** Where an exercise's drafts are saved in this browser, one entry per language. */
 export const draftKey = (exerciseId: string, languageId: string | undefined) =>
@@ -9,43 +21,77 @@ export const draftKey = (exerciseId: string, languageId: string | undefined) =>
 export const starterDrafts = (files: IExerciseFile[]): Drafts =>
   Object.fromEntries(files.map((f) => [f.filePath, f.content]));
 
-/** A saved draft entry, or `null` when it is not one. */
-export function parseDrafts(stored: string): Drafts | null {
+const isDrafts = (value: unknown): value is Drafts =>
+  !!value &&
+  typeof value === "object" &&
+  Object.values(value).every((source) => typeof source === "string");
+
+/**
+ * A saved workspace, or `null` when the entry is not one. Reads the earlier format,
+ * a bare map of path to source, too.
+ */
+export function parseDrafts(stored: string): SavedWorkspace | null {
+  let saved: unknown;
   try {
-    const saved: unknown = JSON.parse(stored);
-    if (saved && typeof saved === "object") return saved as Drafts;
+    saved = JSON.parse(stored);
   } catch {
-    // Not JSON: reported as unreadable below.
+    return null;
   }
-  return null;
+  if (isDrafts(saved)) return { files: saved, deleted: [] };
+  if (!saved || typeof saved !== "object") return null;
+  const { files, deleted } = saved as Partial<SavedWorkspace>;
+  if (!isDrafts(files)) return null;
+  return {
+    files,
+    deleted: Array.isArray(deleted)
+      ? deleted.filter((path) => typeof path === "string")
+      : [],
+  };
+}
+
+/** The starter files the workspace still holds, then the saved source over their starter code. */
+export function applySaved(
+  starters: IExerciseFile[],
+  saved: SavedWorkspace,
+): WorkspaceState {
+  const deleted = new Set(saved.deleted);
+  const kept = starters.filter((f) => !deleted.has(f.filePath));
+  return {
+    drafts: { ...starterDrafts(kept), ...saved.files },
+    deleted: saved.deleted,
+  };
 }
 
 /**
- * The saved drafts laid over the starter code, so a file added to the exercise after
- * a draft was saved still opens with its starter code; `restored` says whether any
- * saved edit differs from the starter. An unreadable entry is copied aside rather
- * than overwritten by the next save.
+ * The saved workspace laid over the starter code; `restored` says whether it differs
+ * from the starter. An unreadable entry is copied aside rather than overwritten by
+ * the next save.
  */
-export function loadDrafts(key: string, files: IExerciseFile[]) {
+export function loadDrafts(key: string, starters: IExerciseFile[]) {
   const stored = localStorage.getItem(key);
-  let saved: Drafts = {};
+  let saved: SavedWorkspace = { files: {}, deleted: [] };
   if (stored) {
     const parsed = parseDrafts(stored);
     if (parsed) saved = parsed;
     else localStorage.setItem(`${key}:unreadable`, stored);
   }
+  const starterPaths = new Set(starters.map((f) => f.filePath));
   return {
-    drafts: { ...starterDrafts(files), ...saved },
-    restored: files.some(
-      (f) => f.filePath in saved && saved[f.filePath] !== f.content,
-    ),
+    ...applySaved(starters, saved),
+    restored:
+      saved.deleted.length > 0 ||
+      Object.entries(saved.files).some(
+        ([path, source]) =>
+          !starterPaths.has(path) ||
+          starters.find((f) => f.filePath === path)!.content !== source,
+      ),
   };
 }
 
-/** Saves the drafts; `false` when the browser refuses (storage full or blocked). */
-export function saveDrafts(key: string, drafts: Drafts) {
+/** Saves the workspace; `false` when the browser refuses (storage full or blocked). */
+export function saveDrafts(key: string, workspace: SavedWorkspace) {
   try {
-    localStorage.setItem(key, JSON.stringify(drafts));
+    localStorage.setItem(key, JSON.stringify(workspace));
     return true;
   } catch {
     return false;

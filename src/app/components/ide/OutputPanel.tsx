@@ -9,6 +9,7 @@ import {
 import { Typography } from "@/app/components/ui/typography";
 import { cn } from "@/app/components/ui/utils";
 import type { RunResult } from "@/app/lib/codeRunner";
+import { languageLabel } from "@/app/lib/learning";
 import { AssessmentResults } from "./AssessmentResults";
 import { ConsoleOutput } from "./ConsoleOutput";
 import { SubmissionHistory } from "./SubmissionHistory";
@@ -19,7 +20,7 @@ interface OutputPanelProps {
   exerciseId: string;
   tab: OutputTab;
   onTabChange: (tab: OutputTab) => void;
-  languageName: string;
+  language?: IExerciseLanguage;
   canRun: boolean;
   result: RunResult | null;
   onClear: () => void;
@@ -32,7 +33,7 @@ export function OutputPanel({
   exerciseId,
   tab,
   onTabChange,
-  languageName,
+  language,
   canRun,
   result,
   onClear,
@@ -82,7 +83,14 @@ export function OutputPanel({
       </div>
       <TabsContent value="console" className="min-h-0 flex-1 rounded-none">
         <ConsoleOutput
-          languageName={languageName}
+          languageName={
+            language
+              ? languageLabel(
+                  language.executionProfile.language,
+                  language.executionProfile.languageVersion,
+                )
+              : "This exercise"
+          }
           canRun={canRun}
           result={result}
         />

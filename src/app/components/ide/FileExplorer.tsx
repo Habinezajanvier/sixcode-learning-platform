@@ -1,11 +1,16 @@
-import { FileCode2, Lock } from "lucide-react";
+import { FilePlus } from "lucide-react";
+import { Button } from "@/app/components/ui/button";
 import { Typography } from "@/app/components/ui/typography";
 import { cn } from "@/app/components/ui/utils";
+import { fileTree, MAX_WORKSPACE_FILES } from "@/app/lib/workspaceFiles";
+import type { FileAction } from "./FileActionDialogs";
+import { FileTree } from "./FileTree";
 
 interface FileExplorerProps {
   files: IExerciseFile[];
   activePath?: string;
   onOpen: (path: string) => void;
+  onAction: (action: FileAction) => void;
   className?: string;
 }
 
@@ -13,34 +18,40 @@ export function FileExplorer({
   files,
   activePath,
   onOpen,
+  onAction,
   className,
 }: FileExplorerProps) {
+  const full = files.length >= MAX_WORKSPACE_FILES;
+
   return (
     <nav
       aria-label="Files"
-      className={cn("flex-col overflow-y-auto bg-muted/30 py-3", className)}
+      className={cn("flex-col overflow-y-auto bg-muted/30 py-2", className)}
     >
-      <Typography variant="overline" className="px-4 pb-2">
-        Files
-      </Typography>
-      <ul>
-        {files.map((file) => (
-          <li key={file.id}>
-            <button
-              type="button"
-              aria-current={file.filePath === activePath ? "true" : undefined}
-              onClick={() => onOpen(file.filePath)}
-              className="flex w-full cursor-pointer items-center gap-2 px-4 py-1.5 text-left font-mono text-xs text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset aria-[current]:bg-muted aria-[current]:text-foreground"
-            >
-              <FileCode2 className="size-3.5 shrink-0" aria-hidden />
-              <span className="min-w-0 flex-1 truncate">{file.filePath}</span>
-              {file.isReadOnly && (
-                <Lock className="size-3 shrink-0" aria-label="Read-only" />
-              )}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="flex items-center justify-between pr-2 pb-1 pl-4">
+        <Typography variant="overline">Files</Typography>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-7"
+          aria-label="New file"
+          title={
+            full
+              ? `A submission can hold up to ${MAX_WORKSPACE_FILES} files`
+              : "New file"
+          }
+          disabled={full}
+          onClick={() => onAction({ kind: "create" })}
+        >
+          <FilePlus className="size-3.5" />
+        </Button>
+      </div>
+      <FileTree
+        nodes={fileTree(files)}
+        activePath={activePath}
+        onOpen={onOpen}
+        onAction={onAction}
+      />
     </nav>
   );
 }
