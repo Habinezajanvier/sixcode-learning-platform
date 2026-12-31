@@ -70,13 +70,28 @@ export function useSubmission(id: string | undefined) {
       !isSubmissionInProgress(status)
     ) {
       void queryClient.invalidateQueries({ queryKey: keys.lists() });
+      void queryClient.invalidateQueries({ queryKey: keys.results(id ?? "") });
       void queryClient.invalidateQueries({
         queryKey: queryKeys.progress.all(),
       });
     }
-  }, [status, queryClient]);
+  }, [status, id, queryClient]);
 
   return query;
+}
+
+/**
+ * Every assessment of one attempt, oldest first. A re-assessment adds a result and
+ * never replaces an earlier one; `current` marks the one the marks come from.
+ */
+export function useSubmissionResults(id: string | undefined) {
+  return useQuery({
+    queryKey: keys.results(id ?? ""),
+    queryFn: ({ signal }) =>
+      api.submissions.results(id!, queryRequest({ signal })),
+    select: (res) => res.data,
+    enabled: isUuid(id),
+  });
 }
 
 /**
