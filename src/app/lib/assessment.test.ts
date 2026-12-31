@@ -6,7 +6,8 @@ import {
   testMarksText,
   testName,
   testResultStatus,
-  gradingStrategyText,
+  gradingView,
+  isReviewed,
   testSummaryText,
 } from "./assessment";
 
@@ -49,9 +50,32 @@ describe("assessment wording", () => {
     ).toBe("info");
   });
 
-  it("explains each grading strategy", () => {
-    expect(gradingStrategyText("binary")).toMatch(/All or nothing/);
-    expect(gradingStrategyText("manual")).toBe("Marked by a reviewer.");
+  it("names each grading strategy, spotting weighted tests by their marks", () => {
+    const test = (maxMarks: number) => ({ maxMarks }) as ITestFeedback;
+    expect(gradingView(feedback({ gradingStrategy: "binary" })).name).toBe(
+      "All or nothing",
+    );
+    expect(gradingView(feedback({ testCases: [test(2), test(2)] })).name).toBe(
+      "Partial marks",
+    );
+    expect(gradingView(feedback({ testCases: [test(1), test(3)] })).name).toBe(
+      "Weighted marks",
+    );
+    expect(gradingView(feedback({ gradingStrategy: "manual" })).name).toBe(
+      "Reviewer",
+    );
+  });
+
+  it("treats only a completed manual assessment as reviewed", () => {
+    expect(
+      isReviewed(feedback({ gradingStrategy: "manual", status: "completed" })),
+    ).toBe(true);
+    expect(
+      isReviewed(
+        feedback({ gradingStrategy: "manual", status: "awaiting_review" }),
+      ),
+    ).toBe(false);
+    expect(isReviewed(feedback({}))).toBe(false);
   });
 
   it("summarises the tests, keeping platform problems apart", () => {

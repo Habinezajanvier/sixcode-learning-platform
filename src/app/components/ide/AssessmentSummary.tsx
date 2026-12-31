@@ -1,13 +1,8 @@
-import { Alert } from "@/app/components/ui/alert";
 import { StatusBadge } from "@/app/components/ui/status-badge";
 import { Typography } from "@/app/components/ui/typography";
-import {
-  assessmentStatus,
-  gradingStrategyText,
-  testSummaryText,
-} from "@/app/lib/assessment";
-import { timeAgo } from "@/app/lib/format";
+import { assessmentStatus } from "@/app/lib/assessment";
 import { isSubmissionInProgress } from "@/app/lib/submission";
+import { AssessmentDetails } from "./AssessmentDetails";
 
 interface AssessmentSummaryProps {
   submission: ISubmissionDetail;
@@ -55,78 +50,4 @@ export function AssessmentSummary({ submission }: AssessmentSummaryProps) {
 function AssessmentBadge({ assessment }: { assessment: IAssessmentFeedback }) {
   const status = assessmentStatus(assessment);
   return <StatusBadge tone={status.tone} label={status.label} />;
-}
-
-function AssessmentDetails({
-  assessment,
-}: {
-  assessment: IAssessmentFeedback;
-}) {
-  const { score, maxScore, percentage, evaluatedAt, tests, feedback } =
-    assessment;
-  const strategy = gradingStrategyText(assessment.gradingStrategy);
-  const showsProgress =
-    assessment.status === "pending" || assessment.status === "awaiting_review";
-
-  return (
-    <>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-muted-foreground">Marks</dt>
-        <dd className="font-mono tabular-nums">
-          {score === null ? (
-            <span className="font-sans">Not available yet</span>
-          ) : (
-            <>
-              {score}/{maxScore}
-              {percentage !== null && ` (${percentage}%)`}
-            </>
-          )}
-        </dd>
-        {tests && (
-          <>
-            <dt className="text-muted-foreground">Tests</dt>
-            <dd>{testSummaryText(tests)}</dd>
-          </>
-        )}
-        {evaluatedAt && (
-          <>
-            <dt className="text-muted-foreground">Assessed</dt>
-            <dd>
-              <time
-                dateTime={evaluatedAt}
-                title={new Date(evaluatedAt).toLocaleString()}
-              >
-                {timeAgo(evaluatedAt)}
-              </time>
-            </dd>
-          </>
-        )}
-      </dl>
-      {strategy && (
-        <Typography variant="caption" as="p">
-          {strategy}
-        </Typography>
-      )}
-      {/* Failures are worded under the execution section; this is the backend's progress note. */}
-      {showsProgress && assessment.message && (
-        <Alert variant="info">{assessment.message}</Alert>
-      )}
-      {score === null && assessment.status === "completed" && (
-        <Typography variant="caption" as="p">
-          Marks are released once a reviewer has assessed it.
-        </Typography>
-      )}
-      {feedback && (
-        <div
-          aria-label="Feedback"
-          role="note"
-          className="rounded-md border p-3"
-        >
-          <Typography variant="small" as="p" className="whitespace-pre-wrap">
-            {feedback}
-          </Typography>
-        </div>
-      )}
-    </>
-  );
 }
