@@ -43,6 +43,12 @@ export const queryKeys = {
     exercises: (scope: IProgressScope) =>
       ["progress", "exercises", scope] as const,
   },
+  contests: {
+    all: () => ["contests"] as const,
+    lists: () => ["contests", "list"] as const,
+    list: (query: ContestQuery) => ["contests", "list", query] as const,
+    registration: (id: string) => ["contests", id, "registration"] as const,
+  },
   submissions: {
     all: () => ["submissions"] as const,
     lists: () => ["submissions", "list"] as const,

@@ -10,6 +10,7 @@ const LINKS = [
   { to: learnPaths.dashboard(), label: "Dashboard", end: true },
   { to: learnPaths.catalog(), label: "Learning paths", end: false },
   { to: learnPaths.exercises(), label: "Exercises", end: true },
+  { to: learnPaths.contests(), label: "Contests", end: false },
   { to: learnPaths.progress(), label: "Progress", end: false },
 ];
 

@@ -559,3 +559,60 @@ interface IRecommendation {
   /** Where it sits, e.g. its course title. */
   context: string;
 }
+
+/** Drafts never reach learners; `published` means registration is open, `scheduled` that it has closed before the start. */
+type ContestStatus =
+  | "draft"
+  | "published"
+  | "scheduled"
+  | "active"
+  | "ended"
+  | "finalized"
+  | "cancelled";
+
+type ContestVisibility = "public" | "private";
+
+type LeaderboardVisibility = "live" | "after_end" | "hidden";
+
+type LateSubmissionPolicy = "accept_unscored" | "reject";
+
+type ContestParticipantStatus =
+  "registered" | "active" | "withdrawn" | "disqualified";
+
+/** `GET /contests`: a contest as listed. Its invite code is never sent to learners. */
+interface IContest extends IEntity {
+  title: string;
+  description: string | null;
+  instructions: string | null;
+  startAt: string;
+  endAt: string;
+  registrationStartAt: string | null;
+  /** Registration closes at `endAt` when this is null. */
+  registrationEndAt: string | null;
+  /** Each participant's own time limit, counted from when they start; null means the whole window. */
+  durationMinutes: number | null;
+  status: ContestStatus;
+  visibility: ContestVisibility;
+  maxParticipants: number | null;
+  submissionLimit: number | null;
+  lateSubmissionPolicy: LateSubmissionPolicy;
+  leaderboardVisibility: LeaderboardVisibility;
+  /** Only learners enrolled in this path may register. */
+  learningPathId: string | null;
+}
+
+interface ContestQuery extends ListQuery {
+  status?: ContestStatus;
+}
+
+/** `GET /contests/:id/registration`: the learner's place in a contest. */
+interface IContestRegistration {
+  id: string;
+  status: ContestParticipantStatus;
+  registeredAt: string;
+  startedAt: string;
+  /** When this learner's own time runs out. */
+  deadlineAt: string;
+  disqualificationReason: string | null;
+  serverTime: string;
+}

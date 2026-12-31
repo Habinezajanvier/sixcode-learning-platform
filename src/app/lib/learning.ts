@@ -9,6 +9,7 @@ export const learnPaths = {
     `/learn/courses/${courseId}/lessons/${lessonId}`,
   exercises: () => "/learn/exercises",
   exercise: (id: string) => `/learn/exercises/${id}`,
+  contests: () => "/learn/contests",
 };
 
 /** A count with its noun, pluralised with a trailing "s" — "1 module", "2 modules". */
