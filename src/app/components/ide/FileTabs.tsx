@@ -12,7 +12,7 @@ export function FileTabs({ files, activePath, onSelect }: FileTabsProps) {
     <div
       role="tablist"
       aria-label="Files"
-      className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b px-2 py-1.5"
+      className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto px-2 py-1.5"
     >
       {files.map((file) => (
         <Button

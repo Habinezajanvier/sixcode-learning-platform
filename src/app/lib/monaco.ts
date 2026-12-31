@@ -5,6 +5,11 @@ import CssWorker from "monaco-editor/language/css/css.worker?worker";
 import HtmlWorker from "monaco-editor/language/html/html.worker?worker";
 import JsonWorker from "monaco-editor/language/json/json.worker?worker";
 import TsWorker from "monaco-editor/language/typescript/ts.worker?worker";
+import {
+  type FormatFailure,
+  FormatFailureError,
+  formatPython,
+} from "./pythonFormatter";
 
 const WORKERS: Record<string, new () => Worker> = {
   json: JsonWorker,
@@ -32,6 +37,40 @@ monaco.typescript.typescriptDefaults.setCompilerOptions({
   module: monaco.typescript.ModuleKind.ESNext,
   moduleResolution: monaco.typescript.ModuleResolutionKind.NodeJs,
   allowNonTsExtensions: true,
+});
+
+type FormatFailureListener = (modelUri: string, reason: FormatFailure) => void;
+const formatFailureListeners = new Set<FormatFailureListener>();
+
+/** Hears every formatting failure, with the model it was for; returns the unsubscribe. */
+export function onFormatFailure(listener: FormatFailureListener) {
+  formatFailureListeners.add(listener);
+  return () => {
+    formatFailureListeners.delete(listener);
+  };
+}
+
+// Monaco formats only web languages itself; Ruff covers Python. A failure is reported
+// to listeners because Monaco would otherwise swallow it and the button would do nothing.
+monaco.languages.registerDocumentFormattingEditProvider("python", {
+  displayName: "Ruff",
+  provideDocumentFormattingEdits: async (model, options) => {
+    try {
+      const text = await formatPython(
+        model.getValue(),
+        model.uri.path,
+        options,
+      );
+      return [{ range: model.getFullModelRange(), text }];
+    } catch (error) {
+      const reason =
+        error instanceof FormatFailureError ? error.reason : "syntax";
+      formatFailureListeners.forEach((listener) =>
+        listener(model.uri.toString(), reason),
+      );
+      return [];
+    }
+  },
 });
 
 /** Name of the Monaco theme built from the SixCode design tokens. */

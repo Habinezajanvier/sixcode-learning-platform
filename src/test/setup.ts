@@ -4,9 +4,11 @@ import { afterEach, vi } from "vitest";
 
 // jsdom has no layout, so it implements no scrolling; ScrollRestoration and
 // "resume reading" call this.
-window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+if (typeof window !== "undefined") {
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+}
 
 afterEach(() => {
   cleanup();
-  localStorage.clear();
+  globalThis.localStorage?.clear();
 });

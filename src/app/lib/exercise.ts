@@ -29,16 +29,91 @@ export function entryFile(files: IExerciseFile[]): IExerciseFile | undefined {
   return files.find((f) => f.isEntryPoint) ?? files[0];
 }
 
-/** Monaco language id for a file, falling back to its language's profile. */
+// Backend language names that differ from Monaco's ids.
+const MONACO_IDS: Record<string, string> = {
+  "c++": "cpp",
+  "c#": "csharp",
+  golang: "go",
+  node: "javascript",
+  nodejs: "javascript",
+  bash: "shell",
+  sh: "shell",
+};
+
+const EXTENSIONS: Record<string, string> = {
+  js: "javascript",
+  mjs: "javascript",
+  cjs: "javascript",
+  jsx: "javascript",
+  ts: "typescript",
+  tsx: "typescript",
+  py: "python",
+  html: "html",
+  htm: "html",
+  css: "css",
+  scss: "scss",
+  less: "less",
+  json: "json",
+  md: "markdown",
+  java: "java",
+  c: "c",
+  h: "c",
+  cpp: "cpp",
+  cc: "cpp",
+  hpp: "cpp",
+  cs: "csharp",
+  go: "go",
+  rs: "rust",
+  rb: "ruby",
+  php: "php",
+  sql: "sql",
+  sh: "shell",
+  yml: "yaml",
+  yaml: "yaml",
+  xml: "xml",
+  txt: "plaintext",
+};
+
+// Monaco ships formatters for the web languages; `lib/monaco.ts` adds Ruff for Python.
+const FORMATTABLE = new Set([
+  "python",
+  "javascript",
+  "typescript",
+  "json",
+  "css",
+  "scss",
+  "less",
+  "html",
+]);
+
+/** Whether the editor can format files of this Monaco language. */
+export function canFormat(monacoId: string) {
+  return FORMATTABLE.has(monacoId);
+}
+
+/** Monaco's id for a backend language name, e.g. "C++" → "cpp". */
+export function monacoLanguage(name: string): string {
+  const id = name.toLowerCase();
+  return MONACO_IDS[id] ?? id;
+}
+
+/**
+ * Monaco language id for a file: its own language, else its extension (a
+ * `style.css` in a JavaScript exercise is CSS), else the exercise language's.
+ */
 export function editorLanguage(
   file: IExerciseFile,
   language: IExerciseLanguage | undefined,
 ): string {
-  return (
-    file.language ??
-    language?.executionProfile.language ??
-    "plaintext"
-  ).toLowerCase();
+  if (file.language) return monacoLanguage(file.language);
+  const extension = file.filePath.split(".").pop()?.toLowerCase();
+  if (extension && extension !== file.filePath.toLowerCase()) {
+    const byExtension = EXTENSIONS[extension];
+    if (byExtension) return byExtension;
+  }
+  return language
+    ? monacoLanguage(language.executionProfile.language)
+    : "plaintext";
 }
 
 /**
