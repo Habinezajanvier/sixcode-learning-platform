@@ -131,9 +131,13 @@ describe("submitting an exercise", () => {
     });
     expect(attempt).toHaveTextContent("Attempt 1");
     expect(attempt).toHaveTextContent("Queued");
-    expect(attempt).toHaveTextContent(
-      "being executed and assessed on the server",
-    );
+    const execution = within(attempt).getByRole("region", {
+      name: "Server execution",
+    });
+    expect(
+      within(execution).getByText("Queued", { selector: "li" }),
+    ).toHaveAttribute("aria-current", "step");
+    expect(execution).toHaveTextContent("Waiting for a free runner");
     expect(screen.getByRole("button", { name: "Submit" })).toBeDisabled();
   });
 
