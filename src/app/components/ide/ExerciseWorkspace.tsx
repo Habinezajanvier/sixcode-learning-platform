@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
-import { canRunInBrowser } from "@/app/lib/exercise";
 import { useExerciseWorkspace } from "@/app/hooks/exerciseWorkspace.hooks";
-import { useCodeRunner, useIdeShortcuts } from "@/app/hooks/ide.hooks";
+import { useWorkspaceRunner } from "@/app/hooks/codeRunner.hooks";
+import { useIdeShortcuts } from "@/app/hooks/ide.hooks";
 import { DraftNotice } from "./DraftNotice";
 import { FileActionDialogs, type FileAction } from "./FileActionDialogs";
 import { FileExplorer } from "./FileExplorer";
@@ -26,21 +26,18 @@ export function ExerciseWorkspace({
   onLanguageChange,
 }: ExerciseWorkspaceProps) {
   const workspace = useExerciseWorkspace(exercise, languageId);
-  const { language, files, entry, activeFile, readDraft } = workspace;
-  const runner = useCodeRunner(canRunInBrowser(language) && !!entry);
+  const { language, files, entry, activeFile } = workspace;
   const [panel, setPanel] = useState<IdePanel>("code");
   const [outputTab, setOutputTab] = useState<OutputTab>("console");
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [fileAction, setFileAction] = useState<FileAction | null>(null);
-  const { canRun, isRunning, run: execute } = runner;
-  const entryPath = entry?.filePath;
-
-  const run = useCallback(() => {
-    if (!canRun || isRunning || !entryPath) return;
+  const showOutput = useCallback((mode: OutputTab) => {
     setPanel("output");
-    setOutputTab("console");
-    void execute(readDraft(entryPath));
-  }, [canRun, isRunning, execute, readDraft, entryPath]);
+    setOutputTab(mode);
+  }, []);
+  const runner = useWorkspaceRunner(workspace, showOutput);
+  const { canRun, isRunning, run } = runner;
+  const entryPath = entry?.filePath;
 
   useIdeShortcuts(run);
 
@@ -112,11 +109,21 @@ export function ExerciseWorkspace({
         output={
           <OutputPanel
             exerciseId={exercise.id}
-            tab={outputTab}
+            tab={
+              outputTab === "preview" && !runner.hasPreview
+                ? "console"
+                : outputTab
+            }
             onTabChange={setOutputTab}
             language={language}
             canRun={canRun}
+            hasPreview={runner.hasPreview}
+            previewRef={runner.previewRef}
+            isPreviewLive={runner.isPreviewLive}
+            phase={runner.phase}
+            lines={runner.lines}
             result={runner.result}
+            onStop={runner.stop}
             onClear={runner.clear}
             maxScore={exercise.maxScore}
             className="min-h-0 flex-1"
