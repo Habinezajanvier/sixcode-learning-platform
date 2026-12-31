@@ -14,7 +14,7 @@ import { ExerciseIde } from "./ExerciseIde";
 const api = vi.hoisted(() => ({
   learning: { module: vi.fn(), exercises: vi.fn() },
   progress: { exercises: vi.fn() },
-  submissions: { list: vi.fn() },
+  submissions: { list: vi.fn(), get: vi.fn() },
 }));
 vi.mock("@/app/lib/api", () => ({ default: api }));
 
@@ -246,18 +246,19 @@ describe("ExerciseIde navigation and state", () => {
   });
 
   it("lists past submissions, newest first, and loads older ones", async () => {
-    api.submissions.list
-      .mockResolvedValueOnce(
-        page(
-          [
-            submission(3, { status: "failed", score: null, passed: null }),
-            submission(2, { status: "rejected", score: 4, passed: false }),
-          ],
-          1,
-          true,
-        ),
-      )
-      .mockResolvedValueOnce(page([submission(1)], 2));
+    // By page, since the workspace and the History tab both read the list.
+    api.submissions.list.mockImplementation(async ({ page: number }) =>
+      number === 1
+        ? page(
+            [
+              submission(3, { status: "failed", score: null, passed: null }),
+              submission(2, { status: "rejected", score: 4, passed: false }),
+            ],
+            1,
+            true,
+          )
+        : page([submission(1)], 2),
+    );
     const user = userEvent.setup();
     render();
 

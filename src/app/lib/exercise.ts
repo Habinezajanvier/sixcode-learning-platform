@@ -123,3 +123,13 @@ export function editorLanguage(
 export function canRunInBrowser(language: IExerciseLanguage | undefined) {
   return language?.executionProfile.runtimeType === "browser";
 }
+
+/**
+ * Whether the backend can execute and assess this language. Browser profiles run
+ * only in the learner's browser: the backend has no browser execution provider, so
+ * a submission would fail. Whether the exercise is assessed at all, the backend
+ * decides when the learner submits.
+ */
+export function canSubmit(language: IExerciseLanguage | undefined) {
+  return language?.executionProfile.runtimeType === "container";
+}

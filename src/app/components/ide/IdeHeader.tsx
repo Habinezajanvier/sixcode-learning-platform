@@ -5,12 +5,21 @@ import { UserMenu } from "@/app/components/layout/UserMenu";
 import { Button } from "@/app/components/ui/button";
 import { Spinner } from "@/app/components/ui/spinner";
 import { Typography } from "@/app/components/ui/typography";
+import type { ExerciseSubmission } from "@/app/hooks/exerciseSubmission.hooks";
 import { useModule } from "@/app/hooks/learning.hooks";
 import { learnPaths } from "@/app/lib/learning";
 import { ExerciseNavigator } from "./ExerciseNavigator";
 
+const submitTitle = ({ available, inProgress }: ExerciseSubmission) =>
+  !available
+    ? "This language runs in your browser, so it isn't submitted for marks"
+    : inProgress
+      ? "Your last submission is still being checked"
+      : "Submit for assessment";
+
 interface IdeHeaderProps {
   exercise: IExerciseDetail;
+  submission: ExerciseSubmission;
   canRun: boolean;
   isRunning: boolean;
   isDirty: boolean;
@@ -20,6 +29,7 @@ interface IdeHeaderProps {
 
 export function IdeHeader({
   exercise,
+  submission,
   canRun,
   isRunning,
   isDirty,
@@ -78,11 +88,21 @@ export function IdeHeader({
       </Button>
       <Button
         size="sm"
-        disabled
+        disabled={
+          !submission.available ||
+          submission.isSubmitting ||
+          submission.inProgress
+        }
+        onClick={submission.submit}
         aria-label="Submit"
-        title="Submitting isn't available yet"
+        aria-busy={submission.isSubmitting}
+        title={submitTitle(submission)}
       >
-        <Send />
+        {submission.isSubmitting ? (
+          <Spinner decorative className="text-current" />
+        ) : (
+          <Send />
+        )}
         <span className="hidden sm:inline">Submit</span>
       </Button>
       <div className="hidden sm:contents">

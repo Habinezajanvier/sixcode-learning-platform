@@ -45,6 +45,9 @@ export const queryKeys = {
   },
   submissions: {
     all: () => ["submissions"] as const,
+    lists: () => ["submissions", "list"] as const,
     list: (query: SubmissionQuery) => ["submissions", "list", query] as const,
+    detail: (id: string) => ["submissions", "detail", id] as const,
+    results: (id: string) => ["submissions", "results", id] as const,
   },
 };

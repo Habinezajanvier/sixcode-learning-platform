@@ -389,6 +389,135 @@ interface ISubmissionSummary extends IEntity {
   exercise: { id: string; title: string };
 }
 
+/** A file of a submission, as the learner's workspace held it when they submitted. */
+interface ISourceFile {
+  path: string;
+  content: string;
+}
+
+/** `POST /submissions`: the files to assess, in the given language or the default one. */
+interface CreateSubmissionBody {
+  exerciseId: string;
+  exerciseLanguageId?: string;
+  sourceSnapshot: ISourceFile[];
+}
+
+type ExecutionJobStatus =
+  "queued" | "running" | "succeeded" | "failed" | "timed_out" | "cancelled";
+
+type AssessmentStatus = "pending" | "completed" | "awaiting_review" | "error";
+
+type AssessmentFailureReason =
+  | "invalid_submission"
+  | "compilation_error"
+  | "assessment_timeout"
+  | "infrastructure_error";
+
+type GradingStrategy = "binary" | "partial" | "manual";
+
+/** How much of each test the exercise's author lets learners see. */
+type FeedbackVisibility = "score_only" | "summary" | "detailed";
+
+type TestCaseResultStatus = "passed" | "failed" | "error" | "skipped";
+
+type TestFailureReason =
+  | "wrong_answer"
+  | "compilation_error"
+  | "runtime_error"
+  | "time_limit_exceeded"
+  | "memory_limit_exceeded"
+  | "output_limit_exceeded"
+  | "infrastructure_error";
+
+/**
+ * One test's outcome. Hidden tests come with no title, input or expected value;
+ * `input` through `execution` appear only under `detailed` visibility.
+ */
+interface ITestFeedback {
+  position: number;
+  title: string | null;
+  isHidden: boolean;
+  status: TestCaseResultStatus;
+  failureReason: TestFailureReason | null;
+  /** `null` until marks may be shown, e.g. while awaiting review. */
+  marksAwarded: number | null;
+  maxMarks: number;
+  message: string | null;
+  input?: string | null;
+  expected?: unknown;
+  actual?: unknown;
+  stderr?: string | null;
+  execution?: {
+    timeMs: number | null;
+    memoryKb: number | null;
+    exitCode: number | null;
+  } | null;
+}
+
+/** An assessment of a submission as the learner may see it; marks stay `null` until released. */
+interface IAssessmentFeedback {
+  status: AssessmentStatus;
+  visibility: FeedbackVisibility;
+  gradingStrategy: GradingStrategy;
+  score: number | null;
+  maxScore: number;
+  percentage: number | null;
+  passed: boolean | null;
+  failureReason: AssessmentFailureReason | null;
+  /** The backend's explanation of the status, e.g. a platform problem that doesn't count. */
+  message: string | null;
+  feedback: string | null;
+  evaluatedAt: string | null;
+  /** From `summary` visibility up. */
+  tests?: {
+    total: number;
+    passed: number;
+    failed: number;
+    skipped: number;
+    errored: number;
+  };
+  compileOutput?: string | null;
+  testCases?: ITestFeedback[];
+}
+
+/** `GET /submissions/:id`: one attempt with its files, server execution and current assessment. */
+interface ISubmissionDetail extends Omit<ISubmissionSummary, "exercise"> {
+  sourceSnapshot: ISourceFile[];
+  feedback: string | null;
+  /** The latest server execution job; `null` before one is queued. */
+  execution: {
+    status: ExecutionJobStatus;
+    startedAt: string | null;
+    completedAt: string | null;
+  } | null;
+  contest: {
+    contestId: string;
+    contestExerciseId: string;
+    attemptNumber: number;
+    isLate: boolean;
+    status: string;
+  } | null;
+  assessment: IAssessmentFeedback | null;
+}
+
+/** One assessment of a submission in `GET /submissions/:id/results`; re-assessments add rows. */
+interface IAssessmentResultSummary {
+  id: string;
+  /** The assessment the submission's marks come from. */
+  current: boolean;
+  executionAttempt: number | null;
+  status: AssessmentStatus;
+  score: number | null;
+  maxScore: number;
+  percentage: number | null;
+  passed: boolean | null;
+  failureReason: AssessmentFailureReason | null;
+  message: string | null;
+  feedback: string | null;
+  evaluatedAt: string | null;
+  createdAt: string;
+}
+
 /** The learner's own submissions, newest first. */
 interface SubmissionQuery extends ListQuery {
   exerciseId?: string;

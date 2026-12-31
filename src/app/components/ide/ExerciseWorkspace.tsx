@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { useExerciseWorkspace } from "@/app/hooks/exerciseWorkspace.hooks";
+import { useExerciseSubmission } from "@/app/hooks/exerciseSubmission.hooks";
 import { useWorkspaceRunner } from "@/app/hooks/workspaceRunner.hooks";
 import { useIdeShortcuts } from "@/app/hooks/ide.hooks";
 import type { SourceLocation } from "@/app/lib/execution/types";
@@ -38,6 +39,9 @@ export function ExerciseWorkspace({
     setOutputTab(mode);
   }, []);
   const runner = useWorkspaceRunner(workspace, showOutput);
+  const submission = useExerciseSubmission(exercise, workspace, () =>
+    showOutput("results"),
+  );
   const { canRun, isRunning, run } = runner;
   const entryPath = entry?.filePath;
 
@@ -58,6 +62,7 @@ export function ExerciseWorkspace({
     <>
       <IdeHeader
         exercise={exercise}
+        submission={submission}
         canRun={canRun}
         isRunning={isRunning}
         isDirty={workspace.isDirty}
@@ -121,6 +126,7 @@ export function ExerciseWorkspace({
             onTabChange={setOutputTab}
             language={language}
             runner={runner}
+            submission={submission}
             filePaths={files.map((f) => f.filePath)}
             onOpenLocation={openLocation}
             maxScore={exercise.maxScore}
