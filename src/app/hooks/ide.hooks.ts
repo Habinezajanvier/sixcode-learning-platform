@@ -1,24 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { runJavaScript, type RunResult } from "@/app/lib/codeRunner";
+import { useEffect, useState } from "react";
 import { defaultLanguage } from "@/app/lib/exercise";
-
-/** Runs browser-executable code and keeps the latest result for the console. */
-export function useCodeRunner(canRun: boolean) {
-  const [result, setResult] = useState<RunResult | null>(null);
-  const [isRunning, setIsRunning] = useState(false);
-
-  const run = useCallback(
-    async (code: string) => {
-      if (!canRun) return;
-      setIsRunning(true);
-      setResult(await runJavaScript(code));
-      setIsRunning(false);
-    },
-    [canRun],
-  );
-
-  return { result, isRunning, canRun, run, clear: () => setResult(null) };
-}
 
 /**
  * IDE shortcuts that work even while the editor has focus: Ctrl/⌘ + Enter runs the

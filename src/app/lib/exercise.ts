@@ -117,14 +117,9 @@ export function editorLanguage(
 }
 
 /**
- * Whether the browser can run this language today. Only the JavaScript worker
- * runner exists until the sandboxed iframe runtime lands (Phase 5); everything
- * else waits for server-side execution.
+ * Whether this language runs in the browser sandbox (`lib/execution`); the files
+ * then decide how (see `executionPlan`). Container profiles run on the server.
  */
 export function canRunInBrowser(language: IExerciseLanguage | undefined) {
-  const profile = language?.executionProfile;
-  return (
-    profile?.runtimeType === "browser" &&
-    profile.language.toLowerCase() === "javascript"
-  );
+  return language?.executionProfile.runtimeType === "browser";
 }

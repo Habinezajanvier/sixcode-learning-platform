@@ -89,13 +89,14 @@ describe("exercise helpers", () => {
     ).toBe("cpp");
   });
 
-  it("runs only browser-runtime JavaScript in the browser", () => {
+  it("runs browser-runtime profiles in the browser, containers on the server", () => {
     const [js, py] = exercise.languages;
     expect(canRunInBrowser(js)).toBe(true);
     expect(canRunInBrowser(py)).toBe(false);
     expect(canRunInBrowser(language("x", "container", "javascript"))).toBe(
       false,
     );
+    expect(canRunInBrowser(language("x", "browser", "python"))).toBe(true);
     expect(canRunInBrowser(undefined)).toBe(false);
   });
 });
