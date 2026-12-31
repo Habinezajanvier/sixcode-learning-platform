@@ -89,6 +89,16 @@ export type ExecutionIssue =
   | "output_limit"
   | "infrastructure";
 
+/** Each execution problem's name, as the learner reads it. */
+export const EXECUTION_ISSUE_TITLES: Record<ExecutionIssue, string> = {
+  compilation_error: "Compilation error",
+  runtime_error: "Runtime error",
+  time_limit: "Time limit exceeded",
+  memory_limit: "Memory limit exceeded",
+  output_limit: "Too much output",
+  infrastructure: "Platform problem",
+};
+
 const TEST_ISSUES: Partial<Record<TestFailureReason, ExecutionIssue>> = {
   compilation_error: "compilation_error",
   runtime_error: "runtime_error",
@@ -149,4 +159,52 @@ export function executionIssues(
     issue,
     tests: counts.get(issue) ?? null,
   }));
+}
+
+/** How long the server's run took, from its own start and finish times. */
+export function executionDurationMs(
+  execution: ISubmissionDetail["execution"],
+): number | null {
+  if (!execution?.startedAt || !execution.completedAt) return null;
+  const ms =
+    new Date(execution.completedAt).getTime() -
+    new Date(execution.startedAt).getTime();
+  return Number.isFinite(ms) && ms >= 0 ? ms : null;
+}
+
+/** A duration for people: `850 ms`, `1.4 s`. */
+export function formatDuration(ms: number) {
+  return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
+}
+
+/** Memory for people: `812 KB`, `24.5 MB`. */
+export function formatMemory(kb: number) {
+  return kb < 1024 ? `${Math.round(kb)} KB` : `${(kb / 1024).toFixed(1)} MB`;
+}
+
+/** What a run produced, from the test's `actual` result: printed output or a returned value. */
+export function runOutput(
+  actual: unknown,
+): { kind: "output"; text: string } | { kind: "value"; text: string } | null {
+  if (!actual || typeof actual !== "object") return null;
+  if ("output" in actual && typeof actual.output === "string") {
+    return { kind: "output", text: actual.output };
+  }
+  if ("value" in actual) {
+    let text: string;
+    try {
+      text = JSON.stringify(actual.value, null, 2) ?? String(actual.value);
+    } catch {
+      text = String(actual.value);
+    }
+    return { kind: "value", text };
+  }
+  return null;
+}
+
+/** The execution problem a test's failure names, if it's one (a wrong answer isn't). */
+export function testExecutionIssue(
+  reason: TestFailureReason | null,
+): ExecutionIssue | null {
+  return (reason && TEST_ISSUES[reason]) ?? null;
 }
