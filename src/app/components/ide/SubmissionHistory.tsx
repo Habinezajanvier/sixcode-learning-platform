@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { History } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { EmptyState } from "@/app/components/ui/empty-state";
@@ -6,9 +7,13 @@ import { Skeleton } from "@/app/components/ui/skeleton";
 import { Spinner } from "@/app/components/ui/spinner";
 import { Typography } from "@/app/components/ui/typography";
 import { useExerciseSubmissions } from "@/app/hooks/submissions.hooks";
+import { SubmissionAttempt } from "./SubmissionAttempt";
 import { SubmissionRow } from "./SubmissionRow";
 
 export function SubmissionHistory({ exerciseId }: { exerciseId: string }) {
+  const [inspecting, setInspecting] = useState<string | null>(null);
+  const returnTo = useRef<string | null>(null);
+  const list = useRef<HTMLOListElement>(null);
   const {
     data,
     error,
@@ -18,6 +23,27 @@ export function SubmissionHistory({ exerciseId }: { exerciseId: string }) {
     hasNextPage,
     isFetchingNextPage,
   } = useExerciseSubmissions(exerciseId);
+
+  useEffect(() => {
+    if (inspecting || !returnTo.current) return;
+    // Back from an attempt: focus returns to the row that opened it.
+    list.current
+      ?.querySelector<HTMLElement>(`[data-submission="${returnTo.current}"]`)
+      ?.focus();
+    returnTo.current = null;
+  }, [inspecting]);
+
+  if (inspecting) {
+    return (
+      <SubmissionAttempt
+        id={inspecting}
+        onBack={() => {
+          returnTo.current = inspecting;
+          setInspecting(null);
+        }}
+      />
+    );
+  }
 
   if (isPending) {
     return (
@@ -59,11 +85,20 @@ export function SubmissionHistory({ exerciseId }: { exerciseId: string }) {
   return (
     <div className="space-y-3 p-4">
       <Typography variant="caption" as="p">
-        {total === 1 ? "1 attempt" : `${total} attempts`}, newest first
+        {total === 1 ? "1 attempt" : `${total} attempts`}, newest first. Open
+        one to see how it ran and was assessed.
       </Typography>
-      <ol aria-label="Submissions" className="divide-y rounded-xl border">
+      <ol
+        ref={list}
+        aria-label="Submissions"
+        className="divide-y overflow-hidden rounded-xl border"
+      >
         {submissions.map((submission) => (
-          <SubmissionRow key={submission.id} submission={submission} />
+          <SubmissionRow
+            key={submission.id}
+            submission={submission}
+            onInspect={setInspecting}
+          />
         ))}
       </ol>
       {hasNextPage && (

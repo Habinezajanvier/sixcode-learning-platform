@@ -8,7 +8,9 @@ import {
  * An assessment's outcome as the learner reads it. A completed one reads as passed
  * or not; one the platform couldn't finish never reads as a fail.
  */
-export function assessmentStatus(assessment: IAssessmentFeedback): StatusView {
+export function assessmentStatus(
+  assessment: Pick<IAssessmentFeedback, "status" | "passed">,
+): StatusView {
   switch (assessment.status) {
     case "pending":
       return { tone: "active", label: "Assessing" };

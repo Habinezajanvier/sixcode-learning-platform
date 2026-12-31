@@ -18,11 +18,14 @@ interface SubmissionSummaryProps {
   submission: ISubmissionDetail;
   /** The latest poll failed; what shows may be out of date. */
   refreshFailed: boolean;
+  /** The section's accessible name. */
+  label?: string;
 }
 
 export function SubmissionSummary({
   submission,
   refreshFailed,
+  label = "Latest submission",
 }: SubmissionSummaryProps) {
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const cancel = useCancelSubmission();
@@ -30,7 +33,7 @@ export function SubmissionSummary({
   const status = submissionStatus(submission.status);
 
   return (
-    <section aria-label="Latest submission" className="space-y-3 p-4">
+    <section aria-label={label} className="space-y-3 p-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="min-w-0 flex-1">
           <Typography variant="label" as="h2">
