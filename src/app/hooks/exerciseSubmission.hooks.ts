@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { canSubmit } from "@/app/lib/exercise";
 import {
   isSubmissionInProgress,
@@ -10,7 +11,30 @@ import {
   useSubmitExercise,
 } from "./submissions.hooks";
 
-interface SubmittableWorkspace {
+/**
+ * What the IDE reads of submitting, whatever the attempt is for: practice, or a
+ * contest exercise.
+ */
+export interface WorkspaceSubmission {
+  exerciseId: string;
+  /** The attempt can be submitted from here now. */
+  available: boolean;
+  /** Why it can't, when it can't. */
+  unavailableReason: string | null;
+  /** The language runs only in the browser, so nothing is ever submitted for it. */
+  browserOnly: boolean;
+  submit: () => void;
+  isSubmitting: boolean;
+  /** The attempt on screen is still executing or being assessed. */
+  inProgress: boolean;
+  submission: UseQueryResult<ISubmissionDetail>;
+  /** Whether the learner has any attempt to show, once the history has loaded. */
+  hasAttempt: boolean;
+  /** The learner's attempts haven't loaded, so whether there is one is unknown. */
+  history: Pick<UseQueryResult, "isPending" | "isError" | "error" | "refetch">;
+}
+
+export interface SubmittableWorkspace {
   language?: IExerciseLanguage;
   files: IExerciseFile[];
   readDraft: (path: string) => string | undefined;
@@ -25,7 +49,7 @@ export function useExerciseSubmission(
   exercise: IExerciseDetail,
   { language, files, readDraft }: SubmittableWorkspace,
   onSubmitted: () => void,
-) {
+): WorkspaceSubmission {
   const [submittedId, setSubmittedId] = useState<string | undefined>();
   const history = useExerciseSubmissions(exercise.id);
   const latestId = submittedId ?? history.data?.submissions[0]?.id;
@@ -55,19 +79,19 @@ export function useExerciseSubmission(
 
   return {
     exerciseId: exercise.id,
-    /** The language runs on the server, so it can be submitted. */
     available,
+    unavailableReason: available
+      ? null
+      : "This language runs in your browser, so it isn't submitted for marks",
+    browserOnly: !available,
     submit,
     isSubmitting: mutation.isPending,
-    /** The attempt on screen is still executing or being assessed. */
     inProgress,
     submission,
-    /** Whether the learner has any attempt to show, once the history has loaded. */
     hasAttempt: !!latestId,
-    /** The learner's attempts haven't loaded, so whether there is one is unknown. */
     history,
   };
 }
 
 /** The workspace's submission state, as the Results tab reads it. */
-export type ExerciseSubmission = ReturnType<typeof useExerciseSubmission>;
+export type ExerciseSubmission = WorkspaceSubmission;

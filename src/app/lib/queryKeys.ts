@@ -49,6 +49,12 @@ export const queryKeys = {
     list: (query: ContestQuery) => ["contests", "list", query] as const,
     detail: (id: string) => ["contests", id] as const,
     registration: (id: string) => ["contests", id, "registration"] as const,
+    exercise: (id: string, contestExerciseId: string) =>
+      ["contests", id, "exercises", contestExerciseId] as const,
+    submissions: (id: string, query: ContestSubmissionQuery) =>
+      ["contests", id, "submissions", query] as const,
+    leaderboard: (id: string, query: Pick<ListQuery, "page" | "limit">) =>
+      ["contests", id, "leaderboard", query] as const,
   },
   submissions: {
     all: () => ["submissions"] as const,

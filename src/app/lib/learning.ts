@@ -11,6 +11,8 @@ export const learnPaths = {
   exercise: (id: string) => `/learn/exercises/${id}`,
   contests: () => "/learn/contests",
   contest: (id: string) => `/learn/contests/${id}`,
+  contestExercise: (contestId: string, contestExerciseId: string) =>
+    `/learn/contests/${contestId}/exercises/${contestExerciseId}`,
 };
 
 /** A count with its noun, pluralised with a trailing "s" — "1 module", "2 modules". */

@@ -136,3 +136,36 @@ export function canWithdraw(
     ["published", "scheduled", "active"].includes(contest.status)
   );
 }
+
+const ENTRY_STATUSES: Record<ContestSubmissionStatus, StatusView> = {
+  pending: { tone: "active", label: "Scoring" },
+  scored: { tone: "success", label: "Scored" },
+  unscored: { tone: "neutral", label: "Late, not scored" },
+  rejected: { tone: "warning", label: "Not counted" },
+};
+
+/** Whether a contest submission counted toward the contest, as the backend decided. */
+export function contestEntryStatus(
+  status: ContestSubmissionStatus,
+): StatusView {
+  return ENTRY_STATUSES[status];
+}
+
+/** The learner's best points on one contest exercise, from their backend standing. */
+export function exerciseStanding(
+  standing: IContestStanding | null | undefined,
+  contestExerciseId: string,
+) {
+  return standing?.exercises.find(
+    (e) => e.contestExerciseId === contestExerciseId,
+  );
+}
+
+/** Time left for people: "1:05:09", "4:07". */
+export function formatCountdown(ms: number) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, "0");
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+}

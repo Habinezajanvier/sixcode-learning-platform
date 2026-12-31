@@ -2,11 +2,11 @@ import { ClipboardCheck, MonitorPlay } from "lucide-react";
 import { EmptyState } from "@/app/components/ui/empty-state";
 import { ErrorState } from "@/app/components/ui/error-state";
 import { Skeleton } from "@/app/components/ui/skeleton";
-import type { ExerciseSubmission } from "@/app/hooks/exerciseSubmission.hooks";
+import type { WorkspaceSubmission } from "@/app/hooks/exerciseSubmission.hooks";
 import { SubmissionSummary } from "./SubmissionSummary";
 
 interface SubmissionResultsProps {
-  submission: ExerciseSubmission;
+  submission: WorkspaceSubmission;
   maxScore: number;
 }
 
@@ -15,9 +15,9 @@ export function SubmissionResults({
   submission,
   maxScore,
 }: SubmissionResultsProps) {
-  const { available, hasAttempt, history, submission: attempt } = submission;
+  const { browserOnly, hasAttempt, history, submission: attempt } = submission;
 
-  if (!available) {
+  if (browserOnly) {
     return (
       <EmptyState
         icon={MonitorPlay}

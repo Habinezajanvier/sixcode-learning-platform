@@ -1,8 +1,9 @@
+import { Link } from "react-router";
 import { DifficultyBadge } from "@/app/components/learning/DifficultyBadge";
 import { EmptyState } from "@/app/components/ui/empty-state";
 import { Typography } from "@/app/components/ui/typography";
 import { exercisePointsText } from "@/app/lib/contest";
-import { pluralize } from "@/app/lib/learning";
+import { learnPaths, pluralize } from "@/app/lib/learning";
 
 const limits = (exercise: IContestExercise["exercise"]) =>
   [
@@ -55,7 +56,12 @@ export function ContestExercises({ contest }: { contest: IContestDetail }) {
           >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <Typography variant="label" as="h3" className="min-w-0 flex-1">
-                {index + 1}. {item.exercise.title}
+                <Link
+                  to={learnPaths.contestExercise(contest.id, item.id)}
+                  className="rounded-sm hover:text-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  {index + 1}. {item.exercise.title}
+                </Link>
               </Typography>
               <DifficultyBadge difficulty={item.exercise.difficulty} />
               <Typography

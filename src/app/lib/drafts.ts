@@ -13,9 +13,19 @@ export interface SavedWorkspace {
   deleted: string[];
 }
 
-/** Where an exercise's drafts are saved in this browser, one entry per language. */
-export const draftKey = (exerciseId: string, languageId: string | undefined) =>
-  `exercise-draft:${exerciseId}:${languageId ?? "none"}`;
+/**
+ * Where an exercise's drafts are saved in this browser, one entry per language. A
+ * contest keeps its own (`scope` is the contest's id), so practice code and contest
+ * code never overwrite each other.
+ */
+export const draftKey = (
+  exerciseId: string,
+  languageId: string | undefined,
+  scope?: string,
+) =>
+  scope
+    ? `contest-draft:${scope}:${exerciseId}:${languageId ?? "none"}`
+    : `exercise-draft:${exerciseId}:${languageId ?? "none"}`;
 
 /** Every file at its starter code. */
 export const starterDrafts = (files: IExerciseFile[]): Drafts =>

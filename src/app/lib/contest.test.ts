@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   contestDuration,
+  contestEntryStatus,
+  exerciseStanding,
+  formatCountdown,
   exercisePointsText,
   latePolicyText,
   leaderboardText,
@@ -84,5 +87,24 @@ describe("contest rules wording", () => {
     expect(exercisePointsText({ maximumScore: 150, scoringWeight: 2 })).toBe(
       "150 points × 2",
     );
+  });
+});
+
+describe("contest workspace wording", () => {
+  it("formats the time left", () => {
+    expect(formatCountdown(3_909_000)).toBe("1:05:09");
+    expect(formatCountdown(247_000)).toBe("4:07");
+    expect(formatCountdown(-5)).toBe("0:00");
+  });
+
+  it("reads an entry's status and the learner's points as the backend gives them", () => {
+    expect(contestEntryStatus("unscored").label).toBe("Late, not scored");
+    const standing = {
+      exercises: [
+        { contestExerciseId: "a", score: 40, attempts: 2, achievedAt: null },
+      ],
+    } as IContestStanding;
+    expect(exerciseStanding(standing, "a")?.score).toBe(40);
+    expect(exerciseStanding(standing, "b")).toBeUndefined();
   });
 });

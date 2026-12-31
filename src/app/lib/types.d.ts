@@ -632,7 +632,85 @@ interface IContestExercise {
   >;
 }
 
+/**
+ * `GET /contests/:id/exercises/:contestExerciseId`: a contest exercise with its
+ * languages and starter files, for participants once the contest has started.
+ */
+interface IContestExerciseDetail {
+  id: string;
+  position: number;
+  maximumScore: number;
+  exercise: IExerciseDetail;
+}
+
 /** `GET /contests/:id`: `exercises` is sent only once the contest has started. */
 interface IContestDetail extends IContest {
   exercises?: IContestExercise[];
+}
+
+/** `scored` counts toward the contest; `unscored` was late; `rejected` failed or was cancelled. */
+type ContestSubmissionStatus = "pending" | "scored" | "unscored" | "rejected";
+
+/** One of the learner's contest submissions; the attempt itself is a submission. */
+interface IContestSubmission extends IEntity {
+  contestId: string;
+  contestExerciseId: string;
+  submissionId: string;
+  attemptNumber: number;
+  submittedAt: string;
+  isLate: boolean;
+  status: ContestSubmissionStatus;
+  /** Contest points this attempt earned, once scored. */
+  score: number | null;
+  scoredAt: string | null;
+  contestExercise?: Pick<IContestExercise, "id" | "maximumScore"> & {
+    exercise: { id: string; title: string };
+  };
+  submission?: Pick<
+    ISubmissionSummary,
+    "id" | "status" | "score" | "maxScore" | "passed"
+  >;
+}
+
+interface ContestSubmissionQuery extends ListQuery {
+  contestExerciseId?: string;
+}
+
+/** `POST /contests/:id/submissions`: the files, for one contest exercise. */
+interface CreateContestSubmissionBody {
+  contestExerciseId: string;
+  exerciseLanguageId?: string;
+  sourceSnapshot: ISourceFile[];
+}
+
+/** A participant's standing, as the backend ranks it. */
+interface IContestStanding {
+  rank: number | null;
+  participantId: string;
+  name: string | null;
+  avatarSeed: string | null;
+  avatarUrl: string | null;
+  totalScore: number;
+  lastImprovedAt: string | null;
+  exercisesCompleted: number;
+  totalSubmissions: number;
+  disqualified?: boolean;
+  /** Best points per contest exercise, and the submissions counted toward it. */
+  exercises: {
+    contestExerciseId: string;
+    score: number;
+    attempts: number;
+    achievedAt: string | null;
+  }[];
+}
+
+type LeaderboardScope = "staff" | "full" | "own";
+
+/** `GET /contests/:id/leaderboard`: `standings` is null when only the learner's own is shown. */
+interface IContestLeaderboard {
+  contestId: string;
+  scope: LeaderboardScope;
+  standings: { items: IContestStanding[]; meta: PaginationMeta } | null;
+  me: IContestStanding | null;
+  serverTime: string;
 }

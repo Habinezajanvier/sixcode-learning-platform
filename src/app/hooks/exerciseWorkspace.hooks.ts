@@ -23,11 +23,13 @@ import {
  * another is given): its files, including ones the learner added, the open file and
  * an edited draft per file. Saved in this browser on every change so leaving the
  * exercise, or reloading, never loses work; tabs open on the same exercise stay in
- * step, so none saves an older copy over another's edits.
+ * step, so none saves an older copy over another's edits. `draftScope` keeps a
+ * contest's copy apart from the practice one.
  */
 export function useExerciseWorkspace(
   exercise: IExerciseDetail,
   languageId?: string,
+  draftScope?: string,
 ) {
   const language =
     exercise.languages.find((l) => l.id === languageId) ??
@@ -36,7 +38,7 @@ export function useExerciseWorkspace(
     () => languageFiles(exercise, language?.id),
     [exercise, language?.id],
   );
-  const key = draftKey(exercise.id, language?.id);
+  const key = draftKey(exercise.id, language?.id, draftScope);
 
   const [initial] = useState(() => loadDrafts(key, starters));
   const [state, setState] = useState<WorkspaceState>(initial);
@@ -138,3 +140,6 @@ export function useExerciseWorkspace(
     },
   };
 }
+
+/** The working copy the IDE edits, runs and submits. */
+export type ExerciseWorkspaceState = ReturnType<typeof useExerciseWorkspace>;

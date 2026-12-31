@@ -1,5 +1,6 @@
 import axiosInstance, { isAppError } from "../axios";
 import type { RequestOptions } from "../request";
+import type { SubmitOptions } from "./submissions.api";
 
 const url = "/contests";
 
@@ -25,6 +26,21 @@ export default {
       `${url}/${id}`,
       options,
     );
+    return data;
+  },
+
+  /**
+   * A contest exercise with its files, whatever the exercise's own visibility. Only
+   * registered participants get it, and only once the contest has started.
+   */
+  exercise: async (
+    id: string,
+    contestExerciseId: string,
+    options: RequestOptions = {},
+  ): Promise<ServerResponse<IContestExerciseDetail>> => {
+    const { data } = await axiosInstance.get<
+      ServerResponse<IContestExerciseDetail>
+    >(`${url}/${id}/exercises/${contestExerciseId}`, options);
     return data;
   },
 
@@ -73,6 +89,45 @@ export default {
       `${url}/invitations/${encodeURIComponent(code)}`,
       options,
     );
+    return data;
+  },
+
+  /** Submits files for a contest exercise; the backend checks the time, limit and registration. */
+  submit: async (
+    id: string,
+    body: CreateContestSubmissionBody,
+    { idempotencyKey, ...options }: SubmitOptions,
+  ): Promise<ServerResponse<IContestSubmission>> => {
+    const { data } = await axiosInstance.post<
+      ServerResponse<IContestSubmission>
+    >(`${url}/${id}/submissions`, body, {
+      ...options,
+      headers: { "Idempotency-Key": idempotencyKey },
+    });
+    return data;
+  },
+
+  /** One page of the learner's own submissions to a contest, newest first. */
+  submissions: async (
+    id: string,
+    params: ContestSubmissionQuery = {},
+    options: RequestOptions = {},
+  ): Promise<PaginatedResult<IContestSubmission>> => {
+    const { data } = await axiosInstance.get<
+      PaginatedResult<IContestSubmission>
+    >(`${url}/${id}/submissions`, { params, ...options });
+    return data;
+  },
+
+  /** The standings the learner may see, and always their own. */
+  leaderboard: async (
+    id: string,
+    params: Pick<ListQuery, "page" | "limit"> = {},
+    options: RequestOptions = {},
+  ): Promise<ServerResponse<IContestLeaderboard>> => {
+    const { data } = await axiosInstance.get<
+      ServerResponse<IContestLeaderboard>
+    >(`${url}/${id}/leaderboard`, { params, ...options });
     return data;
   },
 };

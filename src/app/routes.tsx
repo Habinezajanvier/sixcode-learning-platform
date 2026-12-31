@@ -118,6 +118,14 @@ export const routes: RouteObject[] = [
                 ErrorBoundary: RouteError,
                 lazy: page(() => import("./pages/Exercise"), "Exercise"),
               },
+              {
+                path: "/learn/contests/:contestId/exercises/:contestExerciseId",
+                ErrorBoundary: RouteError,
+                lazy: page(
+                  () => import("./pages/ContestExercise"),
+                  "ContestExercise",
+                ),
+              },
             ],
           },
         ],
