@@ -6,7 +6,12 @@ import { useCodeRunner } from "./codeRunner.hooks";
 const engine = vi.hoisted(() => ({ runProgram: vi.fn() }));
 vi.mock("@/app/lib/execution/engine", () => engine);
 
-const plan = { mode: "console" as const, entry: "a.js", compile: false };
+const plan = {
+  mode: "console" as const,
+  entry: "a.js",
+  runtime: "javascript" as const,
+  compile: false,
+};
 const files = [{ path: "a.js", content: "" }];
 
 function pendingRun() {

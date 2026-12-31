@@ -1,3 +1,6 @@
+import { LOOP_GUARD } from "./loopGuard";
+import { PYTHON_WORKER } from "./pythonSandbox";
+
 // Scripts that run inside the sandbox, written as plain strings: they must not
 // depend on anything from the app, which the sandbox can't reach.
 
@@ -28,14 +31,40 @@ const CONSOLE_WORKER = `${HELPERS}
 
 const CONSOLE_MODE = `
   let started = false;
+  const workerUrl = (source) =>
+    URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+  const relay = (worker) => {
+    worker.onmessage = (event) => send(event.data);
+    worker.onerror = (event) => {
+      event.preventDefault();
+      // Without a message the error would be dropped and the run look like a success.
+      send({ type: "error", message: event.message || "The program stopped unexpectedly." });
+      send({ type: "done" });
+    };
+  };
+  const runPython = (data) => {
+    let worker;
+    try {
+      // Classic: browsers refuse module workers in an opaque origin, but allow import().
+      worker = new Worker(workerUrl(${JSON.stringify(PYTHON_WORKER)}));
+    } catch {
+      send({ type: "unavailable", message: "This browser can't run Python here." });
+      return;
+    }
+    relay(worker);
+    worker.postMessage(data);
+  };
   receive = (data) => {
-    if (started || !data || data.type !== "run" || typeof data.code !== "string") return;
+    if (started || !data) return;
+    if (data.type === "run-python") {
+      started = true;
+      return runPython(data);
+    }
+    if (data.type !== "run" || typeof data.code !== "string") return;
     started = true;
     let worker;
     try {
-      worker = new Worker(URL.createObjectURL(
-        new Blob([${JSON.stringify(CONSOLE_WORKER)}], { type: "text/javascript" }),
-      ));
+      worker = new Worker(workerUrl(${JSON.stringify(CONSOLE_WORKER)}));
     } catch {
       for (const level of LEVELS) {
         console[level] = (...args) =>
@@ -47,17 +76,34 @@ const CONSOLE_MODE = `
       send({ type: "done" });
       return;
     }
-    worker.onmessage = (event) => send(event.data);
-    worker.onerror = (event) => {
-      event.preventDefault();
-      send({ type: "error", message: event.message });
-      send({ type: "done" });
-    };
+    relay(worker);
     worker.postMessage(data.code);
   };
 `;
 
 const PREVIEW_MODE = `
+  // Guarded loops call this on every pass (see loopGuard.ts). One still going a
+  // second into a stretch of script is broken out of, so the page stays usable.
+  let sliceStart = 0;
+  let inSlice = false;
+  let reported = false;
+  Object.defineProperty(window, ${JSON.stringify(LOOP_GUARD)}, {
+    value: () => {
+      const now = performance.now();
+      if (!inSlice) {
+        inSlice = true;
+        reported = false;
+        sliceStart = now;
+        queueMicrotask(() => { inSlice = false; });
+      }
+      if (now - sliceStart < 1000) return false;
+      if (!reported) {
+        reported = true;
+        send({ type: "error", message: "A loop ran for over a second without finishing, so it was stopped. Check that its condition becomes false." });
+      }
+      return true;
+    },
+  });
   for (const level of LEVELS) {
     const original = console[level].bind(console);
     console[level] = (...args) => {
@@ -130,6 +176,25 @@ export function linkedFiles(html: string) {
   };
 }
 
+const JS_TYPES = new Set([
+  "",
+  "text/javascript",
+  "application/javascript",
+  "module",
+]);
+
+/** The page's inline scripts that run as JavaScript, in document order. */
+const inlineScriptElements = (doc: Document) =>
+  [...doc.querySelectorAll("script:not([src])")].filter((script) =>
+    JS_TYPES.has((script.getAttribute("type") ?? "").trim().toLowerCase()),
+  );
+
+/** The code of an HTML file's inline scripts, in order, to guard before they run. */
+export function inlineScripts(html: string) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  return inlineScriptElements(doc).map((script) => script.textContent ?? "");
+}
+
 interface PreviewParts {
   /** The learner's HTML, or `null` for a React app, which gets a `#root` element. */
   html: string | null;
@@ -137,14 +202,28 @@ interface PreviewParts {
   scripts: Map<string, string>;
   /** Stylesheet text by `href`, plus CSS that scripts imported under `""`. */
   styles: Map<string, string>;
+  /** Replacements for the inline scripts, in `inlineScripts` order. */
+  inline?: string[];
 }
 
 /** The page a preview loads: the learner's HTML with its local files inlined and the bridge first. */
-export function previewDocument({ html, scripts, styles }: PreviewParts) {
+export function previewDocument({
+  html,
+  scripts,
+  styles,
+  inline = [],
+}: PreviewParts) {
   const doc = new DOMParser().parseFromString(
     html ?? '<div id="root"></div>',
     "text/html",
   );
+
+  // Before the linked scripts are inlined, so only the learner's own inline ones count.
+  inlineScriptElements(doc).forEach((script, index) => {
+    if (inline[index] !== undefined) {
+      script.textContent = safeScript(inline[index]);
+    }
+  });
 
   for (const link of doc.querySelectorAll<HTMLLinkElement>(
     'link[rel~="stylesheet"][href]',

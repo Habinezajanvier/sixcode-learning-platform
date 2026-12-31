@@ -121,6 +121,7 @@ export function ExerciseWorkspace({
             previewRef={runner.previewRef}
             isPreviewLive={runner.isPreviewLive}
             phase={runner.phase}
+            preparingLabel={runner.preparingLabel}
             lines={runner.lines}
             result={runner.result}
             onStop={runner.stop}

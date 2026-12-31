@@ -3,8 +3,8 @@ import { parseSandboxMessage, type SandboxMessage } from "./sandboxProtocol";
 interface SandboxOptions {
   /** The document to load, from `consoleDocument` or `previewDocument`. */
   document: string;
-  /** Sent over the channel once connected; a console program's code. */
-  code?: string;
+  /** Sent over the channel once connected: what a console sandbox should run. */
+  start?: Record<string, unknown>;
   /** Where the iframe goes; a console sandbox is hidden wherever it is. */
   container: HTMLElement;
   visible: boolean;
@@ -24,7 +24,7 @@ export interface Sandbox {
  */
 export function openSandbox({
   document: source,
-  code,
+  start,
   container,
   visible,
   onMessage,
@@ -49,7 +49,7 @@ export function openSandbox({
       iframe.contentWindow?.postMessage({ type: "sixcode:connect" }, "*", [
         channel.port2,
       ]);
-      if (code !== undefined) channel.port1.postMessage({ type: "run", code });
+      if (start) channel.port1.postMessage(start);
     },
     { once: true },
   );

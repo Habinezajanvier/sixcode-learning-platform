@@ -11,8 +11,12 @@ export interface SourceFile {
   content: string;
 }
 
-/** Where the problem arose: building the program, running it, or running too long. */
-export type ExecutionErrorKind = "compile" | "runtime" | "timeout";
+/**
+ * Where the problem arose: building the program, running it, running too long, or
+ * setting up the runner itself (a compiler or Python that didn't download), which
+ * says nothing about the learner's code.
+ */
+export type ExecutionErrorKind = "compile" | "runtime" | "timeout" | "setup";
 
 export interface ExecutionError {
   kind: ExecutionErrorKind;
@@ -29,7 +33,9 @@ export type RunStatus =
   | "runtime-error"
   | "timed-out"
   /** Ended by the learner, or by a new run. */
-  | "stopped";
+  | "stopped"
+  /** The runner couldn't start; the code never ran. */
+  | "unavailable";
 
 export interface RunResult {
   status: RunStatus;
@@ -43,5 +49,11 @@ export interface RunResult {
  * render a page and keep running while the learner uses it.
  */
 export type ExecutionPlan =
-  | { mode: "console"; entry: string; compile: boolean }
+  | {
+      mode: "console";
+      entry: string;
+      /** JavaScript runs as is, or compiled first; Python runs on Pyodide. */
+      runtime: "javascript" | "python";
+      compile: boolean;
+    }
   | { mode: "preview"; entry: string; html: string | null };

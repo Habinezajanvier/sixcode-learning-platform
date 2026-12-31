@@ -7,7 +7,12 @@ describe("executionPlan", () => {
   it("runs plain single-file JavaScript in the console without compiling", () => {
     expect(
       executionPlan([f("index.js", "console.log(1)")], "index.js"),
-    ).toEqual({ mode: "console", entry: "index.js", compile: false });
+    ).toEqual({
+      mode: "console",
+      entry: "index.js",
+      runtime: "javascript",
+      compile: false,
+    });
   });
 
   it("compiles TypeScript and scripts that import each other", () => {
@@ -45,8 +50,17 @@ describe("executionPlan", () => {
     });
   });
 
+  it("runs Python on Pyodide in the console", () => {
+    expect(executionPlan([f("main.py"), f("util.py")], "main.py")).toEqual({
+      mode: "console",
+      entry: "main.py",
+      runtime: "python",
+      compile: false,
+    });
+  });
+
   it("has no plan for files the browser can't run, or no entry", () => {
-    expect(executionPlan([f("main.py")], "main.py")).toBeNull();
+    expect(executionPlan([f("notes.md")], "notes.md")).toBeNull();
     expect(executionPlan([f("main.js")], undefined)).toBeNull();
     expect(executionPlan([f("main.js")], "missing.js")).toBeNull();
   });

@@ -7,7 +7,11 @@ export type SandboxMessage =
   /** A console program finished. */
   | { type: "done" }
   /** A preview page finished loading; it keeps running after this. */
-  | { type: "loaded" };
+  | { type: "loaded" }
+  /** Python finished loading and the learner's code starts now. */
+  | { type: "started" }
+  /** The runtime couldn't start, through no fault of the learner's code. */
+  | { type: "unavailable"; message: string };
 
 const LEVELS = new Set<string>(["log", "info", "warn", "error"]);
 const MAX_TEXT = 10_000;
@@ -34,11 +38,13 @@ export function parseSandboxMessage(data: unknown): SandboxMessage | null {
           }
         : null;
     case "error":
+    case "unavailable":
       return typeof message.message === "string"
-        ? { type: "error", message: clip(message.message) }
+        ? { type: message.type, message: clip(message.message) }
         : null;
     case "done":
     case "loaded":
+    case "started":
       return { type: message.type };
     default:
       return null;

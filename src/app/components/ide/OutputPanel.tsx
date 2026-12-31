@@ -38,6 +38,7 @@ interface OutputPanelProps {
   /** A run's page is in the preview. */
   isPreviewLive: boolean;
   phase: RunPhase;
+  preparingLabel?: string;
   lines: ConsoleLine[];
   result: RunResult | null;
   onStop: () => void;
@@ -57,6 +58,7 @@ export function OutputPanel({
   previewRef,
   isPreviewLive,
   phase,
+  preparingLabel,
   lines,
   result,
   onStop,
@@ -96,14 +98,16 @@ export function OutputPanel({
         </TabsList>
         {isRunTab && (
           <>
-            {result && result.status !== "compile-error" && (
-              <Typography
-                variant="caption"
-                className="hidden truncate font-mono sm:block"
-              >
-                {hasPreview ? "loaded" : "finished"} in {result.durationMs} ms
-              </Typography>
-            )}
+            {result &&
+              result.status !== "compile-error" &&
+              result.status !== "unavailable" && (
+                <Typography
+                  variant="caption"
+                  className="hidden truncate font-mono sm:block"
+                >
+                  {hasPreview ? "loaded" : "finished"} in {result.durationMs} ms
+                </Typography>
+              )}
             <div className="ml-auto flex gap-1">
               {phase === "running" && (
                 <Button
@@ -158,6 +162,7 @@ export function OutputPanel({
           lines={lines}
           result={result}
           isPreview={hasPreview}
+          preparingLabel={preparingLabel}
         />
       </TabsContent>
       <TabsContent

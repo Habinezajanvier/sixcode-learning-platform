@@ -9,6 +9,15 @@ export type BundleOutput =
 /** The esbuild API this needs, from esbuild-wasm in the browser or in Node. */
 export interface Esbuild {
   build: typeof import("esbuild-wasm").build;
+  transform: typeof import("esbuild-wasm").transform;
+}
+
+export interface BundleOptions {
+  /**
+   * Rewrites each of the learner's scripts once it is plain JavaScript; used to
+   * guard loops in previews. React's own code is left as shipped.
+   */
+  transformScript?: (code: string) => string;
 }
 
 /** Specifiers the runner can provide; see `virtual:sandbox-vendor`. */
@@ -31,6 +40,7 @@ const LOADERS: Record<string, Loader> = {
   json: "json",
   css: "css",
 };
+const SCRIPT_LOADERS = new Set<Loader>(["ts", "tsx", "js", "jsx"]);
 const EXTENSIONS = ["", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".json", ".css"];
 
 const dirname = (path: string) => path.split("/").slice(0, -1).join("/");
@@ -59,6 +69,7 @@ export async function bundle(
   files: SourceFile[],
   entry: string,
   loadVendor: () => Promise<Record<string, string>>,
+  { transformScript }: BundleOptions = {},
 ): Promise<BundleOutput> {
   const sources = new Map(files.map((f) => [f.path, f.content]));
   // A promise, so the React modules esbuild loads in parallel share one load.
@@ -91,10 +102,27 @@ export async function bundle(
         return { path: found, namespace: "workspace" };
       });
 
-      build.onLoad({ filter: /.*/, namespace: "workspace" }, ({ path }) => ({
-        contents: sources.get(path) ?? "",
-        loader: LOADERS[extension(path)] ?? "text",
-      }));
+      build.onLoad(
+        { filter: /.*/, namespace: "workspace" },
+        async ({ path }) => {
+          const contents = sources.get(path) ?? "";
+          const loader = LOADERS[extension(path)] ?? "text";
+          if (!transformScript || !SCRIPT_LOADERS.has(loader)) {
+            return { contents, loader };
+          }
+          try {
+            const { code } = await esbuild.transform(contents, {
+              loader,
+              jsx: "automatic",
+              sourcefile: path,
+            });
+            return { contents: transformScript(code), loader: "js" };
+          } catch {
+            // Unchanged, so the build reports the error against the learner's file.
+            return { contents, loader };
+          }
+        },
+      );
 
       build.onLoad({ filter: /.*/, namespace: "vendor" }, async ({ path }) => {
         vendor ??= loadVendor();

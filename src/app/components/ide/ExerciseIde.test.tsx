@@ -157,7 +157,12 @@ describe("ExerciseIde", () => {
     await user.click(screen.getByRole("button", { name: "Run" }));
 
     expect(runner.runProgram).toHaveBeenCalledWith(
-      { mode: "console", entry: "main.js", compile: false },
+      {
+        mode: "console",
+        entry: "main.js",
+        runtime: "javascript",
+        compile: false,
+      },
       [
         { path: "main.js", content: "// main.js" },
         { path: "util.js", content: "// util.js" },
@@ -199,6 +204,27 @@ describe("ExerciseIde", () => {
     const log = await screen.findByRole("log", { name: "Console output" });
     await within(log).findByText("Your code didn't compile:");
     expect(log).toHaveTextContent('main.js:2:5 Expected ";"');
+  });
+
+  it("tells a runner that couldn't start apart from a mistake in the code", async () => {
+    runner.runProgram.mockReturnValue({
+      stop: runner.stop,
+      result: Promise.resolve({
+        status: "unavailable",
+        lines: [],
+        errors: [{ kind: "setup", message: "Python didn't download." }],
+        durationMs: 0,
+      }),
+    });
+    const user = userEvent.setup();
+    render();
+
+    await user.click(screen.getByRole("button", { name: "Run" }));
+
+    const log = await screen.findByRole("log", { name: "Console output" });
+    await within(log).findByText(/The runner couldn't start/);
+    expect(log).toHaveTextContent("Python didn't download.");
+    expect(log).not.toHaveTextContent("didn't compile");
   });
 
   it("renders a page in the Preview tab and stops it on clear", async () => {

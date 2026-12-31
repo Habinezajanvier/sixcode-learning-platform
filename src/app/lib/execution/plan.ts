@@ -21,8 +21,9 @@ export function needsCompiler(file: SourceFile, files: SourceFile[]) {
 
 /**
  * How to run a workspace in the browser, or `null` when it can't run there. A page
- * (an `.html` file, or React code) renders in a preview; other scripts print to the
- * console. Plain single-file JavaScript skips the compiler, which is a large download.
+ * (an `.html` file, or React code) renders in a preview; other scripts and Python
+ * print to the console. Plain single-file JavaScript skips the compiler, which is a
+ * large download. Call it only for browser-runtime profiles.
  */
 export function executionPlan(
   files: SourceFile[],
@@ -30,6 +31,16 @@ export function executionPlan(
 ): ExecutionPlan | null {
   const entry = files.find((f) => f.path === entryPath);
   if (!entry) return null;
+
+  // Before the page check: a Python workspace may hold HTML as plain data.
+  if (/\.py$/i.test(entry.path)) {
+    return {
+      mode: "console",
+      entry: entry.path,
+      runtime: "python",
+      compile: false,
+    };
+  }
 
   const html =
     (entry.path.toLowerCase().endsWith(".html") ? entry : undefined) ??
@@ -45,6 +56,7 @@ export function executionPlan(
   return {
     mode: "console",
     entry: entry.path,
+    runtime: "javascript",
     compile: needsCompiler(entry, files),
   };
 }

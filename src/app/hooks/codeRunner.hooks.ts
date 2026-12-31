@@ -145,6 +145,10 @@ export function useWorkspaceRunner(
     ...runner,
     run,
     canRun: !!plan,
+    preparingLabel:
+      ranPlan?.mode === "console" && ranPlan.runtime === "python"
+        ? "Starting Python…"
+        : "Compiling…",
     hasPreview: plan?.mode === "preview" || ranPlan?.mode === "preview",
     isPreviewLive:
       ranPlan?.mode === "preview" &&

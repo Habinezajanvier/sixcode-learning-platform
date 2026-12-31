@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { LOOP_GUARD } from "./loopGuard";
 import {
   consoleDocument,
+  inlineScripts,
   linkedFiles,
   previewDocument,
 } from "./sandboxDocuments";
@@ -62,6 +64,36 @@ describe("previewDocument", () => {
     );
 
     expect(doc.querySelector("b")).toBeNull();
+  });
+});
+
+describe("inline scripts", () => {
+  const html =
+    '<script>let a = 1;</script><script type="module">let b;</script>' +
+    '<script type="application/json">{}</script><script src="c.js"></script>';
+
+  it("lists the inline scripts that run as JavaScript", () => {
+    expect(inlineScripts(html)).toEqual(["let a = 1;", "let b;"]);
+  });
+
+  it("replaces them in order, leaving data blocks alone", () => {
+    const doc = parse(
+      previewDocument({
+        html,
+        scripts: new Map([["c.js", "c()"]]),
+        styles: new Map(),
+        inline: ["guarded(a)", "guarded(b)"],
+      }),
+    );
+    const texts = [...doc.querySelectorAll("script")].map((s) => s.textContent);
+    expect(texts.slice(1)).toEqual(["guarded(a)", "guarded(b)", "{}", "c()"]);
+  });
+
+  it("defines the loop guard before any learner code", () => {
+    const doc = parse(
+      previewDocument({ html: "", scripts: new Map(), styles: new Map() }),
+    );
+    expect(doc.querySelector("script")?.textContent).toContain(LOOP_GUARD);
   });
 });
 

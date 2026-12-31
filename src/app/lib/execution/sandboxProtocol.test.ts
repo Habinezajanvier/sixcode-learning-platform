@@ -13,6 +13,12 @@ describe("parseSandboxMessage", () => {
     expect(parseSandboxMessage({ type: "done", extra: 1 })).toEqual({
       type: "done",
     });
+    expect(parseSandboxMessage({ type: "started" })).toEqual({
+      type: "started",
+    });
+    expect(
+      parseSandboxMessage({ type: "unavailable", message: "offline" }),
+    ).toEqual({ type: "unavailable", message: "offline" });
   });
 
   it("rejects anything else", () => {
@@ -24,6 +30,7 @@ describe("parseSandboxMessage", () => {
       { type: "line", level: "debug", text: "x" },
       { type: "line", level: "log", text: { toString: () => "x" } },
       { type: "error" },
+      { type: "unavailable", message: 1 },
     ]) {
       expect(parseSandboxMessage(data)).toBeNull();
     }

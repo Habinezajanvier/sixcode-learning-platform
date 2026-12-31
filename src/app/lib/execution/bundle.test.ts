@@ -4,6 +4,7 @@ import * as esbuild from "esbuild-wasm";
 import vendor from "virtual:sandbox-vendor";
 import { describe, expect, it, vi } from "vitest";
 import { bundle } from "./bundle";
+import { guardLoops, LOOP_GUARD } from "./loopGuard";
 import type { SourceFile } from "./types";
 
 const loadVendor = vi.fn(async () => vendor);
@@ -88,5 +89,40 @@ describe("bundle", () => {
     expect(output.ok).toBe(true);
     expect(loadVendor).toHaveBeenCalledOnce();
     expect(output.ok && output.js.length).toBeGreaterThan(100_000);
+  });
+
+  it("guards the learner's loops, not React's, when asked", async () => {
+    const transformScript = vi.fn(guardLoops);
+    const output = await bundle(
+      esbuild,
+      [
+        {
+          path: "main.tsx",
+          content:
+            'import { createRoot } from "react-dom/client";\nconst n: number = 1;\nwhile (n) {}\ncreateRoot(document.body).render(<p />);',
+        },
+      ],
+      "main.tsx",
+      loadVendor,
+      { transformScript },
+    );
+
+    expect(transformScript).toHaveBeenCalledTimes(1);
+    expect(output.ok && output.js.split(LOOP_GUARD).length - 1).toBe(1);
+  });
+
+  it("still points errors at the learner's file while guarding", async () => {
+    const output = await bundle(
+      esbuild,
+      [{ path: "main.ts", content: "const a = ;" }],
+      "main.ts",
+      loadVendor,
+      { transformScript: guardLoops },
+    );
+
+    expect(output).toMatchObject({
+      ok: false,
+      errors: [{ file: "main.ts", line: 1 }],
+    });
   });
 });

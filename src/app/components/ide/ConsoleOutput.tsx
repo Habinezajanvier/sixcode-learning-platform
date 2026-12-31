@@ -27,6 +27,8 @@ interface ConsoleOutputProps {
   result: RunResult | null;
   /** The run renders a page, so silence here is expected. */
   isPreview?: boolean;
+  /** Shown before the code starts, e.g. "Starting Python…". */
+  preparingLabel?: string;
 }
 
 export function ConsoleOutput({
@@ -36,6 +38,7 @@ export function ConsoleOutput({
   lines,
   result,
   isPreview,
+  preparingLabel = "Compiling…",
 }: ConsoleOutputProps) {
   // Runtime errors already appear in the stream, where they happened.
   const errors = result?.errors.filter((e) => e.kind !== "runtime") ?? [];
@@ -60,7 +63,7 @@ export function ConsoleOutput({
       ) : (
         <>
           {phase === "compiling" && (
-            <p className="font-mono text-muted-foreground">Compiling…</p>
+            <p className="font-mono text-muted-foreground">{preparingLabel}</p>
           )}
           {lines.map((line, index) => (
             <pre
@@ -78,10 +81,18 @@ export function ConsoleOutput({
               Your code didn't compile:
             </p>
           )}
+          {result?.status === "unavailable" && (
+            <p className="font-mono text-warning">
+              The runner couldn't start, so your code didn't run:
+            </p>
+          )}
           {errors.map((error, index) => (
             <pre
               key={index}
-              className="font-mono wrap-break-word whitespace-pre-wrap text-destructive"
+              className={cn(
+                "font-mono wrap-break-word whitespace-pre-wrap",
+                error.kind === "setup" ? "text-warning" : "text-destructive",
+              )}
             >
               {where(error) && (
                 <span className="text-muted-foreground">{where(error)} </span>
