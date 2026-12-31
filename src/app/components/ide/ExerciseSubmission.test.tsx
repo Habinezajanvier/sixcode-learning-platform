@@ -145,7 +145,24 @@ describe("submitting an exercise", () => {
     api.submissions.get
       .mockResolvedValueOnce(detail({ status: "running" }))
       .mockResolvedValue(
-        detail({ status: "accepted", score: 10, passed: true }),
+        detail({
+          status: "accepted",
+          score: 10,
+          passed: true,
+          assessment: {
+            status: "completed",
+            visibility: "summary",
+            gradingStrategy: "binary",
+            score: 10,
+            maxScore: 10,
+            percentage: 100,
+            passed: true,
+            failureReason: null,
+            message: null,
+            feedback: null,
+            evaluatedAt: null,
+          },
+        }),
       );
     const user = userEvent.setup();
     render();
