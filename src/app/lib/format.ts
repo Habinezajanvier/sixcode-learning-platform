@@ -18,3 +18,25 @@ export function timeAgo(iso: string, now: number = Date.now()): string {
   }
   return "just now";
 }
+
+const dateTime = new Intl.DateTimeFormat("en", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+/** A backend timestamp as a date and time in the learner's time zone: "Jan 3, 2027, 10:00 AM". */
+export function formatDateTime(iso: string): string {
+  return dateTime.format(new Date(iso));
+}
+
+/** A length of time for people: "45 min", "1 h 30 min", "3 days". */
+export function formatMinutes(minutes: number): string {
+  const days = Math.floor(minutes / 1440);
+  if (days >= 1 && minutes % 1440 === 0) {
+    return `${days} ${days === 1 ? "day" : "days"}`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const rest = Math.round(minutes % 60);
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}

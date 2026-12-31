@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import {
+  contestDuration,
+  contestStatus,
+  participantStatus,
+  registrationPeriod,
+} from "./contest";
+import { formatMinutes } from "./format";
+
+describe("contest wording", () => {
+  it("names each status as the backend sets it", () => {
+    expect(contestStatus("published")).toEqual({
+      tone: "info",
+      label: "Registration open",
+    });
+    expect(contestStatus("active").label).toBe("Live");
+    expect(contestStatus("cancelled").tone).toBe("warning");
+    expect(participantStatus("disqualified").tone).toBe("error");
+  });
+
+  it("prefers each participant's own time limit to the window", () => {
+    expect(
+      contestDuration({
+        durationMinutes: 90,
+        startAt: "2027-01-01T10:00:00Z",
+        endAt: "2027-01-04T10:00:00Z",
+      }),
+    ).toBe("1 h 30 min from when you start");
+    expect(
+      contestDuration({
+        durationMinutes: null,
+        startAt: "2027-01-01T10:00:00Z",
+        endAt: "2027-01-04T10:00:00Z",
+      }),
+    ).toBe("3 days, start to end");
+  });
+
+  it("closes registration when the contest ends unless set earlier", () => {
+    const endAt = "2027-01-04T10:00:00Z";
+    expect(
+      registrationPeriod({
+        registrationStartAt: null,
+        registrationEndAt: null,
+        endAt,
+      }),
+    ).toMatch(/^Until Jan 4, 2027/);
+    expect(
+      registrationPeriod({
+        registrationStartAt: "2026-12-20T10:00:00Z",
+        registrationEndAt: "2026-12-30T10:00:00Z",
+        endAt,
+      }),
+    ).toMatch(/^Dec 20, 2026.* – Dec 30, 2026/);
+  });
+
+  it("formats lengths of time", () => {
+    expect(formatMinutes(45)).toBe("45 min");
+    expect(formatMinutes(120)).toBe("2 h");
+    expect(formatMinutes(1440)).toBe("1 day");
+  });
+});
