@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ContestCard } from "@/app/components/contests/ContestCard";
 import { ContestFilters } from "@/app/components/contests/ContestFilters";
+import { JoinContestDialog } from "@/app/components/contests/JoinContestDialog";
 import { Button } from "@/app/components/ui/button";
 import { EmptyState } from "@/app/components/ui/empty-state";
 import { ErrorState } from "@/app/components/ui/error-state";
@@ -33,12 +34,15 @@ export function Contests() {
 
   return (
     <div className="space-y-10">
-      <div className="max-w-2xl space-y-3">
-        <Typography variant="h1">Contests</Typography>
-        <Typography variant="lead">
-          Timed coding challenges. Register, solve the exercises before time
-          runs out, and see how you rank.
-        </Typography>
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-2xl space-y-3">
+          <Typography variant="h1">Contests</Typography>
+          <Typography variant="lead">
+            Timed coding challenges. Register, solve the exercises before time
+            runs out, and see how you rank.
+          </Typography>
+        </div>
+        <JoinContestDialog />
       </div>
 
       <ContestFilters

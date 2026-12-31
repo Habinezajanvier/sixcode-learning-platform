@@ -589,7 +589,7 @@ interface IContest extends IEntity {
   registrationStartAt: string | null;
   /** Registration closes at `endAt` when this is null. */
   registrationEndAt: string | null;
-  /** Each participant's own time limit, counted from when they start; null means the whole window. */
+  /** Each participant's own time limit, from the start or their registration if later; null means the whole window. */
   durationMinutes: number | null;
   status: ContestStatus;
   visibility: ContestVisibility;

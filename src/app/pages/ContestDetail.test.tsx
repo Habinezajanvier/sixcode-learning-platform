@@ -75,7 +75,9 @@ describe("ContestDetail", () => {
       await screen.findByRole("heading", { name: "Python Sprint", level: 1 }),
     ).toBeInTheDocument();
     expect(screen.getByText("Registration open")).toBeInTheDocument();
-    expect(await screen.findByText("Not registered")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "Register" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("Ninety minutes of Python problems."),
     ).toBeVisible();
@@ -84,7 +86,9 @@ describe("ContestDetail", () => {
     const facts = screen.getByRole("region", { name: "At a glance" });
     expect(facts).toHaveTextContent("StartsJan 10, 2027");
     expect(facts).toHaveTextContent("EndsJan 12, 2027");
-    expect(facts).toHaveTextContent("Duration1 h 30 min from when you start");
+    expect(facts).toHaveTextContent(
+      "Duration1 h 30 min each, from the start or from registering, if later",
+    );
     expect(facts).toHaveTextContent("RegistrationUntil Jan 10, 2027");
     expect(facts).toHaveTextContent("EligibilityOpen to every learner");
     expect(facts).toHaveTextContent("PlacesUp to 100 participants");
@@ -151,7 +155,10 @@ describe("ContestDetail", () => {
     });
     render();
 
-    expect(await screen.findByText("Registered")).toBeInTheDocument();
+    const panel = await screen.findByRole("region", {
+      name: "Your participation",
+    });
+    expect(await within(panel).findByText("Registered")).toBeInTheDocument();
     const facts = screen.getByRole("region", { name: "At a glance" });
     await waitFor(() =>
       expect(facts).toHaveTextContent(

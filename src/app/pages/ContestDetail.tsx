@@ -1,7 +1,7 @@
 import { useParams } from "react-router";
 import { ContestExercises } from "@/app/components/contests/ContestExercises";
 import { ContestFacts } from "@/app/components/contests/ContestFacts";
-import { ContestRegistration } from "@/app/components/contests/ContestRegistration";
+import { ContestRegistrationPanel } from "@/app/components/contests/ContestRegistrationPanel";
 import { ContestScoring } from "@/app/components/contests/ContestScoring";
 import { Markdown } from "@/app/components/learning/markdown/Markdown";
 import { Badge } from "@/app/components/ui/badge";
@@ -46,7 +46,6 @@ export function ContestDetail() {
           <div className="max-w-2xl space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge {...contestStatus(data.status)} />
-              <ContestRegistration contestId={data.id} />
               {data.visibility === "private" && (
                 <Badge variant="outline">Invite only</Badge>
               )}
@@ -56,7 +55,10 @@ export function ContestDetail() {
               <Typography variant="lead">{data.description}</Typography>
             )}
           </div>
-          <ContestFacts contest={data} className="w-full shrink-0 lg:w-80" />
+          <div className="w-full shrink-0 space-y-4 lg:w-80">
+            <ContestRegistrationPanel contest={data} />
+            <ContestFacts contest={data} />
+          </div>
         </div>
       </div>
 
