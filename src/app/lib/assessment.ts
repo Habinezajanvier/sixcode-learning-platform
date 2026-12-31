@@ -25,15 +25,51 @@ export function assessmentStatus(assessment: IAssessmentFeedback): StatusView {
   }
 }
 
-const STRATEGIES: Record<GradingStrategy, string> = {
-  binary: "All or nothing: full marks only when every test passes.",
-  partial: "Marks for each test that passes.",
-  manual: "Marked by a reviewer.",
-};
+export interface GradingView {
+  name: string;
+  description: string;
+}
 
-/** How the exercise turns results into marks, in a sentence. */
-export function gradingStrategyText(strategy: GradingStrategy) {
-  return STRATEGIES[strategy] ?? null;
+/**
+ * Whether the tests carry different marks. The weighting setting itself stays on the
+ * server; the learner sees it only through each test's maximum marks.
+ */
+export function hasWeightedTests(tests: ITestFeedback[] | undefined) {
+  return new Set(tests?.map((test) => test.maxMarks)).size > 1;
+}
+
+/** How the exercise turns results into marks: a short name and a sentence. */
+export function gradingView(assessment: IAssessmentFeedback): GradingView {
+  switch (assessment.gradingStrategy) {
+    case "binary":
+      return {
+        name: "All or nothing",
+        description: "Full marks when every test passes, none otherwise.",
+      };
+    case "manual":
+      return {
+        name: "Reviewer",
+        description: "A reviewer marks this exercise and may leave feedback.",
+      };
+    default:
+      return hasWeightedTests(assessment.testCases)
+        ? {
+            name: "Weighted marks",
+            description:
+              "Each test that passes earns its marks, and some tests are worth more than others.",
+          }
+        : {
+            name: "Partial marks",
+            description: "Each test that passes earns its share of the marks.",
+          };
+  }
+}
+
+/** Whether a reviewer, not the tests, set the marks and wrote the feedback. */
+export function isReviewed(assessment: IAssessmentFeedback) {
+  return (
+    assessment.gradingStrategy === "manual" && assessment.status === "completed"
+  );
 }
 
 /**
