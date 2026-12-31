@@ -1,27 +1,18 @@
-import type { Ref } from "react";
-import {
-  AppWindow,
-  ClipboardCheck,
-  History,
-  Square,
-  Terminal,
-  Trash2,
-} from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { AppWindow, ClipboardCheck, History, Terminal } from "lucide-react";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@/app/components/ui/tabs";
-import { Typography } from "@/app/components/ui/typography";
 import { cn } from "@/app/components/ui/utils";
-import type { RunPhase } from "@/app/hooks/codeRunner.hooks";
-import type { ConsoleLine, RunResult } from "@/app/lib/execution/types";
+import type { WorkspaceRunner } from "@/app/hooks/workspaceRunner.hooks";
+import type { SourceLocation } from "@/app/lib/execution/types";
 import { languageLabel } from "@/app/lib/learning";
 import { AssessmentResults } from "./AssessmentResults";
 import { ConsoleOutput } from "./ConsoleOutput";
 import { PreviewPane } from "./PreviewPane";
+import { RunControls } from "./RunControls";
 import { SubmissionHistory } from "./SubmissionHistory";
 
 export type OutputTab = "preview" | "console" | "results" | "history";
@@ -31,43 +22,31 @@ interface OutputPanelProps {
   tab: OutputTab;
   onTabChange: (tab: OutputTab) => void;
   language?: IExerciseLanguage;
-  canRun: boolean;
-  /** The workspace renders a page, so a Preview tab is offered. */
-  hasPreview: boolean;
-  previewRef: Ref<HTMLDivElement>;
-  /** A run's page is in the preview. */
-  isPreviewLive: boolean;
-  phase: RunPhase;
-  preparingLabel?: string;
-  lines: ConsoleLine[];
-  result: RunResult | null;
-  onStop: () => void;
-  onClear: () => void;
+  runner: WorkspaceRunner;
+  filePaths: string[];
+  onOpenLocation: (location: SourceLocation) => void;
   maxScore: number;
   className?: string;
 }
 
-/** Run's preview and console, the assessment results and past submissions, each in its own tab. */
+/**
+ * The run's preview and console, then the assessment results and past submissions:
+ * what a run printed never mixes with how a submission was graded.
+ */
 export function OutputPanel({
   exerciseId,
-  tab,
+  tab: requested,
   onTabChange,
   language,
-  canRun,
-  hasPreview,
-  previewRef,
-  isPreviewLive,
-  phase,
-  preparingLabel,
-  lines,
-  result,
-  onStop,
-  onClear,
+  runner,
+  filePaths,
+  onOpenLocation,
   maxScore,
   className,
 }: OutputPanelProps) {
+  const { hasPreview, previewRef } = runner;
+  const tab = requested === "preview" && !hasPreview ? "console" : requested;
   const isRunTab = tab === "console" || tab === "preview";
-  const hasOutput = phase !== "idle" || !!result || lines.length > 0;
 
   return (
     <Tabs
@@ -97,41 +76,7 @@ export function OutputPanel({
           </TabsTrigger>
         </TabsList>
         {isRunTab && (
-          <>
-            {result &&
-              result.status !== "compile-error" &&
-              result.status !== "unavailable" && (
-                <Typography
-                  variant="caption"
-                  className="hidden truncate font-mono sm:block"
-                >
-                  {hasPreview ? "loaded" : "finished"} in {result.durationMs} ms
-                </Typography>
-              )}
-            <div className="ml-auto flex gap-1">
-              {phase === "running" && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-7"
-                  aria-label="Stop"
-                  onClick={onStop}
-                >
-                  <Square className="size-3.5" />
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label="Clear output"
-                disabled={!hasOutput}
-                onClick={onClear}
-              >
-                <Trash2 className="size-3.5" />
-              </Button>
-            </div>
-          </>
+          <RunControls runner={runner} onPreview={tab === "preview"} />
         )}
       </div>
       {hasPreview && (
@@ -142,8 +87,10 @@ export function OutputPanel({
         >
           <PreviewPane
             ref={previewRef}
-            isLive={isPreviewLive}
-            result={result}
+            phase={runner.phase}
+            result={runner.result}
+            ranPreview={runner.ranPlan?.mode === "preview"}
+            isPreviewLive={runner.isPreviewLive}
           />
         </TabsContent>
       )}
@@ -157,12 +104,9 @@ export function OutputPanel({
                 )
               : "This exercise"
           }
-          canRun={canRun}
-          phase={phase}
-          lines={lines}
-          result={result}
-          isPreview={hasPreview}
-          preparingLabel={preparingLabel}
+          runner={runner}
+          filePaths={filePaths}
+          onOpenLocation={onOpenLocation}
         />
       </TabsContent>
       <TabsContent

@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert } from "@/app/components/ui/alert";
 import { CodeEditor } from "@/app/components/ui/code-editor";
 import { EmptyState } from "@/app/components/ui/empty-state";
 import type { CodeEditorHandle } from "@/app/components/ui/types/code-editor";
 import { cn } from "@/app/components/ui/utils";
 import { useEditorSettings } from "@/app/hooks/editorSettings.hooks";
+import type { SourceLocation } from "@/app/lib/execution/types";
 import { canFormat, editorLanguage } from "@/app/lib/exercise";
 import type { FormatFailure } from "@/app/lib/pythonFormatter";
 import { EditorToolbar } from "./EditorToolbar";
@@ -31,6 +32,8 @@ interface WorkspaceEditorProps {
   onSelect: (path: string) => void;
   onChange: (code: string) => void;
   onFileAction: (action: FileAction) => void;
+  /** A place to show, such as an error's line; a new object reveals it again. */
+  reveal?: SourceLocation | null;
   className?: string;
 }
 
@@ -45,6 +48,7 @@ export function WorkspaceEditor({
   onSelect,
   onChange,
   onFileAction,
+  reveal,
   className,
 }: WorkspaceEditorProps) {
   const editor = useRef<CodeEditorHandle>(null);
@@ -54,6 +58,14 @@ export function WorkspaceEditor({
     path: string;
     reason: FormatFailure;
   } | null>(null);
+
+  const activePath = activeFile?.filePath;
+  // After the editor has switched to the file: child effects run first.
+  useEffect(() => {
+    if (reveal && reveal.file === activePath) {
+      editor.current?.revealPosition(reveal.line, reveal.column);
+    }
+  }, [reveal, activePath]);
 
   const format = async () => {
     setFormatFailure(null);

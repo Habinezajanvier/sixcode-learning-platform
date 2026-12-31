@@ -6,6 +6,8 @@ export interface CodeEditorHandle {
   /** Formats the file with Monaco's formatter for its language; `false` when there is none. */
   format: () => Promise<boolean>;
   focus: () => void;
+  /** Moves the cursor to a 1-based line and column, scrolls it into view and focuses. */
+  revealPosition: (line: number, column?: number) => void;
 }
 
 export interface CodeEditorProps {

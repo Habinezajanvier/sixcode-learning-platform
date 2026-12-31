@@ -18,6 +18,13 @@ export interface SourceFile {
  */
 export type ExecutionErrorKind = "compile" | "runtime" | "timeout" | "setup";
 
+/** A place in the learner's files, 1-based. */
+export interface SourceLocation {
+  file: string;
+  line: number;
+  column?: number;
+}
+
 export interface ExecutionError {
   kind: ExecutionErrorKind;
   message: string;
