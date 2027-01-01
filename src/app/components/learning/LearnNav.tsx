@@ -3,7 +3,9 @@ import { HomeLogoLink } from "@/app/components/layout/HomeLogoLink";
 import { ThemeToggle } from "@/app/components/layout/ThemeToggle";
 import { UserMenu } from "@/app/components/layout/UserMenu";
 import { cn } from "@/app/components/ui/utils";
+import { useAuth } from "@/app/context/auth";
 import { learnPaths } from "@/app/lib/learning";
+import { canManageContent } from "@/app/lib/permissions";
 
 const LINKS = [
   // `end`: the dashboard is the prefix of every learning URL.
@@ -15,13 +17,18 @@ const LINKS = [
 ];
 
 export function LearnNav() {
+  const { user } = useAuth();
+  const links = canManageContent(user)
+    ? [...LINKS, { to: learnPaths.manage(), label: "Manage", end: false }]
+    : LINKS;
+
   return (
     <nav className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:gap-8 sm:px-6 lg:px-10">
         <HomeLogoLink />
         {/* Scrolls sideways on the narrowest phones rather than overflowing. */}
         <div className="flex min-w-0 items-center gap-5 overflow-x-auto sm:gap-8">
-          {LINKS.map((link) => (
+          {links.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}

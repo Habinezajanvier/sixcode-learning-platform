@@ -120,6 +120,48 @@ interface IModule extends IEntity {
   position: number;
 }
 
+/** `GET /learning-paths/:id` — the path with every course in order, whatever its status. */
+interface ILearningPathDetail extends ILearningPath {
+  courses: ICourse[];
+}
+
+/** `POST /learning-paths`; `PATCH` takes any part of it. */
+interface LearningPathBody {
+  title: string;
+  description?: string;
+  difficulty: Difficulty;
+  status?: PublicationStatus;
+}
+
+/** `POST /courses`; `PATCH` takes any part of it. */
+interface CourseBody {
+  learningPathId: string;
+  title: string;
+  description?: string;
+  position?: number;
+  status?: PublicationStatus;
+}
+
+/** `POST /modules`; modules carry no status of their own. */
+interface ModuleBody {
+  courseId: string;
+  title: string;
+  description?: string;
+  position?: number;
+}
+
+/** `POST /lessons`; `payload` must match `contentType` (null for Markdown). */
+interface LessonBody {
+  moduleId: string;
+  title: string;
+  content?: string;
+  contentType?: LessonContentType;
+  payload?: IVideoPayload | InteractivePayload | null;
+  position?: number;
+  /** Minutes; null clears it. */
+  estimatedDuration?: number | null;
+}
+
 interface LearningPathQuery extends ListQuery {
   status?: PublicationStatus;
   difficulty?: Difficulty;

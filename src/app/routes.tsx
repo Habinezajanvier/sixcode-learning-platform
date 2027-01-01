@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { createBrowserRouter, type RouteObject } from "react-router";
 import { RequireAuth } from "./components/auth/RequireAuth";
+import { RequireContentAccess } from "./components/manage/RequireContentAccess";
 import { AppLoading } from "./components/layout/AppLoading";
 import { AppProviders } from "./context/AppProviders";
 import { IdeLayout } from "./layouts/ide/IdeLayout";
@@ -91,6 +92,47 @@ export const routes: RouteObject[] = [
                       () => import("./pages/ContestLeaderboard"),
                       "ContestLeaderboard",
                     ),
+                  },
+                  {
+                    path: "manage",
+                    Component: RequireContentAccess,
+                    children: [
+                      {
+                        index: true,
+                        lazy: page(
+                          () => import("./pages/ManagePaths"),
+                          "ManagePaths",
+                        ),
+                      },
+                      {
+                        path: "paths/:pathId",
+                        lazy: page(
+                          () => import("./pages/ManagePath"),
+                          "ManagePath",
+                        ),
+                      },
+                      {
+                        path: "courses/:courseId",
+                        lazy: page(
+                          () => import("./pages/ManageCourse"),
+                          "ManageCourse",
+                        ),
+                      },
+                      {
+                        path: "lessons/new",
+                        lazy: page(
+                          () => import("./pages/ManageLesson"),
+                          "ManageLesson",
+                        ),
+                      },
+                      {
+                        path: "lessons/:lessonId",
+                        lazy: page(
+                          () => import("./pages/ManageLesson"),
+                          "ManageLesson",
+                        ),
+                      },
+                    ],
                   },
                   {
                     path: "paths/:pathId",

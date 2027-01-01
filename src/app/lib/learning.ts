@@ -12,6 +12,12 @@ export const learnPaths = {
   contests: () => "/learn/contests",
   contest: (id: string) => `/learn/contests/${id}`,
   contestLeaderboard: (id: string) => `/learn/contests/${id}/leaderboard`,
+  manage: () => "/learn/manage",
+  managePath: (id: string) => `/learn/manage/paths/${id}`,
+  manageCourse: (id: string) => `/learn/manage/courses/${id}`,
+  manageLesson: (id: string) => `/learn/manage/lessons/${id}`,
+  newLesson: (moduleId: string) =>
+    `/learn/manage/lessons/new?module=${encodeURIComponent(moduleId)}`,
   contestExercise: (contestId: string, contestExerciseId: string) =>
     `/learn/contests/${contestId}/exercises/${contestExerciseId}`,
 };
