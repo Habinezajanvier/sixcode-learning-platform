@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { ContestForm } from "@/app/components/forms/contests/ContestForm";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
+import { Separator } from "@/app/components/ui/separator";
 import { useContestMutations } from "@/app/hooks/contestManagement.hooks";
 import { useAllLearningPaths } from "@/app/hooks/learning.hooks";
 import { contestBody } from "@/app/lib/contestForm";
@@ -27,6 +28,7 @@ export function NewContest() {
         description="It's saved as a draft. Add its exercises, then publish it."
         actions={null}
       />
+      <Separator />
       <ContestForm
         paths={paths.data ?? []}
         submitLabel="Create contest"

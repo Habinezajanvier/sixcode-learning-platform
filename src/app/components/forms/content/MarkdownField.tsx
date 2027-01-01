@@ -9,6 +9,7 @@ import {
   TabsTrigger,
 } from "@/app/components/ui/tabs";
 import { Textarea } from "@/app/components/ui/textarea";
+import { cn } from "@/app/components/ui/utils";
 import { isApplePlatform } from "@/app/lib/keyboard";
 import { formatTextarea, type MarkdownFormat } from "@/app/lib/markdownEditing";
 import { MarkdownToolbar } from "./MarkdownToolbar";
@@ -27,6 +28,8 @@ interface MarkdownFieldProps {
   registration: UseFormRegisterReturn;
   optional?: boolean;
   placeholder?: string;
+  /** Starts the editor taller, for a form's main text. */
+  tall?: boolean;
   error?: string;
   hint?: string;
 }
@@ -39,6 +42,7 @@ export function MarkdownField({
   registration: { ref: register, ...field },
   optional,
   placeholder,
+  tall,
   error,
   hint,
 }: MarkdownFieldProps) {
@@ -90,7 +94,10 @@ export function MarkdownField({
             id={id}
             rows={6}
             placeholder={placeholder}
-            className="min-h-32 resize-y rounded-md px-3 text-sm"
+            className={cn(
+              "resize-y rounded-md px-3 text-sm",
+              tall ? "min-h-64" : "min-h-32",
+            )}
             aria-invalid={!!error}
             onKeyDown={onKeyDown}
             {...field}

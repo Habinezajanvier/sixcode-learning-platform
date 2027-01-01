@@ -173,6 +173,9 @@ describe("contest management", () => {
     expect(
       (await screen.findAllByRole("link", { name: "Spring cup" }))[0],
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Manage" }),
+    ).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText("Status"), "draft");
     await waitFor(() =>
       expect(api.contestManagement.list).toHaveBeenLastCalledWith(
@@ -186,6 +189,9 @@ describe("contest management", () => {
     const { router } = render("/learn/manage/contests/new");
 
     await userEvent.type(await screen.findByLabelText(/^Title/), "Spring cup");
+    expect(
+      screen.queryByRole("navigation", { name: "Manage" }),
+    ).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/^Starts/), "2027-03-04T09:00");
     await userEvent.type(screen.getByLabelText(/^Ends/), "2027-03-04T08:00");
     await userEvent.click(

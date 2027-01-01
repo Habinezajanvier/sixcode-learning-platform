@@ -45,38 +45,50 @@ export function ContestForm({
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
-      <fieldset disabled={readOnly} className="flex flex-col gap-6">
+      <fieldset
+        disabled={readOnly}
+        className="grid min-w-0 gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]"
+      >
         <legend className="sr-only">Contest settings</legend>
-        <FormField
-          id="contest-title"
-          label="Title"
-          required
-          error={errors.title?.message}
-        >
-          <Input
+        <div className="flex min-w-0 flex-col gap-6 **:data-[slot=label]:text-base **:data-[slot=label]:font-semibold">
+          <FormField
             id="contest-title"
-            aria-invalid={!!errors.title}
-            {...register("title")}
+            label="Title"
+            required
+            error={errors.title?.message}
+          >
+            <Input
+              id="contest-title"
+              aria-invalid={!!errors.title}
+              {...register("title")}
+            />
+          </FormField>
+          <MarkdownField
+            id="contest-description"
+            label="Description"
+            optional
+            placeholder="What the contest is about…"
+            tall
+            value={description}
+            registration={register("description")}
           />
-        </FormField>
-        <MarkdownField
-          id="contest-description"
-          label="Description"
-          optional
-          placeholder="What the contest is about…"
-          value={description}
-          registration={register("description")}
-        />
-        <MarkdownField
-          id="contest-instructions"
-          label="Instructions"
-          optional
-          placeholder="The rules, and what learners should know before they start…"
-          value={instructions}
-          registration={register("instructions")}
-        />
-        <ContestScheduleFields register={register} errors={errors} />
-        <ContestRulesFields register={register} errors={errors} paths={paths} />
+          <MarkdownField
+            id="contest-instructions"
+            label="Instructions"
+            optional
+            placeholder="The rules, and what learners should know before they start…"
+            value={instructions}
+            registration={register("instructions")}
+          />
+        </div>
+        <div className="min-w-0 space-y-6 max-lg:border-t max-lg:pt-6 lg:row-span-2">
+          <ContestScheduleFields register={register} errors={errors} />
+          <ContestRulesFields
+            register={register}
+            errors={errors}
+            paths={paths}
+          />
+        </div>
         {!readOnly && (
           <FormActions
             submitLabel={submitLabel}
