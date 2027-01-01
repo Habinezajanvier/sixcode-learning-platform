@@ -148,3 +148,33 @@ export function useAssessmentProfileMutations() {
     remove: useProfileMutation((id: string) => profiles.remove(id)),
   };
 }
+
+/**
+ * A profile's test cases, hidden ones included. Dropped from the cache as soon as
+ * no screen shows them, so hidden tests don't linger in memory.
+ */
+export function useTestCases(profileId: string) {
+  return useQuery({
+    queryKey: queryKeys.profiles.testCases(profileId),
+    queryFn: ({ signal }) =>
+      api.profiles.testCases(profileId, queryRequest({ signal })),
+    enabled: isUuid(profileId),
+    gcTime: 0,
+  });
+}
+
+/** Adds, changes, reorders and deletes a profile's test cases. */
+export function useTestCaseMutations(profileId: string) {
+  const tests = api.profiles.testCaseWriter(profileId);
+  return {
+    create: useProfileMutation((body: TestCaseBody) => tests.create(body)),
+    update: useProfileMutation(
+      ({ id, body }: { id: string; body: Partial<TestCaseBody> }) =>
+        tests.update(id, body),
+    ),
+    remove: useProfileMutation((id: string) => tests.remove(id)),
+    reorder: useProfileMutation((ids: string[]) =>
+      api.profiles.reorderTestCases(profileId, ids),
+    ),
+  };
+}

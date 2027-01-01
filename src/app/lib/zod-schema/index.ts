@@ -5,3 +5,4 @@ export * from "./content";
 export * from "./exercise";
 export * from "./executionProfile";
 export * from "./assessmentProfile";
+export * from "./testCase";

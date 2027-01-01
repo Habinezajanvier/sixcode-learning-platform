@@ -7,14 +7,21 @@ import { renderRoutes } from "@/test/render";
 import { ManageAssessmentProfile } from "./ManageAssessmentProfile";
 import { ManageAssessmentProfiles } from "./ManageAssessmentProfiles";
 
-const api = vi.hoisted(() => ({
-  profiles: {
-    assessment: { create: vi.fn(), update: vi.fn(), remove: vi.fn() },
-    assessmentProfilePage: vi.fn(),
-    assessmentProfile: vi.fn(),
-    assessmentVersions: vi.fn(),
-  },
-}));
+const api = vi.hoisted(() => {
+  const tests = { create: vi.fn(), update: vi.fn(), remove: vi.fn() };
+  return {
+    profiles: {
+      tests,
+      testCaseWriter: vi.fn(() => tests),
+      testCases: vi.fn(),
+      reorderTestCases: vi.fn(),
+      assessment: { create: vi.fn(), update: vi.fn(), remove: vi.fn() },
+      assessmentProfilePage: vi.fn(),
+      assessmentProfile: vi.fn(),
+      assessmentVersions: vi.fn(),
+    },
+  };
+});
 vi.mock("@/app/lib/api", () => ({ default: api }));
 vi.mock("@/app/context/auth", () => ({
   useAuth: () => ({ user: { id: "u1", permissions: ["academy"] } }),
@@ -40,6 +47,32 @@ const profile: IAssessmentProfile = {
   comparison: { mode: "trimmed", caseSensitive: false },
   maxTestCases: 50,
 };
+
+const testCase = (
+  id: string,
+  title: string,
+  over: Partial<IManagedTestCase> = {},
+): IManagedTestCase => ({
+  id,
+  createdAt: "2027-01-01T00:00:00Z",
+  updatedAt: "2027-01-01T00:00:00Z",
+  assessmentProfileId: ID,
+  title,
+  description: null,
+  testType: "output",
+  input: "1 2",
+  expectedOutput: "3",
+  invocation: null,
+  expectedResult: null,
+  comparison: null,
+  isHidden: false,
+  isEnabled: true,
+  weight: 1,
+  position: 0,
+  timeLimit: null,
+  memoryLimit: null,
+  ...over,
+});
 
 const render = (url: string) =>
   renderRoutes(
@@ -90,6 +123,18 @@ beforeEach(() => {
       },
     ],
   });
+  api.profiles.testCases.mockResolvedValue([
+    testCase("t1", "Adds small numbers"),
+    testCase("t2", "Huge numbers", {
+      isHidden: true,
+      input: "HIDDEN-INPUT",
+      expectedOutput: "HIDDEN-ANSWER",
+      position: 1,
+    }),
+  ]);
+  api.profiles.tests.create.mockResolvedValue(ok({}));
+  api.profiles.tests.update.mockResolvedValue(ok({}));
+  api.profiles.reorderTestCases.mockResolvedValue(undefined);
   api.profiles.assessment.create.mockResolvedValue(ok(profile));
   api.profiles.assessment.update.mockResolvedValue(ok(profile));
 });
@@ -221,6 +266,94 @@ describe("assessment profiles", () => {
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
+  });
+
+  it("lists test cases without showing their data, hidden ones marked", async () => {
+    render(`/learn/manage/assessment-profiles/${ID}`);
+
+    const list = await screen.findByRole("list", { name: "Test cases" });
+    const hidden = within(list).getByRole("listitem", { name: "Huge numbers" });
+    expect(within(hidden).getByText("Hidden")).toBeInTheDocument();
+    expect(
+      screen.getByText(/2 enabled of at most 50 · 1 hidden/),
+    ).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/HIDDEN-(INPUT|ANSWER)/);
+    expect(api.profiles.testCaseWriter).toHaveBeenCalledWith(ID);
+
+    await userEvent.click(
+      within(list).getByRole("button", { name: "Move Huge numbers up" }),
+    );
+    await waitFor(() =>
+      expect(api.profiles.reorderTestCases).toHaveBeenCalledWith(ID, [
+        "t2",
+        "t1",
+      ]),
+    );
+
+    await userEvent.click(
+      within(hidden).getByRole("button", { name: "Disable" }),
+    );
+    await waitFor(() =>
+      expect(api.profiles.tests.update).toHaveBeenCalledWith("t2", {
+        isEnabled: false,
+      }),
+    );
+  });
+
+  it("adds a hidden test case at the end of the order", async () => {
+    render(`/learn/manage/assessment-profiles/${ID}`);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Add test case" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText(/^Title/), "Negatives");
+    await userEvent.type(within(dialog).getByLabelText(/^Input/), "-1 -2");
+    await userEvent.type(
+      within(dialog).getByLabelText(/^Expected output/),
+      "-3",
+    );
+    await userEvent.click(within(dialog).getByLabelText(/^Hidden/));
+    await userEvent.clear(within(dialog).getByLabelText(/^Weight/));
+    await userEvent.type(within(dialog).getByLabelText(/^Weight/), "2.5");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add test" }),
+    );
+
+    await waitFor(() =>
+      expect(api.profiles.tests.create).toHaveBeenCalledWith({
+        title: "Negatives",
+        description: null,
+        testType: "output",
+        input: "-1 -2",
+        expectedOutput: "-3",
+        invocation: null,
+        expectedResult: null,
+        comparison: null,
+        isHidden: true,
+        isEnabled: true,
+        weight: 2.5,
+        timeLimit: null,
+        memoryLimit: null,
+        position: 2,
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("opens a hidden test's data only in its editor", async () => {
+    render(`/learn/manage/assessment-profiles/${ID}`);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Edit Huge numbers" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByLabelText(/^Expected output/)).toHaveValue(
+      "HIDDEN-ANSWER",
+    );
+    expect(within(dialog).getByLabelText(/^Hidden/)).toBeChecked();
   });
 
   it("treats a malformed id as not found", async () => {

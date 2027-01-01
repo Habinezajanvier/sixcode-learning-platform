@@ -84,7 +84,7 @@ export function ExerciseGrading({ exercise }: { exercise: IManagedExercise }) {
                 to={learnPaths.assessmentProfile(chosen.id)}
                 className="text-sm underline"
               >
-                Open profile
+                Open profile and test cases
               </Link>
             </div>
             <Typography variant="small" className="text-muted-foreground">

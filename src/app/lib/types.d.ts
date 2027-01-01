@@ -536,6 +536,43 @@ interface IExerciseAssessment {
   settings: AssessmentSettings | null;
 }
 
+type TestType = "unit" | "integration" | "output" | "static";
+
+/**
+ * A test case as only the management screens read it, hidden ones included. It is
+ * fetched apart from its profile and never cached under learner keys; its
+ * free-form configuration, unused when grading, is dropped.
+ */
+interface IManagedTestCase extends IEntity {
+  assessmentProfileId: string;
+  title: string;
+  description: string | null;
+  testType: TestType;
+  /** Standard input, for output tests. */
+  input: string | null;
+  expectedOutput: string | null;
+  /** The call a function test makes. */
+  invocation: { functionName: string; arguments: unknown[] } | null;
+  expectedResult: { value: unknown } | null;
+  /** `null` compares as the profile does. */
+  comparison: IComparisonConfig | null;
+  /** Learners never see a hidden test's input, call or expected result. */
+  isHidden: boolean;
+  isEnabled: boolean;
+  weight: number;
+  position: number;
+  /** Milliseconds; `null` uses the exercise's or language's limit. */
+  timeLimit: number | null;
+  /** Megabytes; `null` uses the exercise's or language's limit. */
+  memoryLimit: number | null;
+}
+
+/** What the management screens write to a test case. */
+type TestCaseBody = Omit<
+  IManagedTestCase,
+  keyof IEntity | "assessmentProfileId" | "position"
+> & { position?: number };
+
 /** `GET /assessment-profiles/:id/versions`: each snapshot the backend grades against. */
 interface IAssessmentProfileVersion {
   id: string;
