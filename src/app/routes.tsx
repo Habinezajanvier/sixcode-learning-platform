@@ -126,6 +126,20 @@ export const routes: RouteObject[] = [
                         ),
                       },
                       {
+                        path: "execution-profiles",
+                        lazy: page(
+                          () => import("./pages/ManageExecutionProfiles"),
+                          "ManageExecutionProfiles",
+                        ),
+                      },
+                      {
+                        path: "execution-profiles/:profileId",
+                        lazy: page(
+                          () => import("./pages/ManageExecutionProfile"),
+                          "ManageExecutionProfile",
+                        ),
+                      },
+                      {
                         path: "exercises/new",
                         lazy: page(
                           () => import("./pages/ManageExercise"),

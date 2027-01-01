@@ -2,6 +2,7 @@ import { Outlet } from "react-router";
 import { ErrorState } from "@/app/components/ui/error-state";
 import { useAuth } from "@/app/context/auth";
 import { canManageContent } from "@/app/lib/permissions";
+import { ManageNav } from "./ManageNav";
 
 const FORBIDDEN: AppError = {
   code: "FORBIDDEN",
@@ -15,5 +16,10 @@ export function RequireContentAccess() {
   if (!canManageContent(user)) {
     return <ErrorState error={FORBIDDEN} entity="area" />;
   }
-  return <Outlet />;
+  return (
+    <div className="space-y-6">
+      <ManageNav />
+      <Outlet />
+    </div>
+  );
 }

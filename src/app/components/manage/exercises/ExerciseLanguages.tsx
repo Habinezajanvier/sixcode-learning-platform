@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { Plus } from "lucide-react";
 import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
@@ -6,10 +7,9 @@ import { FormField } from "@/app/components/ui/label";
 import { Select } from "@/app/components/ui/select";
 import { Spinner } from "@/app/components/ui/spinner";
 import { Typography } from "@/app/components/ui/typography";
-import {
-  useExecutionProfiles,
-  useExerciseLanguageMutations,
-} from "@/app/hooks/exerciseAuthoring.hooks";
+import { useExerciseLanguageMutations } from "@/app/hooks/exerciseAuthoring.hooks";
+import { useExecutionProfiles } from "@/app/hooks/profiles.hooks";
+import { learnPaths } from "@/app/lib/learning";
 import { byPosition } from "@/app/lib/reorder";
 import { DeleteContentButton } from "../DeleteContentButton";
 import { OrderedList } from "../OrderedList";
@@ -98,9 +98,19 @@ export function ExerciseLanguages({
             id="language-profile"
             label="Add a language"
             hint={
-              profiles.isError
-                ? "The execution profiles couldn't be loaded."
-                : "Each execution profile runs one language and version."
+              profiles.isError ? (
+                "The execution profiles couldn't be loaded."
+              ) : (
+                <>
+                  Each execution profile runs one language and version.{" "}
+                  <Link
+                    to={learnPaths.executionProfiles()}
+                    className="underline"
+                  >
+                    Manage profiles
+                  </Link>
+                </>
+              )
             }
           >
             <Select

@@ -399,6 +399,51 @@ interface IExecutionProfileOption extends IExecutionProfileSummary {
   memoryLimit: number;
 }
 
+/**
+ * `GET /execution-profiles/:id` as the management screens read it. Commands, the
+ * environment, sandbox rules and provider configuration are left out: they stay on
+ * the server and are never shown or edited here.
+ */
+interface IExecutionProfile extends IExecutionProfileOption, IEntity {
+  /** The provider's id for the language, such as a Judge0 language id. */
+  providerLanguageKey: string | null;
+  /** Milliseconds of wall-clock time, at least the time limit. */
+  timeout: number;
+  /** Millicores. */
+  cpuLimit: number;
+  /** Bytes. */
+  maxOutputSize: number;
+  /** Bytes. */
+  maxSourceSize: number;
+  /** Shown only: enabling network access is not offered here. */
+  networkAccess: "disabled" | "enabled";
+  maxRetries: number;
+}
+
+/** What the management screens write to an execution profile; nothing else is sent. */
+type ExecutionProfileBody = Pick<
+  IExecutionProfile,
+  | "name"
+  | "runtimeType"
+  | "provider"
+  | "language"
+  | "languageVersion"
+  | "providerLanguageKey"
+  | "executionMode"
+  | "entryPoint"
+  | "timeLimit"
+  | "timeout"
+  | "memoryLimit"
+  | "cpuLimit"
+  | "maxOutputSize"
+  | "maxSourceSize"
+  | "maxRetries"
+>;
+
+interface ExecutionProfileQuery extends ListQuery {
+  runtimeType?: RuntimeType;
+}
+
 type AssessmentType =
   "output_match" | "function" | "test_suite" | "static_analysis" | "custom";
 

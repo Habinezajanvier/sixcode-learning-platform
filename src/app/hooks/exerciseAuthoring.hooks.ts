@@ -18,35 +18,6 @@ export function useManagedExercise(id: string | undefined) {
   });
 }
 
-/** Every execution profile an exercise language can use. */
-export function useExecutionProfiles() {
-  return useQuery({
-    queryKey: queryKeys.profiles.execution(),
-    queryFn: ({ signal }) =>
-      api.profiles.executionProfiles(queryRequest({ signal })),
-  });
-}
-
-/** Every assessment profile an exercise can be graded by. */
-export function useAssessmentProfiles() {
-  return useQuery({
-    queryKey: queryKeys.profiles.assessment(),
-    queryFn: ({ signal }) =>
-      api.profiles.assessmentProfiles(queryRequest({ signal })),
-  });
-}
-
-/** An assessment profile's newest version, or null before its first is recorded. */
-export function useLatestAssessmentVersion(profileId: string | null) {
-  return useQuery({
-    queryKey: queryKeys.profiles.assessmentVersions(profileId ?? ""),
-    queryFn: ({ signal }) =>
-      api.profiles.assessmentVersions(profileId!, queryRequest({ signal })),
-    select: (res) => res.data[0] ?? null,
-    enabled: isUuid(profileId ?? undefined),
-  });
-}
-
 /** Adds, changes, reorders and removes an exercise's languages. */
 export function useExerciseLanguageMutations(exerciseId: string) {
   const languages = api.content.exerciseLanguages(exerciseId);

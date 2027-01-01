@@ -6,7 +6,7 @@ import { Select } from "@/app/components/ui/select";
 import { Spinner } from "@/app/components/ui/spinner";
 import { Typography } from "@/app/components/ui/typography";
 import { useUpdateContent } from "@/app/hooks/content.hooks";
-import { useAssessmentProfiles } from "@/app/hooks/exerciseAuthoring.hooks";
+import { useAssessmentProfiles } from "@/app/hooks/profiles.hooks";
 import { assessmentProfileFacts } from "@/app/lib/profiles";
 import { AssessmentVersion } from "./AssessmentVersion";
 
