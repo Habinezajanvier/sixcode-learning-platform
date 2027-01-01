@@ -4,7 +4,9 @@ import { Badge } from "@/app/components/ui/badge";
 import { Button } from "@/app/components/ui/button";
 import { Card } from "@/app/components/ui/card";
 import { CodeEditor } from "@/app/components/ui/code-editor";
+import { tabListStyles, tabStyles } from "@/app/components/ui/tab-styles";
 import { Typography } from "@/app/components/ui/typography";
+import { cn } from "@/app/components/ui/utils";
 import { CODE_SAMPLES, READONLY_SNIPPET } from "@/stubs/codeSamples";
 
 const INITIAL_DRAFTS = Object.fromEntries(
@@ -23,24 +25,27 @@ export function CodeEditorShowcase() {
   return (
     <div className="space-y-6">
       <Card className="gap-0 overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
-          <div role="tablist" className="flex flex-wrap gap-1">
+        <div className="flex items-center gap-2 border-b px-3">
+          <div
+            role="tablist"
+            aria-label="Samples"
+            className={tabListStyles({ inBar: true })}
+          >
             {CODE_SAMPLES.map((sample) => (
-              <Button
+              <button
+                type="button"
                 key={sample.file}
                 role="tab"
                 aria-selected={sample.file === active.file}
-                size="sm"
-                variant={sample.file === active.file ? "secondary" : "ghost"}
-                className="font-mono text-xs"
+                className={cn(tabStyles(), "font-mono text-xs")}
                 onClick={() => setActiveFile(sample.file)}
               >
                 <FileCode2 />
                 {sample.file}
-              </Button>
+              </button>
             ))}
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <Badge variant="outline">{active.label}</Badge>
             <Button
               size="sm"

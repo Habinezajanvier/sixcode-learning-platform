@@ -67,6 +67,18 @@ export function stripLeadingTitle(markdown: string, title: string) {
   return markdown.slice(match[0].length);
 }
 
+/** Markdown as one plain line, for cards and previews too small to render it. */
+export function markdownToText(markdown: string) {
+  return markdown
+    .replace(/^\s*(?:```|~~~).*$/gm, "")
+    .replace(/^\s*(?:#{1,6}|>|[-*+](?: \[[ xX]\])?|\d+\.)\s+/gm, "")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/(\*\*|~~|`|\*)(?=\S)(.+?)(?<=\S)\1/g, "$2")
+    .replace(/(?<!\w)(__?)(?=\S)(.+?)(?<=\S)\1(?!\w)/g, "$2")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** A lesson ready to render: its media (if any), the Markdown body and its headings. */
 export interface LessonDocument {
   media?: LessonMedia;

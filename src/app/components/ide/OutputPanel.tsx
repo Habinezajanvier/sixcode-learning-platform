@@ -59,7 +59,7 @@ export function OutputPanel({
       className={cn("flex-col gap-0", className)}
     >
       <div className="flex h-11 shrink-0 items-center gap-2 border-b px-2">
-        <TabsList aria-label="Output">
+        <TabsList inBar aria-label="Output">
           {hasPreview && (
             <TabsTrigger value="preview">
               <AppWindow />

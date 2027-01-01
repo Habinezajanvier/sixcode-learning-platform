@@ -2,6 +2,7 @@ import { Checkbox } from "@/app/components/ui/checkbox";
 import { FormField } from "@/app/components/ui/label";
 import { Select } from "@/app/components/ui/select";
 import { Textarea } from "@/app/components/ui/textarea";
+import { MarkdownShowcase } from "./MarkdownShowcase";
 
 export function FormControlsShowcase() {
   return (
@@ -57,6 +58,9 @@ export function FormControlsShowcase() {
         />
         <Checkbox label="Hidden test case" />
         <Checkbox label="Disabled option" disabled />
+      </div>
+      <div className="md:col-span-2">
+        <MarkdownShowcase />
       </div>
     </div>
   );

@@ -29,8 +29,8 @@ export function ExerciseFiles({ exercise }: { exercise: IManagedExercise }) {
   return (
     <div className="space-y-4">
       <Tabs value={tab} onValueChange={setTab}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <TabsList aria-label="Files by language">
+        <div className="flex items-center justify-between gap-4 border-b">
+          <TabsList inBar aria-label="Files by language">
             <TabsTrigger value={SHARED}>Every language</TabsTrigger>
             {languages.map((l) => (
               <TabsTrigger key={l.id} value={l.id}>
@@ -38,7 +38,12 @@ export function ExerciseFiles({ exercise }: { exercise: IManagedExercise }) {
               </TabsTrigger>
             ))}
           </TabsList>
-          <Button variant="neutral" size="sm" onClick={() => setEditing("new")}>
+          <Button
+            variant="neutral"
+            size="sm"
+            className="shrink-0"
+            onClick={() => setEditing("new")}
+          >
             <Plus aria-hidden />
             Add file
           </Button>

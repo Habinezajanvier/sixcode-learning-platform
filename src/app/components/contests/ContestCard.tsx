@@ -10,6 +10,7 @@ import {
 } from "@/app/lib/contest";
 import { formatDateTime } from "@/app/lib/format";
 import { learnPaths } from "@/app/lib/learning";
+import { markdownToText } from "@/app/lib/markdown";
 import { ContestEligibility } from "./ContestEligibility";
 import { ContestRegistration } from "./ContestRegistration";
 
@@ -43,7 +44,7 @@ export function ContestCard({ contest }: { contest: IContest }) {
             variant="small"
             className="line-clamp-3 text-muted-foreground"
           >
-            {contest.description}
+            {markdownToText(contest.description)}
           </Typography>
         )}
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   extractHeadings,
   lessonDocument,
+  markdownToText,
   slugify,
   stripLeadingTitle,
 } from "./markdown";
@@ -74,5 +75,21 @@ describe("lessonDocument", () => {
       video: { source: { kind: "file", fileId: "f1" } },
     });
     expect(document.body).toBe("## While you watch");
+  });
+});
+
+describe("markdownToText", () => {
+  it("drops the marks and keeps the words", () => {
+    expect(
+      markdownToText(
+        "## Weekly\n\nSolve **five** _quick_ tasks, see [rules](https://x.dev):\n\n- one\n- [ ] `two`\n1. three",
+      ),
+    ).toBe("Weekly Solve five quick tasks, see rules: one two three");
+  });
+
+  it("leaves plain text alone", () => {
+    expect(markdownToText("Use snake_case_names, 2 * 3 * 4")).toBe(
+      "Use snake_case_names, 2 * 3 * 4",
+    );
   });
 });

@@ -3,6 +3,8 @@ import { HomeLogoLink } from "@/app/components/layout/HomeLogoLink";
 import { ThemeToggle } from "@/app/components/layout/ThemeToggle";
 import { UserMenu } from "@/app/components/layout/UserMenu";
 import { Button } from "@/app/components/ui/button";
+import { tabListStyles, tabStyles } from "@/app/components/ui/tab-styles";
+import { cn } from "@/app/components/ui/utils";
 import { useAuth } from "@/app/context/auth";
 
 const NAV_LINKS = [
@@ -23,12 +25,16 @@ export function PublicNav() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-10">
         <HomeLogoLink />
 
-        <div className="hidden items-center gap-8 md:flex">
+        <div className={cn(tabListStyles({ inBar: true }), "hidden md:flex")}>
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={hrefFor(link.href)}
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              // Sections of one page: none is ever "current", so the underline follows the pointer.
+              className={cn(
+                tabStyles(),
+                "before:inset-y-5 hover:after:bg-brand",
+              )}
             >
               {link.label}
             </a>

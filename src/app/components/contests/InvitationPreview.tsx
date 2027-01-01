@@ -11,6 +11,7 @@ import {
 } from "@/app/lib/contest";
 import { formatDateTime } from "@/app/lib/format";
 import { learnPaths } from "@/app/lib/learning";
+import { markdownToText } from "@/app/lib/markdown";
 import { RegistrationError } from "./RegistrationError";
 
 interface InvitationPreviewProps {
@@ -37,7 +38,7 @@ export function InvitationPreview({
         </Typography>
         {contest.description && (
           <Typography variant="small" className="text-muted-foreground">
-            {contest.description}
+            {markdownToText(contest.description)}
           </Typography>
         )}
       </div>
