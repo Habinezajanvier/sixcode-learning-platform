@@ -64,9 +64,7 @@ function ContestPage({ contest: data }: { contest: IContestDetail }) {
               )}
             </div>
             <Typography variant="h1">{data.title}</Typography>
-            {data.description && (
-              <Typography variant="lead">{data.description}</Typography>
-            )}
+            {data.description && <Markdown content={data.description} />}
             {STARTED.includes(data.status) && (
               <Button asChild variant="neutral">
                 <Link to={learnPaths.contestLeaderboard(data.id)}>

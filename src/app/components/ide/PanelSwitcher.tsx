@@ -1,4 +1,5 @@
-import { Button } from "@/app/components/ui/button";
+import { tabListStyles, tabStyles } from "@/app/components/ui/tab-styles";
+import { cn } from "@/app/components/ui/utils";
 
 export type IdePanel = "instructions" | "code" | "output";
 
@@ -19,20 +20,19 @@ export function PanelSwitcher({ active, onChange }: PanelSwitcherProps) {
     <div
       role="tablist"
       aria-label="Panels"
-      className="flex shrink-0 gap-1 border-b px-2 py-1.5 lg:hidden"
+      className={cn(tabListStyles(), "shrink-0 px-2 lg:hidden")}
     >
       {PANELS.map((panel) => (
-        <Button
+        <button
           key={panel.id}
+          type="button"
           role="tab"
           aria-selected={panel.id === active}
-          size="sm"
-          variant={panel.id === active ? "secondary" : "ghost"}
-          className="flex-1"
+          className={cn(tabStyles(), "flex-1")}
           onClick={() => onChange(panel.id)}
         >
           {panel.label}
-        </Button>
+        </button>
       ))}
     </div>
   );

@@ -2,6 +2,7 @@ import { NavLink } from "react-router";
 import { HomeLogoLink } from "@/app/components/layout/HomeLogoLink";
 import { ThemeToggle } from "@/app/components/layout/ThemeToggle";
 import { UserMenu } from "@/app/components/layout/UserMenu";
+import { tabListStyles, tabStyles } from "@/app/components/ui/tab-styles";
 import { cn } from "@/app/components/ui/utils";
 import { learnPaths } from "@/app/lib/learning";
 
@@ -16,27 +17,30 @@ const LINKS = [
 export function LearnNav() {
   return (
     <nav className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:gap-8 sm:px-6 lg:px-10">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 px-4 sm:px-6 md:h-16 md:flex-nowrap lg:px-10">
         <HomeLogoLink />
-        {/* Scrolls sideways on the narrowest phones rather than overflowing. */}
-        <div className="flex min-w-0 items-center gap-5 overflow-x-auto sm:gap-8">
+        {/* Its own row, edge to edge, below `md`; scrolls sideways on the narrowest phones. */}
+        <div
+          className={cn(
+            tabListStyles({ inBar: true }),
+            "order-last -mx-4 grow basis-full px-1 max-sm:gap-0 sm:-mx-6 sm:px-3.5 md:order-none md:mx-0 md:grow-0 md:basis-auto md:px-0",
+          )}
+        >
           {LINKS.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               end={link.end}
-              className={({ isActive }) =>
-                cn(
-                  "text-sm whitespace-nowrap transition-colors hover:text-foreground",
-                  isActive ? "text-foreground" : "text-muted-foreground",
-                )
-              }
+              className={cn(
+                tabStyles(),
+                "max-sm:grow max-sm:px-1.5 md:before:inset-y-3.5",
+              )}
             >
               {link.label}
             </NavLink>
           ))}
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex h-12 items-center gap-2">
           <ThemeToggle />
           <UserMenu />
         </div>

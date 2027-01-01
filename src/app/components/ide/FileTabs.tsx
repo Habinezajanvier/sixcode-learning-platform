@@ -1,5 +1,6 @@
 import { FileCode2, Lock } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { tabListStyles, tabStyles } from "@/app/components/ui/tab-styles";
+import { cn } from "@/app/components/ui/utils";
 
 interface FileTabsProps {
   files: IExerciseFile[];
@@ -12,16 +13,15 @@ export function FileTabs({ files, activePath, onSelect }: FileTabsProps) {
     <div
       role="tablist"
       aria-label="Files"
-      className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto px-2 py-1.5"
+      className={cn(tabListStyles({ inBar: true }), "flex-1 px-2")}
     >
       {files.map((file) => (
-        <Button
+        <button
           key={file.id}
+          type="button"
           role="tab"
           aria-selected={file.filePath === activePath}
-          size="sm"
-          variant={file.filePath === activePath ? "secondary" : "ghost"}
-          className="font-mono text-xs"
+          className={cn(tabStyles(), "font-mono text-xs")}
           onClick={() => onSelect(file.filePath)}
         >
           <FileCode2 />
@@ -32,7 +32,7 @@ export function FileTabs({ files, activePath, onSelect }: FileTabsProps) {
               aria-label="Read-only"
             />
           )}
-        </Button>
+        </button>
       ))}
     </div>
   );

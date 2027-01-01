@@ -1,4 +1,6 @@
 import * as TabsPrimitive from "@radix-ui/react-tabs";
+import type { VariantProps } from "class-variance-authority";
+import { tabListStyles, tabStyles } from "./tab-styles";
 import { cn } from "./utils";
 
 /** Arrow keys move between tabs; only the active panel is in the tab order. */
@@ -17,15 +19,15 @@ function Tabs({
 
 function TabsList({
   className,
+  look,
+  inBar,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.List>) {
+}: React.ComponentProps<typeof TabsPrimitive.List> &
+  VariantProps<typeof tabListStyles>) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn(
-        "no-scrollbar inline-flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-muted p-1",
-        className,
-      )}
+      className={cn(tabListStyles({ look, inBar }), className)}
       {...props}
     />
   );
@@ -33,15 +35,25 @@ function TabsList({
 
 function TabsTrigger({
   className,
+  look,
+  onPointerDown,
+  onBlur,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+}: React.ComponentProps<typeof TabsPrimitive.Trigger> &
+  VariantProps<typeof tabStyles>) {
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
-      className={cn(
-        "inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm [&_svg]:size-4 [&_svg]:shrink-0",
-        className,
-      )}
+      className={cn(tabStyles({ look }), className)}
+      // Browsers can take a first click for keyboard focus, so clicks are marked.
+      onPointerDown={(event) => {
+        event.currentTarget.dataset.pointer = "";
+        onPointerDown?.(event);
+      }}
+      onBlur={(event) => {
+        delete event.currentTarget.dataset.pointer;
+        onBlur?.(event);
+      }}
       {...props}
     />
   );
