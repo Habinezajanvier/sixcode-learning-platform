@@ -15,6 +15,7 @@ const AREAS: { label: string; to?: () => string }[] = [
   { label: "Content" },
   { label: "Execution profiles", to: learnPaths.executionProfiles },
   { label: "Assessment profiles", to: learnPaths.assessmentProfiles },
+  { label: "Contests", to: learnPaths.manageContests },
 ];
 
 /** Switches between the areas an academy user manages. */

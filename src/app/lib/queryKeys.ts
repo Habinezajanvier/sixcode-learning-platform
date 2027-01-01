@@ -67,6 +67,9 @@ export const queryKeys = {
     lists: () => ["contests", "list"] as const,
     list: (query: ContestQuery) => ["contests", "list", query] as const,
     detail: (id: string) => ["contests", id] as const,
+    managed: (query: ManagedContestQuery) =>
+      ["contests", "manage", "list", query] as const,
+    managedDetail: (id: string) => ["contests", "manage", id] as const,
     registration: (id: string) => ["contests", id, "registration"] as const,
     exercise: (id: string, contestExerciseId: string) =>
       ["contests", id, "exercises", contestExerciseId] as const,
