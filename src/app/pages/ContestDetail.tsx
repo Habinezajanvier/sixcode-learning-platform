@@ -4,6 +4,7 @@ import { ContestCountdown } from "@/app/components/contests/ContestCountdown";
 import { ContestExercises } from "@/app/components/contests/ContestExercises";
 import { ContestFacts } from "@/app/components/contests/ContestFacts";
 import { ContestRegistrationPanel } from "@/app/components/contests/ContestRegistrationPanel";
+import { ContestResults } from "@/app/components/contests/results/ContestResults";
 import { ContestScoring } from "@/app/components/contests/ContestScoring";
 import { Markdown } from "@/app/components/learning/markdown/Markdown";
 import { Badge } from "@/app/components/ui/badge";
@@ -17,6 +18,7 @@ import { Typography } from "@/app/components/ui/typography";
 import { useContestRefresh } from "@/app/hooks/contestClock.hooks";
 import { useContest } from "@/app/hooks/contests.hooks";
 import { contestStatus } from "@/app/lib/contest";
+import { resultsStage } from "@/app/lib/contestResults";
 import { isUuid, notFound } from "@/app/lib/ids";
 import { learnPaths } from "@/app/lib/learning";
 
@@ -42,6 +44,7 @@ export function ContestDetail() {
 
 function ContestPage({ contest: data }: { contest: IContestDetail }) {
   useContestRefresh(data);
+  const stage = resultsStage(data);
 
   return (
     <div className="space-y-12">
@@ -81,6 +84,11 @@ function ContestPage({ contest: data }: { contest: IContestDetail }) {
         </div>
       </div>
 
+      {stage && (
+        <Section title="Results">
+          <ContestResults contest={data} stage={stage} />
+        </Section>
+      )}
       {data.instructions && (
         <Section title="Rules">
           <Markdown content={data.instructions} />

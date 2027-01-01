@@ -4,7 +4,7 @@ import { renderRoutes } from "@/test/render";
 import { ContestDetail } from "./ContestDetail";
 
 const api = vi.hoisted(() => ({
-  contests: { get: vi.fn(), registration: vi.fn() },
+  contests: { get: vi.fn(), registration: vi.fn(), leaderboard: vi.fn() },
   learning: { learningPath: vi.fn() },
   progress: { enrollments: vi.fn() },
 }));
@@ -128,6 +128,33 @@ describe("ContestDetail", () => {
 
     const clock = await screen.findByRole("region", { name: "Starting soon" });
     expect(clock).toHaveTextContent("Checking for the latest status…");
+  });
+
+  it("shows the results section once the contest is over", async () => {
+    api.contests.get.mockResolvedValue({
+      success: true,
+      data: contest({ status: "finalized", exercises: [exercise(1)] }),
+    });
+    api.contests.leaderboard.mockResolvedValue({
+      success: true,
+      data: {
+        contestId: CONTEST_ID,
+        scope: "full",
+        standings: { items: [], meta: { page: 1, limit: 50, total: 0 } },
+        me: null,
+        serverTime: new Date().toISOString(),
+      },
+    });
+    render();
+
+    expect(
+      await screen.findByRole("heading", { name: "Results" }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText("Final results")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Leaderboard" })).toHaveAttribute(
+      "href",
+      `/learn/contests/${CONTEST_ID}/leaderboard`,
+    );
   });
 
   it("keeps the exercises hidden until the contest starts", async () => {

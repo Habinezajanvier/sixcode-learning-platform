@@ -8,6 +8,8 @@ import {
   LEADERBOARD_PAGE_SIZE,
   useContestLeaderboard,
 } from "@/app/hooks/leaderboard.hooks";
+import { resultsStage } from "@/app/lib/contestResults";
+import { ResultsStatus } from "../results/ResultsStatus";
 import { leaderboardColumns } from "./leaderboardColumns";
 import { LiveIndicator } from "./LiveIndicator";
 import { MyStanding } from "./MyStanding";
@@ -22,6 +24,7 @@ export function LeaderboardView({ contest }: { contest: IContestDetail }) {
   const [page, setPage] = useState(1);
   const board = useContestLeaderboard(contest, page);
   const exercises = contest.exercises ?? [];
+  const stage = resultsStage(contest);
 
   if (board.error && !board.data) {
     return (
@@ -42,6 +45,7 @@ export function LeaderboardView({ contest }: { contest: IContestDetail }) {
         live={board.live}
         serverTime={serverTime}
       />
+      {stage && <ResultsStatus stage={stage} />}
       {me && <MyStanding me={me} exerciseCount={exercises.length} />}
       {standings ? (
         <DataTable
