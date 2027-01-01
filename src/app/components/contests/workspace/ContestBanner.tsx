@@ -1,6 +1,8 @@
 import { Trophy } from "lucide-react";
+import { Link } from "react-router";
 import { useContestStanding } from "@/app/hooks/contests.hooks";
 import { exercisePointsText, exerciseStanding } from "@/app/lib/contest";
+import { learnPaths } from "@/app/lib/learning";
 
 interface ContestBannerProps {
   contest: IContestDetail;
@@ -25,7 +27,7 @@ export function ContestBanner({
       className="flex items-start gap-3 border-b bg-brand/5 px-4 py-3 text-sm"
     >
       <Trophy aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
-      <div className="min-w-0 space-y-0.5">
+      <div className="min-w-0 flex-1 space-y-0.5">
         <p className="font-medium">
           Contest exercise · worth {exercisePointsText(contestExercise)}
         </p>
@@ -40,6 +42,12 @@ export function ContestBanner({
               : ""}
         </p>
       </div>
+      <Link
+        to={learnPaths.contestLeaderboard(contest.id)}
+        className="shrink-0 font-medium text-brand underline-offset-4 hover:underline"
+      >
+        Leaderboard
+      </Link>
     </section>
   );
 }
