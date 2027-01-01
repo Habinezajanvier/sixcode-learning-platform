@@ -1,4 +1,5 @@
-import { LogOut } from "lucide-react";
+import { ChartNoAxesColumn, LogOut, Settings2 } from "lucide-react";
+import { Link } from "react-router";
 import { Button } from "@/app/components/ui/button";
 import {
   DropdownMenu,
@@ -10,6 +11,8 @@ import {
 } from "@/app/components/ui/dropdown-menu";
 import { Typography } from "@/app/components/ui/typography";
 import { useAuth } from "@/app/context/auth";
+import { learnPaths } from "@/app/lib/learning";
+import { canManageContent } from "@/app/lib/permissions";
 
 export function UserMenu() {
   const { user, logout } = useAuth();
@@ -39,6 +42,21 @@ export function UserMenu() {
             {user.email}
           </Typography>
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link to={learnPaths.progress()}>
+            <ChartNoAxesColumn />
+            Progress
+          </Link>
+        </DropdownMenuItem>
+        {canManageContent(user) && (
+          <DropdownMenuItem asChild>
+            <Link to={learnPaths.manage()}>
+              <Settings2 />
+              Manage
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onSelect={logout}>
           <LogOut />
