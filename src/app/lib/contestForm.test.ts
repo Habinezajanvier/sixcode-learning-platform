@@ -105,5 +105,20 @@ describe("contest form", () => {
         ]),
       ),
     ).toEqual(['"Sum" isn\'t published.', '"Sum" has no assessment profile.']);
+    const ready = contest([
+      {
+        exercise: {
+          id: "e1",
+          title: "Sum",
+          status: "published",
+          assessmentProfileId: "a1",
+        },
+      },
+    ]);
+    expect(contestReadiness(ready)).toEqual([]);
+    expect(contestReadiness(ready, { e1: 0 })).toEqual([
+      '"Sum" has no language.',
+    ]);
+    expect(contestReadiness(ready, { e1: 2 })).toEqual([]);
   });
 });

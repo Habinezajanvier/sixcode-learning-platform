@@ -14,7 +14,7 @@ const api = vi.hoisted(() => {
     remove: vi.fn(),
   };
   return {
-    learning: { learningPaths: vi.fn(), exercises: vi.fn() },
+    learning: { learningPaths: vi.fn(), exercises: vi.fn(), exercise: vi.fn() },
     contestManagement: {
       contests: { create: vi.fn(), update: vi.fn(), remove: vi.fn() },
       contestExercises,
@@ -25,6 +25,8 @@ const api = vi.hoisted(() => {
       unpublish: vi.fn(),
       cancel: vi.fn(),
       rotateInviteCode: vi.fn(),
+      participants: vi.fn(),
+      events: vi.fn(),
     },
   };
 });
@@ -119,16 +121,49 @@ beforeEach(() => {
   m.unpublish.mockResolvedValue(ok(contest()));
   m.cancel.mockResolvedValue(ok(contest({ status: "cancelled" })));
   m.rotateInviteCode.mockResolvedValue(ok({ inviteCode: "NEWCODE" }));
-  api.learning.learningPaths.mockResolvedValue({
+  m.participants.mockResolvedValue({
     success: true,
-    data: [{ id: PATH, title: "Python Programming" }],
-    meta: {},
+    data: [],
+    meta: { page: 1, limit: 20, total: 0, totalPages: 0, hasNext: false },
   });
-  api.learning.exercises.mockResolvedValue({
+  m.events.mockResolvedValue({
     success: true,
-    data: [{ id: EX, title: "Sum two numbers", status: "published" }],
-    meta: {},
+    data: [],
+    meta: { page: 1, limit: 20, total: 0, totalPages: 0, hasNext: false },
   });
+  // The eligibility picker must walk every page, not stop at the first.
+  api.learning.learningPaths.mockImplementation(
+    async ({ page }: { page: number }) => ({
+      success: true,
+      data:
+        page === 1
+          ? [
+              {
+                id: "00000000-0000-4000-8000-0000000000a0",
+                title: "Algorithms",
+              },
+            ]
+          : [{ id: PATH, title: "Python Programming" }],
+      meta: { page, limit: 100, total: 2, totalPages: 2, hasNext: page === 1 },
+    }),
+  );
+  api.learning.exercise.mockResolvedValue(ok({ id: EX, languages: [] }));
+  api.learning.exercises.mockImplementation(
+    async ({ page }: { page: number }) => ({
+      success: true,
+      data:
+        page === 1
+          ? [
+              {
+                id: "00000000-0000-4000-8000-0000000000e0",
+                title: "Warm up",
+                status: "published",
+              },
+            ]
+          : [{ id: EX, title: "Sum two numbers", status: "published" }],
+      meta: { page, limit: 20, total: 2, totalPages: 2, hasNext: page === 1 },
+    }),
+  );
 });
 
 describe("contest management", () => {
@@ -210,6 +245,13 @@ describe("contest management", () => {
     expect(
       within(dialog).getByText("Choose the exercise to add."),
     ).toBeInTheDocument();
+    await within(dialog).findByRole("option", { name: "Warm up" });
+    expect(
+      within(dialog).queryByRole("option", { name: "Sum two numbers" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Load more exercises" }),
+    );
 
     await waitFor(() =>
       expect(
@@ -254,6 +296,9 @@ describe("contest management", () => {
 
     expect(
       await screen.findByText('"Sum two numbers" has no assessment profile.'),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText('"Sum two numbers" has no language.'),
     ).toBeInTheDocument();
     expect(screen.getByText("100 marks · weight 1")).toBeInTheDocument();
 

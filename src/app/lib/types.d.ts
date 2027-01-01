@@ -977,6 +977,50 @@ interface ContestExerciseBody {
   position?: number;
 }
 
+/**
+ * `GET /contests/:id/participants` (academy): a participant as the organisers see
+ * them. The learner's platform reference is left out; they are named by their
+ * display name.
+ */
+interface IContestParticipant {
+  id: string;
+  displayName: string | null;
+  status: ContestParticipantStatus;
+  registeredAt: string;
+  startedAt: string;
+  deadlineAt: string;
+  /** Set by the backend once results are final. */
+  finalScore: number | null;
+  finalRank: number | null;
+  disqualifiedAt: string | null;
+  disqualificationReason: string | null;
+}
+
+interface ContestParticipantQuery extends Pick<ListQuery, "page" | "limit"> {
+  status?: ContestParticipantStatus;
+}
+
+type ContestEventType =
+  | "contest_published"
+  | "contest_unpublished"
+  | "contest_cancelled"
+  | "status_changed"
+  | "participant_registered"
+  | "participant_withdrawn"
+  | "participant_disqualified"
+  | "participant_reinstated"
+  | "submission_received"
+  | "score_updated"
+  | "results_finalized";
+
+/** `GET /contests/:id/events` (academy): one entry of a contest's history, newest first. */
+interface IContestEvent {
+  id: string;
+  createdAt: string;
+  eventType: ContestEventType;
+  eventData: Record<string, unknown>;
+}
+
 interface ManagedContestQuery extends ContestQuery {
   visibility?: ContestVisibility;
 }

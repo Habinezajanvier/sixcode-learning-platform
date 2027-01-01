@@ -105,9 +105,13 @@ export function contestActions(status: ContestStatus): ContestAction[] {
 
 /**
  * What would stop the backend publishing this draft: it needs exercises, each
- * published and assessed. Languages are checked only by the backend.
+ * published, assessed and offered in a language. `languageCounts` holds each
+ * exercise's number of languages once loaded; an exercise not yet loaded isn't flagged.
  */
-export function contestReadiness(contest: IManagedContest): string[] {
+export function contestReadiness(
+  contest: IManagedContest,
+  languageCounts: Partial<Record<string, number>> = {},
+): string[] {
   if (!contest.exercises.length) {
     return ["Add at least one exercise before publishing."];
   }
@@ -117,6 +121,9 @@ export function contestReadiness(contest: IManagedContest): string[] {
       : []),
     ...(!exercise.assessmentProfileId
       ? [`"${exercise.title}" has no assessment profile.`]
+      : []),
+    ...(languageCounts[exercise.id] === 0
+      ? [`"${exercise.title}" has no language.`]
       : []),
   ]);
 }

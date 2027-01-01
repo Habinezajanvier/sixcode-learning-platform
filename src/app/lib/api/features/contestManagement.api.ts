@@ -64,6 +64,61 @@ export default {
     return data;
   },
 
+  /** One page of a contest's participants, oldest registration first. */
+  participants: async (
+    id: string,
+    query: ContestParticipantQuery,
+    options: RequestOptions = {},
+  ): Promise<PaginatedResult<IContestParticipant>> => {
+    const { data } = await axiosInstance.get<
+      PaginatedResult<IContestParticipant>
+    >(`${url}/${id}/participants`, {
+      params: { orderType: "asc", ...query },
+      ...options,
+    });
+    return data;
+  },
+
+  /** Disqualifies a registered participant; the backend re-ranks the contest. */
+  disqualify: async (
+    id: string,
+    participantId: string,
+    reason: string,
+    options: RequestOptions = {},
+  ): Promise<void> => {
+    await axiosInstance.post(
+      `${url}/${id}/participants/${participantId}/disqualify`,
+      { reason },
+      options,
+    );
+  },
+
+  /** Restores a disqualified participant; the backend re-ranks the contest. */
+  reinstate: async (
+    id: string,
+    participantId: string,
+    options: RequestOptions = {},
+  ): Promise<void> => {
+    await axiosInstance.post(
+      `${url}/${id}/participants/${participantId}/reinstate`,
+      {},
+      options,
+    );
+  },
+
+  /** One page of the contest's history, newest first. */
+  events: async (
+    id: string,
+    query: Pick<ListQuery, "page" | "limit">,
+    options: RequestOptions = {},
+  ): Promise<PaginatedResult<IContestEvent>> => {
+    const { data } = await axiosInstance.get<PaginatedResult<IContestEvent>>(
+      `${url}/${id}/events`,
+      { params: query, ...options },
+    );
+    return data;
+  },
+
   /** One draft contest's exercises. */
   exercises: (contestId: string) =>
     resource<
