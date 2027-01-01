@@ -1,8 +1,9 @@
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
-import { FieldHint, FormField } from "@/app/components/ui/label";
+import { FormField } from "@/app/components/ui/label";
 import { Input } from "@/app/components/ui/input";
 import { localTimeZone } from "@/app/lib/format";
 import type { ContestFormValues } from "@/app/lib/zod-schema";
+import { ContestSettingsGroup } from "./ContestSettingsGroup";
 
 interface ContestScheduleFieldsProps {
   register: UseFormRegister<ContestFormValues>;
@@ -23,12 +24,10 @@ const TIMES: {
   {
     name: "registrationStartAt",
     label: "Registration opens",
-    hint: "Empty: as soon as it's published.",
   },
   {
     name: "registrationEndAt",
     label: "Registration closes",
-    hint: "Empty: when the contest ends.",
   },
 ];
 
@@ -38,43 +37,38 @@ export function ContestScheduleFields({
   errors,
 }: ContestScheduleFieldsProps) {
   return (
-    <fieldset className="space-y-4">
-      <legend className="text-sm font-medium">Schedule</legend>
-      <FieldHint>Times are in your time zone, {localTimeZone()}.</FieldHint>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {TIMES.map(({ name, label, required, hint }) => (
-          <FormField
-            key={name}
-            id={`contest-${name}`}
-            label={label}
-            required={required}
-            optional={!required}
-            hint={hint}
-            error={errors[name]?.message}
-          >
-            <Input
-              id={`contest-${name}`}
-              type="datetime-local"
-              aria-invalid={!!errors[name]}
-              {...register(name)}
-            />
-          </FormField>
-        ))}
+    <ContestSettingsGroup title={`Schedule (TZ: ${localTimeZone()})`}>
+      {TIMES.map(({ name, label, required, hint }) => (
         <FormField
-          id="contest-duration"
-          label="Time limit per learner (minutes)"
-          optional
-          hint="Counted from the start, or from registering if later. Empty: until the end."
-          error={errors.durationMinutes?.message}
+          key={name}
+          id={`contest-${name}`}
+          label={label}
+          required={required}
+          optional={!required}
+          hint={hint}
+          error={errors[name]?.message}
         >
           <Input
-            id="contest-duration"
-            inputMode="numeric"
-            aria-invalid={!!errors.durationMinutes}
-            {...register("durationMinutes")}
+            id={`contest-${name}`}
+            type="datetime-local"
+            aria-invalid={!!errors[name]}
+            {...register(name)}
           />
         </FormField>
-      </div>
-    </fieldset>
+      ))}
+      <FormField
+        id="contest-duration"
+        label="Time limit per learner (minutes)"
+        optional
+        error={errors.durationMinutes?.message}
+      >
+        <Input
+          id="contest-duration"
+          inputMode="numeric"
+          aria-invalid={!!errors.durationMinutes}
+          {...register("durationMinutes")}
+        />
+      </FormField>
+    </ContestSettingsGroup>
   );
 }

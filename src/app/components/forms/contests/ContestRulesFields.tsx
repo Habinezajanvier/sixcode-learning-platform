@@ -9,6 +9,7 @@ import {
   SCORING_OPTIONS,
 } from "@/app/lib/contestForm";
 import type { ContestFormValues } from "@/app/lib/zod-schema";
+import { ContestSettingsGroup } from "./ContestSettingsGroup";
 
 interface ContestRulesFieldsProps {
   register: UseFormRegister<ContestFormValues>;
@@ -49,7 +50,7 @@ export function ContestRulesFields({
   const count = (
     name: "maxParticipants" | "submissionLimit",
     label: string,
-    hint: string,
+    hint?: string,
   ) => (
     <FormField
       id={`contest-${name}`}
@@ -69,49 +70,30 @@ export function ContestRulesFields({
 
   return (
     <>
-      <fieldset className="space-y-4">
-        <legend className="text-sm font-medium">Participation</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {choice("visibility", "Visibility", CONTEST_VISIBILITY_OPTIONS)}
-          <FormField
-            id="contest-learningPathId"
-            label="Eligibility"
-            hint="The backend checks enrollment again when learners register."
-          >
-            <Select id="contest-learningPathId" {...register("learningPathId")}>
-              <option value="">Every learner</option>
-              {paths.map((path) => (
-                <option key={path.id} value={path.id}>
-                  Learners enrolled in {path.title}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          {count("maxParticipants", "Most participants", "Empty: no limit.")}
-          {count(
-            "submissionLimit",
-            "Submissions per exercise",
-            "Empty: no limit. Failed or cancelled ones don't count.",
-          )}
-          {choice(
-            "lateSubmissionPolicy",
-            "After a learner's time is up",
-            LATE_POLICY_OPTIONS,
-          )}
-        </div>
-      </fieldset>
-      <fieldset className="space-y-4">
-        <legend className="text-sm font-medium">Scoring and leaderboard</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {choice(
-            "scoringStrategy",
-            "Scoring",
-            SCORING_OPTIONS,
-            "The server scores and ranks; each exercise's marks and weight are set below.",
-          )}
-          {choice("leaderboardVisibility", "Leaderboard", LEADERBOARD_OPTIONS)}
-        </div>
-      </fieldset>
+      <ContestSettingsGroup title="Participation">
+        {choice("visibility", "Visibility", CONTEST_VISIBILITY_OPTIONS)}
+        <FormField id="contest-learningPathId" label="Eligibility">
+          <Select id="contest-learningPathId" {...register("learningPathId")}>
+            <option value="">Every learner</option>
+            {paths.map((path) => (
+              <option key={path.id} value={path.id}>
+                Learners enrolled in {path.title}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        {count("maxParticipants", "Most participants")}
+        {count("submissionLimit", "Submissions per exercise")}
+        {choice(
+          "lateSubmissionPolicy",
+          "After a learner's time is up",
+          LATE_POLICY_OPTIONS,
+        )}
+      </ContestSettingsGroup>
+      <ContestSettingsGroup title="Scoring and leaderboard">
+        {choice("scoringStrategy", "Scoring", SCORING_OPTIONS)}
+        {choice("leaderboardVisibility", "Leaderboard", LEADERBOARD_OPTIONS)}
+      </ContestSettingsGroup>
     </>
   );
 }

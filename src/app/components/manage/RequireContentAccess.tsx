@@ -1,6 +1,7 @@
-import { Outlet } from "react-router";
+import { Outlet, useMatch } from "react-router";
 import { ErrorState } from "@/app/components/ui/error-state";
 import { useAuth } from "@/app/context/auth";
+import { learnPaths } from "@/app/lib/learning";
 import { canManageContent } from "@/app/lib/permissions";
 import { ManageNav } from "./ManageNav";
 
@@ -13,12 +14,14 @@ const FORBIDDEN: AppError = {
 /** Opens the content-management screens to users the backend lets write content. */
 export function RequireContentAccess() {
   const { user } = useAuth();
+  // Writing a new contest is a focused screen; its breadcrumbs lead back.
+  const focused = useMatch(learnPaths.newContest());
   if (!canManageContent(user)) {
     return <ErrorState error={FORBIDDEN} entity="area" />;
   }
   return (
     <div className="space-y-6">
-      <ManageNav />
+      {!focused && <ManageNav />}
       <Outlet />
     </div>
   );
