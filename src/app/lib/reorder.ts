@@ -23,3 +23,12 @@ export function positionUpdates(items: Positioned[]) {
     item.position === position ? [] : [{ id: item.id, position }],
   );
 }
+
+/** The items in authored order, ties broken by creation as the backend breaks them. */
+export function byPosition<T extends Positioned & { createdAt: string }>(
+  items: T[],
+): T[] {
+  return [...items].sort(
+    (a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt),
+  );
+}

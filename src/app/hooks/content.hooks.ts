@@ -12,6 +12,7 @@ interface Content {
   courses: { entity: ICourse; body: CourseBody };
   modules: { entity: IModule; body: ModuleBody };
   lessons: { entity: ILesson; body: LessonBody };
+  exercises: { entity: IManagedExercise; body: ExerciseBody };
 }
 type Kind = keyof Content;
 type Body<K extends Kind> = Content[K]["body"];
@@ -69,7 +70,7 @@ export function useModuleExercises(moduleId: string | undefined) {
 }
 
 /** A write to learning content; afterwards, everything a learner or author reads of it refetches. */
-function useContentMutation<TVars, TResult>(
+export function useContentMutation<TVars, TResult>(
   mutationFn: (vars: TVars) => Promise<TResult>,
 ) {
   const client = useQueryClient();
@@ -107,7 +108,9 @@ export function useDeleteContent(kind: Kind) {
  * backend has no reorder endpoint. A failure part-way leaves what was saved, which the
  * refetch then shows.
  */
-export function useReorderContent(kind: "courses" | "modules" | "lessons") {
+export function useReorderContent(
+  kind: "courses" | "modules" | "lessons" | "exercises",
+) {
   return useContentMutation(
     async (items: { id: string; position: number }[]) => {
       for (const { id, position } of positionUpdates(items)) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveItem, positionUpdates } from "./reorder";
+import { byPosition, moveItem, positionUpdates } from "./reorder";
 
 const item = (id: string, position: number) => ({ id, position });
 
@@ -30,5 +30,22 @@ describe("positionUpdates", () => {
         { id: "c", position: 2 },
       ],
     );
+  });
+});
+
+describe("byPosition", () => {
+  it("sorts by position, then by creation", () => {
+    const at = (id: string, position: number, createdAt: string) => ({
+      id,
+      position,
+      createdAt,
+    });
+    expect(
+      byPosition([
+        at("c", 1, "2027-01-01"),
+        at("b", 0, "2027-01-02"),
+        at("a", 0, "2027-01-01"),
+      ]).map((i) => i.id),
+    ).toEqual(["a", "b", "c"]);
   });
 });

@@ -18,6 +18,9 @@ export const learnPaths = {
   manageLesson: (id: string) => `/learn/manage/lessons/${id}`,
   newLesson: (moduleId: string) =>
     `/learn/manage/lessons/new?module=${encodeURIComponent(moduleId)}`,
+  manageExercise: (id: string) => `/learn/manage/exercises/${id}`,
+  newExercise: (moduleId: string) =>
+    `/learn/manage/exercises/new?module=${encodeURIComponent(moduleId)}`,
   contestExercise: (contestId: string, contestExerciseId: string) =>
     `/learn/contests/${contestId}/exercises/${contestExerciseId}`,
 };
