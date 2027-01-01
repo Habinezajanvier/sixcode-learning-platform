@@ -246,6 +246,7 @@ describe("ContestLeaderboard", () => {
     expect(socket.subscribe).not.toHaveBeenCalled();
     expect(screen.queryByText("Live updates")).toBeNull();
     expect(screen.queryByText(/Refreshing every/)).toBeNull();
+    expect(screen.getByText("Final results")).toBeInTheDocument();
   });
 
   it("renders not found for a malformed id without asking the backend", async () => {
