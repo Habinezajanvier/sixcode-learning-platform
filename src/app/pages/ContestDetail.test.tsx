@@ -97,6 +97,39 @@ describe("ContestDetail", () => {
     expect(facts).toHaveTextContent("everyone’s once it ends");
   });
 
+  it("counts down to the contest's next milestone, in the learner's time zone", async () => {
+    const soon = (ms: number) => new Date(Date.now() + ms).toISOString();
+    api.contests.get.mockResolvedValue({
+      success: true,
+      data: contest({
+        registrationEndAt: soon((2 * 24 + 3) * 3_600_000 + 60_000),
+        startAt: soon(4 * 24 * 3_600_000),
+      }),
+    });
+    render();
+
+    const clock = await screen.findByRole("region", {
+      name: "Registration closes in",
+    });
+    expect(clock).toHaveTextContent("2 days 3 h");
+    expect(screen.getByText(/Times are in your time zone/)).toBeInTheDocument();
+  });
+
+  it("waits for the backend once a milestone passes", async () => {
+    api.contests.get.mockResolvedValue({
+      success: true,
+      data: contest({
+        status: "scheduled",
+        registrationEndAt: null,
+        startAt: new Date(Date.now() - 5_000).toISOString(),
+      }),
+    });
+    render();
+
+    const clock = await screen.findByRole("region", { name: "Starting soon" });
+    expect(clock).toHaveTextContent("Checking for the latest status…");
+  });
+
   it("keeps the exercises hidden until the contest starts", async () => {
     render();
 

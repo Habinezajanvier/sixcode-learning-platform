@@ -7,7 +7,7 @@ import {
   registrationPeriod,
   submissionLimitText,
 } from "@/app/lib/contest";
-import { formatDateTime } from "@/app/lib/format";
+import { formatDateTime, localTimeZone } from "@/app/lib/format";
 import { ContestEligibility } from "./ContestEligibility";
 
 function When({ iso }: { iso: string }) {
@@ -56,6 +56,9 @@ export function ContestFacts({
             </div>
           ))}
         </dl>
+        <Typography variant="caption" className="text-muted-foreground">
+          Times are in your time zone ({localTimeZone()}).
+        </Typography>
       </CardContent>
     </Card>
   );

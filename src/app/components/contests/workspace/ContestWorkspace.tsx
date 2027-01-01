@@ -1,19 +1,19 @@
 import { WorkspaceView } from "@/app/components/ide/WorkspaceView";
 import { useContestExerciseSubmission } from "@/app/hooks/contestSubmission.hooks";
+import { useContestRefresh } from "@/app/hooks/contestClock.hooks";
 import { useExerciseWorkspace } from "@/app/hooks/exerciseWorkspace.hooks";
 import { useWorkspacePanels } from "@/app/hooks/ide.hooks";
 import { useWorkspaceRunner } from "@/app/hooks/workspaceRunner.hooks";
 import { ContestBanner } from "./ContestBanner";
 import { ContestIdeHeader } from "./ContestIdeHeader";
 import { ContestSubmissionHistory } from "./ContestSubmissionHistory";
+import { ContestTimeNotice } from "./ContestTimeNotice";
 
 export interface ContestWorkspaceProps {
   contest: IContestDetail;
   contestExercise: IContestExercise;
   exercise: IExerciseDetail;
   registration: IContestRegistration | null | undefined;
-  /** When the registration (and its server time) arrived, by this device's clock. */
-  registrationReceivedAt: number;
   languageId?: string;
   onLanguageChange: (languageId: string) => void;
 }
@@ -27,10 +27,10 @@ export function ContestWorkspace({
   contestExercise,
   exercise,
   registration,
-  registrationReceivedAt,
   languageId,
   onLanguageChange,
 }: ContestWorkspaceProps) {
+  useContestRefresh(contest);
   const workspace = useExerciseWorkspace(exercise, languageId, contest.id);
   const panels = useWorkspacePanels();
   const runner = useWorkspaceRunner(workspace, panels.showOutput);
@@ -51,14 +51,16 @@ export function ContestWorkspace({
       submission={submission}
       panels={panels}
       banner={
-        <ContestBanner contest={contest} contestExercise={contestExercise} />
+        <>
+          <ContestTimeNotice contest={contest} />
+          <ContestBanner contest={contest} contestExercise={contestExercise} />
+        </>
       }
       header={(onReset) => (
         <ContestIdeHeader
           contest={contest}
           contestExercise={contestExercise}
           registration={registration}
-          registrationReceivedAt={registrationReceivedAt}
           submission={submission}
           canRun={runner.canRun}
           isRunning={runner.isRunning}

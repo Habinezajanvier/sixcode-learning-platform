@@ -15,14 +15,12 @@ interface ContestIdeHeaderProps extends IdeActionsProps {
   contest: IContestDetail;
   contestExercise: IContestExercise;
   registration: IContestRegistration | null | undefined;
-  registrationReceivedAt: number;
 }
 
 export function ContestIdeHeader({
   contest,
   contestExercise,
   registration,
-  registrationReceivedAt,
   ...actions
 }: ContestIdeHeaderProps) {
   return (
@@ -48,11 +46,7 @@ export function ContestIdeHeader({
         </Typography>
       </div>
       {registration && contest.status === "active" && (
-        <ContestClock
-          deadlineAt={registration.deadlineAt}
-          serverTime={registration.serverTime}
-          receivedAt={registrationReceivedAt}
-        />
+        <ContestClock contest={contest} />
       )}
       <ContestExerciseNavigator
         contest={contest}

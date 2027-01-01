@@ -129,7 +129,6 @@ export function ContestExercise() {
       contestExercise={contestExercise}
       exercise={exercise.data}
       registration={registration.data}
-      registrationReceivedAt={registration.dataUpdatedAt}
     />
   );
 }
