@@ -27,14 +27,56 @@ export function useAssessmentProfiles() {
   });
 }
 
+/** An assessment profile's newest versions, newest first. */
+export function useAssessmentVersions(profileId: string | null, limit = 10) {
+  return useQuery({
+    queryKey: queryKeys.profiles.assessmentVersions(profileId ?? "", limit),
+    queryFn: ({ signal }) =>
+      api.profiles.assessmentVersions(
+        profileId!,
+        limit,
+        queryRequest({ signal }),
+      ),
+    select: (res) => res.data,
+    enabled: isUuid(profileId ?? undefined),
+  });
+}
+
 /** An assessment profile's newest version, or null before its first is recorded. */
 export function useLatestAssessmentVersion(profileId: string | null) {
+  const versions = useAssessmentVersions(profileId, 1);
+  return { ...versions, data: versions.data && (versions.data[0] ?? null) };
+}
+
+/** A page of assessment profiles for the management list. */
+export function useAssessmentProfilePage(query: AssessmentProfileQuery) {
   return useQuery({
-    queryKey: queryKeys.profiles.assessmentVersions(profileId ?? ""),
+    queryKey: queryKeys.profiles.assessmentPage(query),
     queryFn: ({ signal }) =>
-      api.profiles.assessmentVersions(profileId!, queryRequest({ signal })),
-    select: (res) => res.data[0] ?? null,
-    enabled: isUuid(profileId ?? undefined),
+      api.profiles.assessmentProfilePage(query, queryRequest({ signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** One assessment profile with its rules. */
+export function useAssessmentProfile(id: string | null | undefined) {
+  return useQuery({
+    queryKey: queryKeys.profiles.assessmentProfile(id ?? ""),
+    queryFn: ({ signal }) =>
+      api.profiles.assessmentProfile(id!, queryRequest({ signal })),
+    select: (res) => res.data,
+    enabled: isUuid(id ?? undefined),
+  });
+}
+
+/** The profile an exercise is graded by, its overrides and the rules they resolve to. */
+export function useExerciseAssessment(exerciseId: string) {
+  return useQuery({
+    queryKey: queryKeys.learning.exerciseAssessment(exerciseId),
+    queryFn: ({ signal }) =>
+      api.profiles.exerciseAssessment(exerciseId, queryRequest({ signal })),
+    select: (res) => res.data,
+    enabled: isUuid(exerciseId),
   });
 }
 
@@ -86,6 +128,21 @@ export function useExecutionProfileMutations() {
     ),
     update: useProfileMutation(
       ({ id, body }: { id: string; body: Partial<ExecutionProfileBody> }) =>
+        profiles.update(id, body),
+    ),
+    remove: useProfileMutation((id: string) => profiles.remove(id)),
+  };
+}
+
+/** Creates, changes and deletes assessment profiles. */
+export function useAssessmentProfileMutations() {
+  const profiles = api.profiles.assessment;
+  return {
+    create: useProfileMutation((body: AssessmentProfileBody) =>
+      profiles.create(body),
+    ),
+    update: useProfileMutation(
+      ({ id, body }: { id: string; body: Partial<AssessmentProfileBody> }) =>
         profiles.update(id, body),
     ),
     remove: useProfileMutation((id: string) => profiles.remove(id)),

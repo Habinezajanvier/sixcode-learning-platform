@@ -22,6 +22,8 @@ export const queryKeys = {
       ["learning", "exercises", "list", query] as const,
     exerciseLanguages: () => ["learning", "exercises", "languages"] as const,
     exercise: (id: string) => ["learning", "exercises", id] as const,
+    exerciseAssessment: (id: string) =>
+      ["learning", "exercises", id, "assessment"] as const,
     courseExercises: (courseId: string) =>
       ["learning", "courses", courseId, "exercises"] as const,
   },
@@ -33,8 +35,12 @@ export const queryKeys = {
     executionProfile: (id: string) =>
       ["profiles", "execution", "detail", id] as const,
     assessment: () => ["profiles", "assessment"] as const,
-    assessmentVersions: (id: string) =>
-      ["profiles", "assessment", id, "versions"] as const,
+    assessmentPage: (query: AssessmentProfileQuery) =>
+      ["profiles", "assessment", "page", query] as const,
+    assessmentProfile: (id: string) =>
+      ["profiles", "assessment", "detail", id] as const,
+    assessmentVersions: (id: string, limit: number) =>
+      ["profiles", "assessment", id, "versions", limit] as const,
   },
   dashboard: {
     all: () => ["dashboard"] as const,

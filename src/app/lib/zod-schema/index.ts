@@ -4,3 +4,4 @@ export * from "./inviteCode";
 export * from "./content";
 export * from "./exercise";
 export * from "./executionProfile";
+export * from "./assessmentProfile";

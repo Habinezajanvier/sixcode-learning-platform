@@ -140,6 +140,20 @@ export const routes: RouteObject[] = [
                         ),
                       },
                       {
+                        path: "assessment-profiles",
+                        lazy: page(
+                          () => import("./pages/ManageAssessmentProfiles"),
+                          "ManageAssessmentProfiles",
+                        ),
+                      },
+                      {
+                        path: "assessment-profiles/:profileId",
+                        lazy: page(
+                          () => import("./pages/ManageAssessmentProfile"),
+                          "ManageAssessmentProfile",
+                        ),
+                      },
+                      {
                         path: "exercises/new",
                         lazy: page(
                           () => import("./pages/ManageExercise"),

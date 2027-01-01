@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { cn } from "@/app/components/ui/utils";
 import { learnPaths } from "@/app/lib/learning";
 
@@ -10,26 +10,32 @@ const link = (active: boolean) =>
       : "text-muted-foreground hover:text-foreground",
   );
 
+// Content owns every other manage route (paths, courses, lessons, exercises).
+const AREAS: { label: string; to?: () => string }[] = [
+  { label: "Content" },
+  { label: "Execution profiles", to: learnPaths.executionProfiles },
+  { label: "Assessment profiles", to: learnPaths.assessmentProfiles },
+];
+
 /** Switches between the areas an academy user manages. */
 export function ManageNav() {
   const { pathname } = useLocation();
-  const profiles = pathname.startsWith(learnPaths.executionProfiles());
+  const area = AREAS.find(({ to }) => to && pathname.startsWith(to()))?.label;
   return (
     <nav aria-label="Manage" className="flex flex-wrap gap-1 border-b pb-3">
-      <NavLink
-        to={learnPaths.manage()}
-        className={link(!profiles)}
-        aria-current={profiles ? undefined : "page"}
-      >
-        Content
-      </NavLink>
-      <NavLink
-        to={learnPaths.executionProfiles()}
-        className={link(profiles)}
-        aria-current={profiles ? "page" : undefined}
-      >
-        Execution profiles
-      </NavLink>
+      {AREAS.map(({ label, to }) => {
+        const active = (area ?? "Content") === label;
+        return (
+          <Link
+            key={label}
+            to={(to ?? learnPaths.manage)()}
+            className={link(active)}
+            aria-current={active ? "page" : undefined}
+          >
+            {label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
