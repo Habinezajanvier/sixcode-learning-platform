@@ -11,6 +11,7 @@ export const learnPaths = {
   exercise: (id: string) => `/learn/exercises/${id}`,
   contests: () => "/learn/contests",
   contest: (id: string) => `/learn/contests/${id}`,
+  contestLeaderboard: (id: string) => `/learn/contests/${id}/leaderboard`,
   contestExercise: (contestId: string, contestExerciseId: string) =>
     `/learn/contests/${contestId}/exercises/${contestExerciseId}`,
 };

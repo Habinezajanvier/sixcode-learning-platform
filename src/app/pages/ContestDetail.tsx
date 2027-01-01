@@ -1,4 +1,5 @@
-import { useParams } from "react-router";
+import { Trophy } from "lucide-react";
+import { Link, useParams } from "react-router";
 import { ContestCountdown } from "@/app/components/contests/ContestCountdown";
 import { ContestExercises } from "@/app/components/contests/ContestExercises";
 import { ContestFacts } from "@/app/components/contests/ContestFacts";
@@ -6,6 +7,7 @@ import { ContestRegistrationPanel } from "@/app/components/contests/ContestRegis
 import { ContestScoring } from "@/app/components/contests/ContestScoring";
 import { Markdown } from "@/app/components/learning/markdown/Markdown";
 import { Badge } from "@/app/components/ui/badge";
+import { Button } from "@/app/components/ui/button";
 import { Breadcrumbs } from "@/app/components/ui/breadcrumbs";
 import { ErrorState } from "@/app/components/ui/error-state";
 import { PageSkeleton } from "@/app/components/ui/page-skeleton";
@@ -17,6 +19,8 @@ import { useContest } from "@/app/hooks/contests.hooks";
 import { contestStatus } from "@/app/lib/contest";
 import { isUuid, notFound } from "@/app/lib/ids";
 import { learnPaths } from "@/app/lib/learning";
+
+const STARTED: ContestStatus[] = ["active", "ended", "finalized"];
 
 export function ContestDetail() {
   const { contestId } = useParams();
@@ -59,6 +63,14 @@ function ContestPage({ contest: data }: { contest: IContestDetail }) {
             <Typography variant="h1">{data.title}</Typography>
             {data.description && (
               <Typography variant="lead">{data.description}</Typography>
+            )}
+            {STARTED.includes(data.status) && (
+              <Button asChild variant="neutral">
+                <Link to={learnPaths.contestLeaderboard(data.id)}>
+                  <Trophy aria-hidden />
+                  Leaderboard
+                </Link>
+              </Button>
             )}
           </div>
           <div className="w-full shrink-0 space-y-4 lg:w-80">
