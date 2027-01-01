@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NotificationProvider } from "@/app/context/notificationContext";
 import { browserExercise, EXERCISE_ID, exerciseFile } from "@/test/exercise";
 import { renderRoutes } from "@/test/render";
 import { ContestExercise } from "./ContestExercise";
@@ -117,7 +118,11 @@ const render = (id = CE1) =>
     [
       {
         path: "/learn/contests/:contestId/exercises/:contestExerciseId",
-        element: <ContestExercise />,
+        element: (
+          <NotificationProvider>
+            <ContestExercise />
+          </NotificationProvider>
+        ),
       },
       { path: "/learn/contests/:contestId", element: <p>Contest page</p> },
     ],
@@ -319,6 +324,53 @@ describe("ContestExercise", () => {
       CE1,
       expect.anything(),
     );
+  });
+
+  it("counts the learner's time down against the backend's clock", async () => {
+    // The backend is an hour ahead: of the 90 minutes left here, 30 remain.
+    api.contests.get.mockResolvedValue({
+      success: true,
+      data: contest({
+        endAt: new Date(Date.now() + 5 * 3_600_000).toISOString(),
+      }),
+    });
+    api.contests.registration.mockResolvedValue({
+      ...registration(),
+      deadlineAt: new Date(Date.now() + 90 * 60_000).toISOString(),
+      serverTime: new Date(Date.now() + 60 * 60_000).toISOString(),
+    });
+    render();
+
+    expect(await screen.findByText(/^(29:\d\d|30:00)$/)).toBeInTheDocument();
+  });
+
+  it("tells the learner their time is up, keeping the editor open", async () => {
+    api.contests.registration.mockResolvedValue({
+      ...registration(),
+      deadlineAt: new Date(Date.now() - 60_000).toISOString(),
+    });
+    render();
+
+    const notice = await screen.findByRole("alert");
+    expect(notice).toHaveTextContent("Your time is up");
+    expect(notice).toHaveTextContent("New submissions won't be accepted.");
+    expect(screen.getByText("Time's up")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("textbox", { name: "Editor for main.py" }),
+    ).toBeInTheDocument();
+  });
+
+  it("says when the contest has ended, and stops taking submissions", async () => {
+    api.contests.get.mockResolvedValue({
+      success: true,
+      data: contest({ status: "ended" }),
+    });
+    render();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The contest has ended",
+    );
+    expect(screen.queryByText(/^Time left/)).toBeNull();
   });
 
   it("keeps a finished contest's exercises to its participants", async () => {

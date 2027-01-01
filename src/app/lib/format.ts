@@ -29,6 +29,11 @@ export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso));
 }
 
+/** The learner's time zone, in which every date is shown: "Africa/Kigali". */
+export function localTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
 /** A length of time for people: "45 min", "1 h 30 min", "3 days". */
 export function formatMinutes(minutes: number): string {
   const days = Math.floor(minutes / 1440);

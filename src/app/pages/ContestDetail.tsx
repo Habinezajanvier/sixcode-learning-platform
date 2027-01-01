@@ -1,4 +1,5 @@
 import { useParams } from "react-router";
+import { ContestCountdown } from "@/app/components/contests/ContestCountdown";
 import { ContestExercises } from "@/app/components/contests/ContestExercises";
 import { ContestFacts } from "@/app/components/contests/ContestFacts";
 import { ContestRegistrationPanel } from "@/app/components/contests/ContestRegistrationPanel";
@@ -11,6 +12,7 @@ import { PageSkeleton } from "@/app/components/ui/page-skeleton";
 import { Section } from "@/app/components/ui/section";
 import { StatusBadge } from "@/app/components/ui/status-badge";
 import { Typography } from "@/app/components/ui/typography";
+import { useContestRefresh } from "@/app/hooks/contestClock.hooks";
 import { useContest } from "@/app/hooks/contests.hooks";
 import { contestStatus } from "@/app/lib/contest";
 import { isUuid, notFound } from "@/app/lib/ids";
@@ -31,7 +33,11 @@ export function ContestDetail() {
     );
   }
   if (!contest.data) return <PageSkeleton />;
-  const data = contest.data;
+  return <ContestPage contest={contest.data} />;
+}
+
+function ContestPage({ contest: data }: { contest: IContestDetail }) {
+  useContestRefresh(data);
 
   return (
     <div className="space-y-12">
@@ -56,6 +62,7 @@ export function ContestDetail() {
             )}
           </div>
           <div className="w-full shrink-0 space-y-4 lg:w-80">
+            <ContestCountdown contest={data} />
             <ContestRegistrationPanel contest={data} />
             <ContestFacts contest={data} />
           </div>

@@ -11,6 +11,8 @@ import { isUuid } from "@/app/lib/ids";
 import { queryKeys } from "@/app/lib/queryKeys";
 
 const keys = queryKeys.contests;
+/** A contest's status and the learner's registration move with the clock: keep them fresh. */
+const LIVE = { staleTime: 30_000, refetchOnWindowFocus: true } as const;
 
 /** One page of contests; the previous page stays on screen while the next loads. */
 export function useContests(query: ContestQuery) {
@@ -28,6 +30,7 @@ export function useContest(id: string | undefined) {
     queryFn: ({ signal }) => api.contests.get(id!, queryRequest({ signal })),
     select: (res) => res.data,
     enabled: isUuid(id),
+    ...LIVE,
   });
 }
 
@@ -60,6 +63,7 @@ export function useContestRegistration(id: string | undefined) {
     queryFn: ({ signal }) =>
       api.contests.registration(id!, queryRequest({ signal })),
     enabled: isUuid(id),
+    ...LIVE,
   });
 }
 
