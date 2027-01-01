@@ -39,6 +39,8 @@ export const queryKeys = {
       ["profiles", "assessment", "page", query] as const,
     assessmentProfile: (id: string) =>
       ["profiles", "assessment", "detail", id] as const,
+    testCases: (profileId: string) =>
+      ["profiles", "assessment", profileId, "test-cases"] as const,
     assessmentVersions: (id: string, limit: number) =>
       ["profiles", "assessment", id, "versions", limit] as const,
   },

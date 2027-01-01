@@ -5,11 +5,13 @@ import { DeleteContentButton } from "@/app/components/manage/DeleteContentButton
 import { AssessmentProfileDialog } from "@/app/components/profiles/AssessmentProfileDialog";
 import { AssessmentRulesList } from "@/app/components/profiles/AssessmentRulesList";
 import { AssessmentVersions } from "@/app/components/profiles/AssessmentVersions";
+import { TestCaseList } from "@/app/components/profiles/tests/TestCaseList";
 import { Alert } from "@/app/components/ui/alert";
 import { Button } from "@/app/components/ui/button";
 import { Card } from "@/app/components/ui/card";
 import { ErrorState } from "@/app/components/ui/error-state";
 import { PageSkeleton } from "@/app/components/ui/page-skeleton";
+import { Section } from "@/app/components/ui/section";
 import { Typography } from "@/app/components/ui/typography";
 import {
   useAssessmentProfile,
@@ -90,6 +92,12 @@ export function ManageAssessmentProfile() {
           <AssessmentVersions profileId={data.id} />
         </Card>
       </div>
+      <Section
+        title="Test cases"
+        description="They run in this order, for every exercise graded by this profile."
+      >
+        <TestCaseList profile={data} />
+      </Section>
       <AssessmentProfileDialog
         open={editing}
         onOpenChange={setEditing}
