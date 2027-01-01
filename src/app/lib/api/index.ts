@@ -1,4 +1,5 @@
 import authApi from "./features/auth.api";
+import contentApi from "./features/content.api";
 import contestsApi from "./features/contests.api";
 import dashboardApi from "./features/dashboard.api";
 import filesApi from "./features/files.api";
@@ -8,6 +9,7 @@ import submissionsApi from "./features/submissions.api";
 
 class Api {
   auth = authApi;
+  content = contentApi;
   contests = contestsApi;
   dashboard = dashboardApi;
   files = filesApi;

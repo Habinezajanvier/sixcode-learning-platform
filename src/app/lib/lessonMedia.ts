@@ -39,6 +39,14 @@ function providerUrl(
   return parsed.protocol === "https:" && onHost ? parsed : undefined;
 }
 
+/** Whether the backend would accept the URL for this provider: https on one of its hosts. */
+export function isProviderUrl(
+  provider: VideoProvider | EmbedProvider,
+  url: string,
+) {
+  return !!providerUrl(provider, url);
+}
+
 /** The player URL for a YouTube or Vimeo link; YouTube plays without tracking cookies. */
 export function videoEmbedUrl(
   provider: VideoProvider,
