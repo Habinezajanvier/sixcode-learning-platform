@@ -928,6 +928,59 @@ interface IContestExerciseDetail {
   exercise: IExerciseDetail;
 }
 
+type ContestScoringStrategy = "best_submission";
+
+/** An exercise as the management screens read it in a contest. */
+interface IManagedContestExercise extends Omit<IContestExercise, "exercise"> {
+  createdAt: string;
+  exercise: Pick<
+    IManagedExercise,
+    "id" | "title" | "status" | "visibility" | "assessmentProfileId"
+  >;
+}
+
+/**
+ * `GET /contests/:id` as an academy user reads it, whatever its status. Its
+ * scoring and ranking configuration objects are never read by the backend, so
+ * they are left out.
+ */
+interface IManagedContest extends IContest {
+  /** Set for private contests; learners join with it. */
+  inviteCode: string | null;
+  scoringStrategy: ContestScoringStrategy;
+  exercises: IManagedContestExercise[];
+}
+
+/** What the management screens write to a contest; `PATCH` takes any part of it. */
+type ContestBody = Pick<
+  IManagedContest,
+  | "title"
+  | "startAt"
+  | "endAt"
+  | "registrationStartAt"
+  | "registrationEndAt"
+  | "durationMinutes"
+  | "visibility"
+  | "maxParticipants"
+  | "submissionLimit"
+  | "lateSubmissionPolicy"
+  | "leaderboardVisibility"
+  | "scoringStrategy"
+  | "learningPathId"
+> & { description?: string; instructions?: string };
+
+/** `POST /contests/:id/exercises`; `PATCH` takes any part but the exercise. */
+interface ContestExerciseBody {
+  exerciseId: string;
+  maximumScore?: number;
+  scoringWeight?: number;
+  position?: number;
+}
+
+interface ManagedContestQuery extends ContestQuery {
+  visibility?: ContestVisibility;
+}
+
 /** `GET /contests/:id`: `exercises` is sent only once the contest has started. */
 interface IContestDetail extends IContest {
   exercises?: IContestExercise[];

@@ -154,6 +154,27 @@ export const routes: RouteObject[] = [
                         ),
                       },
                       {
+                        path: "contests",
+                        lazy: page(
+                          () => import("./pages/ManageContests"),
+                          "ManageContests",
+                        ),
+                      },
+                      {
+                        path: "contests/new",
+                        lazy: page(
+                          () => import("./pages/ManageContest"),
+                          "ManageContest",
+                        ),
+                      },
+                      {
+                        path: "contests/:contestId",
+                        lazy: page(
+                          () => import("./pages/ManageContest"),
+                          "ManageContest",
+                        ),
+                      },
+                      {
                         path: "exercises/new",
                         lazy: page(
                           () => import("./pages/ManageExercise"),

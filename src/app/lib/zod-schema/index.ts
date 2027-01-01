@@ -6,3 +6,4 @@ export * from "./exercise";
 export * from "./executionProfile";
 export * from "./assessmentProfile";
 export * from "./testCase";
+export * from "./contest";
