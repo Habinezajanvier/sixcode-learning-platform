@@ -338,6 +338,88 @@ interface IExerciseDetail extends IExercise {
   files: IExerciseFile[];
 }
 
+/** `GET /exercises/:id` as an author reads it: the detail with its grading link. */
+interface IManagedExercise extends IExerciseDetail {
+  assessmentProfileId: string | null;
+}
+
+/** `POST /exercises`; `PATCH` takes any part of it. */
+interface ExerciseBody {
+  moduleId: string;
+  lessonId?: string | null;
+  title: string;
+  description?: string;
+  instructions?: string;
+  inputDescription?: string | null;
+  outputDescription?: string | null;
+  samples?: IExerciseSample[];
+  difficulty: Difficulty;
+  exerciseType?: ExerciseType;
+  assessmentProfileId?: string | null;
+  maxScore?: number;
+  /** Milliseconds; null falls back to the language's profile. */
+  timeLimit?: number | null;
+  /** Megabytes; null falls back to the language's profile. */
+  memoryLimit?: number | null;
+  position?: number;
+  status?: PublicationStatus;
+  visibility?: ExerciseVisibility;
+}
+
+/** `POST /exercises/:id/languages`; `PATCH` changes only the default and position. */
+interface ExerciseLanguageBody {
+  executionProfileId: string;
+  isDefault?: boolean;
+  position?: number;
+}
+
+/** `POST /exercises/:id/files`; `PATCH` takes any part of it. */
+interface ExerciseFileBody {
+  /** `null` shares the file with every language. */
+  exerciseLanguageId?: string | null;
+  filePath: string;
+  content?: string;
+  language?: string;
+  isEntryPoint?: boolean;
+  isReadOnly?: boolean;
+  isRequired?: boolean;
+}
+
+type ExecutionProvider = "judge0" | "browser";
+
+/**
+ * `GET /execution-profiles` as an author chooses from it. The response also carries
+ * commands and the runtime environment, which are never typed or shown.
+ */
+interface IExecutionProfileOption extends IExecutionProfileSummary {
+  provider: ExecutionProvider;
+  /** Milliseconds. */
+  timeLimit: number;
+  /** Megabytes. */
+  memoryLimit: number;
+}
+
+type AssessmentType =
+  "output_match" | "function" | "test_suite" | "static_analysis" | "custom";
+
+/** `GET /assessment-profiles` as an author chooses from it. */
+interface IAssessmentProfileOption {
+  id: string;
+  name: string;
+  assessmentType: AssessmentType;
+  gradingStrategy: GradingStrategy;
+  feedbackVisibility: FeedbackVisibility;
+  passingPercentage: number;
+}
+
+/** `GET /assessment-profiles/:id/versions`: each snapshot the backend grades against. */
+interface IAssessmentProfileVersion {
+  id: string;
+  version: number;
+  checksum: string;
+  createdAt: string;
+}
+
 /* Learner progress. Counts and percentages are computed by the backend; the
  * frontend only displays them. */
 

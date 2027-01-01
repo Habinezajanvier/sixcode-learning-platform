@@ -6,6 +6,7 @@ import { Typography } from "@/app/components/ui/typography";
 import { useDeleteContent, useUpdateContent } from "@/app/hooks/content.hooks";
 import { ContentFormDialog } from "./ContentFormDialog";
 import { DeleteContentButton } from "./DeleteContentButton";
+import { ModuleExercises } from "./ModuleExercises";
 import { ModuleLessons } from "./ModuleLessons";
 
 /** One module of a course: its details, its actions and its lessons. */
@@ -45,7 +46,20 @@ export function ModuleItem({ module }: { module: IModule }) {
           />
         </div>
       </div>
-      <ModuleLessons module={module} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="space-y-2">
+          <Typography variant="overline" as="h4">
+            Lessons
+          </Typography>
+          <ModuleLessons module={module} />
+        </section>
+        <section className="space-y-2">
+          <Typography variant="overline" as="h4">
+            Exercises
+          </Typography>
+          <ModuleExercises module={module} />
+        </section>
+      </div>
       <ContentFormDialog
         open={editing}
         onOpenChange={setEditing}

@@ -46,3 +46,19 @@ export const PUBLICATION_STATUSES: PublicationStatus[] = [
   "published",
   "archived",
 ];
+
+/** Exercise types as authors choose them, with what each asks of learners. */
+export const EXERCISE_TYPE_OPTIONS: { value: ExerciseType; label: string }[] = [
+  { value: "coding", label: "Coding — write a solution" },
+  { value: "debugging", label: "Debugging — fix the starter code" },
+  { value: "project", label: "Project — build several files" },
+];
+
+/** Where an exercise appears: the practice catalog, or only inside contests. */
+export const EXERCISE_VISIBILITY_OPTIONS: {
+  value: ExerciseVisibility;
+  label: string;
+}[] = [
+  { value: "public", label: "Practice catalog" },
+  { value: "contest_only", label: "Contests only" },
+];

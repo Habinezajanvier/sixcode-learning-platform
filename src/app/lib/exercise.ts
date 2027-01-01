@@ -102,7 +102,7 @@ export function monacoLanguage(name: string): string {
  * `style.css` in a JavaScript exercise is CSS), else the exercise language's.
  */
 export function editorLanguage(
-  file: IExerciseFile,
+  file: Pick<IExerciseFile, "filePath" | "language">,
   language: IExerciseLanguage | undefined,
 ): string {
   if (file.language) return monacoLanguage(file.language);
