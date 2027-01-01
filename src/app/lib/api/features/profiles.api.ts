@@ -70,17 +70,56 @@ export default {
       return data;
     }),
 
-  /** An assessment profile's versions, newest first. */
+  /** Creates, changes and deletes assessment profiles; one in use or with history is kept. */
+  assessment: resource<IAssessmentProfile, AssessmentProfileBody>(
+    "/assessment-profiles",
+  ),
+
+  /** One page of assessment profiles, for the management list. */
+  assessmentProfilePage: async (
+    query: AssessmentProfileQuery,
+    options: RequestOptions = {},
+  ): Promise<PaginatedResult<IAssessmentProfile>> => {
+    const { data } = await axiosInstance.get<
+      PaginatedResult<IAssessmentProfile>
+    >("/assessment-profiles", { params: query, ...options });
+    return data;
+  },
+
+  /** One assessment profile with its rules. */
+  assessmentProfile: async (
+    id: string,
+    options: RequestOptions = {},
+  ): Promise<ServerResponse<IAssessmentProfile>> => {
+    const { data } = await axiosInstance.get<
+      ServerResponse<IAssessmentProfile>
+    >(`/assessment-profiles/${id}`, options);
+    return data;
+  },
+
+  /** An assessment profile's newest versions, newest first. */
   assessmentVersions: async (
     id: string,
+    limit: number,
     options: RequestOptions = {},
   ): Promise<PaginatedResult<IAssessmentProfileVersion>> => {
     const { data } = await axiosInstance.get<
       PaginatedResult<IAssessmentProfileVersion>
     >(`/assessment-profiles/${id}/versions`, {
-      params: { page: 1, limit: 5, orderBy: "version", orderType: "desc" },
+      params: { page: 1, limit, orderBy: "version", orderType: "desc" },
       ...options,
     });
+    return data;
+  },
+
+  /** The profile an exercise is graded by, its overrides and the rules they resolve to. */
+  exerciseAssessment: async (
+    exerciseId: string,
+    options: RequestOptions = {},
+  ): Promise<ServerResponse<IExerciseAssessment>> => {
+    const { data } = await axiosInstance.get<
+      ServerResponse<IExerciseAssessment>
+    >(`/exercises/${exerciseId}/assessment`, options);
     return data;
   },
 };

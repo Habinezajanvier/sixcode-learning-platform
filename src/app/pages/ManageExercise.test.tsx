@@ -29,6 +29,8 @@ const api = vi.hoisted(() => {
       executionProfiles: vi.fn(),
       assessmentProfiles: vi.fn(),
       assessmentVersions: vi.fn(),
+      assessmentProfile: vi.fn(),
+      exerciseAssessment: vi.fn(),
     },
   };
 });
@@ -110,6 +112,23 @@ const exercise = (over: Partial<IManagedExercise> = {}): IManagedExercise => ({
   ...over,
 });
 
+const fullProfile: IAssessmentProfile = {
+  id: ASSESSMENT,
+  ...stamp,
+  name: "Stdout match",
+  assessmentType: "output_match",
+  gradingStrategy: "partial",
+  passingPercentage: 60,
+  weightedTestCases: false,
+  scorePrecision: 2,
+  roundingMode: "half_up",
+  stopOnFirstFailure: false,
+  feedbackVisibility: "summary",
+  requiresManualReview: false,
+  comparison: { mode: "trimmed", caseSensitive: true },
+  maxTestCases: 100,
+};
+
 const render = (url: string) =>
   renderRoutes(
     [
@@ -161,6 +180,18 @@ beforeEach(() => {
       passingPercentage: 60,
     },
   ]);
+  api.profiles.assessmentProfile.mockResolvedValue(ok(fullProfile));
+  api.profiles.exerciseAssessment.mockResolvedValue(
+    ok({
+      assessmentProfile: { id: ASSESSMENT, name: "Stdout match" },
+      overrides: { feedbackVisibility: "detailed", timeout: 9000 },
+      settings: {
+        ...fullProfile,
+        feedbackVisibility: "detailed",
+        maxScore: 10,
+      },
+    }),
+  );
   api.profiles.assessmentVersions.mockResolvedValue({
     data: [{ id: "v3", version: 3, checksum: "x", createdAt: stamp.createdAt }],
   });
@@ -339,6 +370,58 @@ describe("exercise management", () => {
     await waitFor(() =>
       expect(api.content.exercises.update).toHaveBeenCalledWith(EXERCISE, {
         assessmentProfileId: ASSESSMENT,
+        assessmentOverrides: {},
+      }),
+    );
+  });
+
+  it("overrides the profile's rules for the exercise, showing those in effect", async () => {
+    api.learning.exercise.mockResolvedValue(
+      ok(exercise({ assessmentProfileId: ASSESSMENT })),
+    );
+    render(`/learn/manage/exercises/${EXERCISE}`);
+
+    await userEvent.click(await screen.findByRole("tab", { name: "Grading" }));
+    const inEffect = (
+      await screen.findByRole("heading", { name: "Grading rules in effect" })
+    ).closest("section")!;
+    expect(
+      within(inEffect).getByText("Each visible test's details"),
+    ).toBeInTheDocument();
+    expect(within(inEffect).getByText("10")).toBeInTheDocument();
+
+    const passing = screen.getByLabelText(/Passing mark/);
+    expect(passing).toHaveValue("");
+    expect(screen.getByLabelText("Learners see")).toHaveValue("detailed");
+    await userEvent.type(passing, "80");
+    await userEvent.selectOptions(screen.getByLabelText("Learners see"), "");
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Grading" }),
+      "manual",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Save overrides" }),
+    );
+    expect(
+      await screen.findByText("Manual grading needs a reviewer."),
+    ).toBeInTheDocument();
+
+    await userEvent.selectOptions(
+      screen.getByLabelText("Manual review"),
+      "true",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Save overrides" }),
+    );
+
+    await waitFor(() =>
+      expect(api.content.exercises.update).toHaveBeenCalledWith(EXERCISE, {
+        assessmentOverrides: {
+          gradingStrategy: "manual",
+          passingPercentage: 80,
+          requiresManualReview: true,
+          timeout: 9000,
+        },
       }),
     );
   });

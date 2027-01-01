@@ -356,6 +356,8 @@ interface ExerciseBody {
   difficulty: Difficulty;
   exerciseType?: ExerciseType;
   assessmentProfileId?: string | null;
+  /** Replaces the stored overrides whole; `{}` clears them. */
+  assessmentOverrides?: AssessmentOverrides;
   maxScore?: number;
   /** Milliseconds; null falls back to the language's profile. */
   timeLimit?: number | null;
@@ -455,6 +457,83 @@ interface IAssessmentProfileOption {
   gradingStrategy: GradingStrategy;
   feedbackVisibility: FeedbackVisibility;
   passingPercentage: number;
+}
+
+type ComparisonMode =
+  "exact" | "trimmed" | "whitespace_insensitive" | "structural";
+
+type RoundingMode = "half_up" | "down" | "up";
+
+/** How a test's output is compared with the expected result. */
+interface IComparisonConfig {
+  mode: ComparisonMode;
+  caseSensitive: boolean;
+  /** Only with the structural mode. */
+  numericTolerance?: number;
+}
+
+/**
+ * `GET /assessment-profiles/:id` as the management screens read it. Its timeout and
+ * free-form configuration are accepted by the backend but never read when grading,
+ * so they are left out; test cases are managed separately.
+ */
+interface IAssessmentProfile extends IAssessmentProfileOption, IEntity {
+  weightedTestCases: boolean;
+  /** Decimal places a score keeps, 0 to 2. */
+  scorePrecision: number;
+  roundingMode: RoundingMode;
+  stopOnFirstFailure: boolean;
+  requiresManualReview: boolean;
+  comparison: IComparisonConfig;
+  /** Enabled test cases the profile may hold, 1 to 1000. */
+  maxTestCases: number;
+}
+
+/** What the management screens write to an assessment profile. */
+type AssessmentProfileBody = Pick<
+  IAssessmentProfile,
+  | "name"
+  | "assessmentType"
+  | "gradingStrategy"
+  | "passingPercentage"
+  | "weightedTestCases"
+  | "scorePrecision"
+  | "roundingMode"
+  | "stopOnFirstFailure"
+  | "feedbackVisibility"
+  | "requiresManualReview"
+  | "comparison"
+  | "maxTestCases"
+>;
+
+interface AssessmentProfileQuery extends ListQuery {
+  assessmentType?: AssessmentType;
+  gradingStrategy?: GradingStrategy;
+}
+
+/** An exercise's changes to its profile's rules; an absent key keeps the profile's. */
+interface AssessmentOverrides {
+  gradingStrategy?: GradingStrategy;
+  passingPercentage?: number;
+  stopOnFirstFailure?: boolean;
+  feedbackVisibility?: FeedbackVisibility;
+  requiresManualReview?: boolean;
+  comparison?: IComparisonConfig;
+}
+
+/** The rules an exercise is graded by: its profile's with its overrides applied. */
+type AssessmentSettings = Omit<
+  AssessmentProfileBody,
+  "name" | "maxTestCases"
+> & {
+  maxScore: number;
+};
+
+/** `GET /exercises/:id/assessment` (academy). */
+interface IExerciseAssessment {
+  assessmentProfile: { id: string; name: string } | null;
+  overrides: AssessmentOverrides;
+  settings: AssessmentSettings | null;
 }
 
 /** `GET /assessment-profiles/:id/versions`: each snapshot the backend grades against. */
