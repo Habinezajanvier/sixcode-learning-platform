@@ -1,8 +1,37 @@
 import axiosInstance from "../axios";
+import { resource } from "../resource";
 import { fetchAllPages, MAX_PAGE_SIZE, type RequestOptions } from "../request";
 
 /** Execution and assessment profiles, as authors choose them (`academy` permission). */
 export default {
+  /** Creates, changes and deletes execution profiles; a profile in use can't be deleted. */
+  execution: resource<IExecutionProfile, ExecutionProfileBody>(
+    "/execution-profiles",
+  ),
+
+  /** One page of execution profiles, for the management list. */
+  executionProfilePage: async (
+    query: ExecutionProfileQuery,
+    options: RequestOptions = {},
+  ): Promise<PaginatedResult<IExecutionProfile>> => {
+    const { data } = await axiosInstance.get<
+      PaginatedResult<IExecutionProfile>
+    >("/execution-profiles", { params: query, ...options });
+    return data;
+  },
+
+  /** One execution profile with its limits. */
+  executionProfile: async (
+    id: string,
+    options: RequestOptions = {},
+  ): Promise<ServerResponse<IExecutionProfile>> => {
+    const { data } = await axiosInstance.get<ServerResponse<IExecutionProfile>>(
+      `/execution-profiles/${id}`,
+      options,
+    );
+    return data;
+  },
+
   /** Every execution profile, by name. */
   executionProfiles: (
     options: RequestOptions = {},

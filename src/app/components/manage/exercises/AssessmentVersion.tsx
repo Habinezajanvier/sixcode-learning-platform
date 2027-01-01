@@ -1,5 +1,5 @@
 import { Typography } from "@/app/components/ui/typography";
-import { useLatestAssessmentVersion } from "@/app/hooks/exerciseAuthoring.hooks";
+import { useLatestAssessmentVersion } from "@/app/hooks/profiles.hooks";
 import { formatDateTime } from "@/app/lib/format";
 
 /** The profile's newest recorded version: submissions are assessed against a version. */

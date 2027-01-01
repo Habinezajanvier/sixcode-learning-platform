@@ -28,6 +28,10 @@ export const queryKeys = {
   profiles: {
     all: () => ["profiles"] as const,
     execution: () => ["profiles", "execution"] as const,
+    executionPage: (query: ExecutionProfileQuery) =>
+      ["profiles", "execution", "page", query] as const,
+    executionProfile: (id: string) =>
+      ["profiles", "execution", "detail", id] as const,
     assessment: () => ["profiles", "assessment"] as const,
     assessmentVersions: (id: string) =>
       ["profiles", "assessment", id, "versions"] as const,
