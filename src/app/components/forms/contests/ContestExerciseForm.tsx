@@ -2,11 +2,13 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormActions } from "@/app/components/forms/content/FormActions";
+import { Button } from "@/app/components/ui/button";
 import { FieldHint } from "@/app/components/ui/label";
 import { SearchField } from "@/app/components/ui/search-field";
 import { Select } from "@/app/components/ui/select";
+import { Spinner } from "@/app/components/ui/spinner";
 import { useDebouncedValue } from "@/app/hooks/debounce.hooks";
-import { useExercises } from "@/app/hooks/learning.hooks";
+import { useExercisePages } from "@/app/hooks/learning.hooks";
 import {
   contestExerciseSchema,
   type ContestExerciseFormValues,
@@ -40,13 +42,11 @@ export function ContestExerciseForm({
   const [exerciseId, setExerciseId] = useState("");
   const [missing, setMissing] = useState(false);
   const term = useDebouncedValue(search.trim());
-  const results = useExercises(
+  const results = useExercisePages(
     { limit: 20, ...(term && { search: term }) },
     !current,
   );
-  const choices = (results.data?.data ?? []).filter(
-    (e) => !taken.includes(e.id),
-  );
+  const choices = (results.data ?? []).filter((e) => !taken.includes(e.id));
   const {
     register,
     handleSubmit,
@@ -99,6 +99,22 @@ export function ContestExerciseForm({
               </option>
             ))}
           </Select>
+          {results.hasNextPage && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="self-start"
+              disabled={results.isFetchingNextPage}
+              aria-busy={results.isFetchingNextPage}
+              onClick={() => void results.fetchNextPage()}
+            >
+              {results.isFetchingNextPage && (
+                <Spinner decorative className="text-current" />
+              )}
+              Load more exercises
+            </Button>
+          )}
           <FieldHint variant={missing ? "error" : undefined}>
             {missing
               ? "Choose the exercise to add."

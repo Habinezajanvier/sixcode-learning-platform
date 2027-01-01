@@ -3,18 +3,14 @@ import { useNavigate } from "react-router";
 import { ContestForm } from "@/app/components/forms/contests/ContestForm";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { useContestMutations } from "@/app/hooks/contestManagement.hooks";
-import { useLearningPaths } from "@/app/hooks/learning.hooks";
+import { useAllLearningPaths } from "@/app/hooks/learning.hooks";
 import { contestBody } from "@/app/lib/contestForm";
 import { learnPaths } from "@/app/lib/learning";
 import { ContentHeader } from "../ContentHeader";
 
 /** Writes a new contest as a draft; exercises are added in its editor. */
 export function NewContest() {
-  const paths = useLearningPaths({
-    limit: 100,
-    orderBy: "title",
-    orderType: "asc",
-  });
+  const paths = useAllLearningPaths();
   const { create } = useContestMutations();
   const navigate = useNavigate();
   const [discarding, setDiscarding] = useState(false);
@@ -32,7 +28,7 @@ export function NewContest() {
         actions={null}
       />
       <ContestForm
-        paths={paths.data?.data ?? []}
+        paths={paths.data ?? []}
         submitLabel="Create contest"
         isPending={create.isPending}
         onCancel={(dirty) => (dirty ? setDiscarding(true) : back())}

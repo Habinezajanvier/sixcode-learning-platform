@@ -10,6 +10,7 @@ export const queryKeys = {
     all: () => ["learning"] as const,
     paths: (query: LearningPathQuery) =>
       ["learning", "paths", "list", query] as const,
+    allPaths: () => ["learning", "paths", "list", "all"] as const,
     path: (id: string) => ["learning", "paths", id] as const,
     courses: (query: CourseQuery) =>
       ["learning", "courses", "list", query] as const,
@@ -20,6 +21,8 @@ export const queryKeys = {
     lesson: (id: string) => ["learning", "lessons", id] as const,
     exercises: (query: ExerciseQuery) =>
       ["learning", "exercises", "list", query] as const,
+    exercisePages: (query: ExerciseQuery) =>
+      ["learning", "exercises", "pages", query] as const,
     exerciseLanguages: () => ["learning", "exercises", "languages"] as const,
     exercise: (id: string) => ["learning", "exercises", id] as const,
     exerciseAssessment: (id: string) =>
@@ -70,6 +73,10 @@ export const queryKeys = {
     managed: (query: ManagedContestQuery) =>
       ["contests", "manage", "list", query] as const,
     managedDetail: (id: string) => ["contests", "manage", id] as const,
+    participants: (id: string, query: ContestParticipantQuery) =>
+      ["contests", "manage", id, "participants", query] as const,
+    events: (id: string, page: number) =>
+      ["contests", "manage", id, "events", page] as const,
     registration: (id: string) => ["contests", id, "registration"] as const,
     exercise: (id: string, contestExerciseId: string) =>
       ["contests", id, "exercises", contestExerciseId] as const,

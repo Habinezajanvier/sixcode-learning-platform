@@ -1,4 +1,9 @@
-import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQueries,
+  useQuery,
+} from "@tanstack/react-query";
 import api from "@/app/lib/api";
 import { fetchAllPages, queryRequest } from "@/app/lib/api/request";
 import { isUuid } from "@/app/lib/ids";
@@ -14,6 +19,20 @@ export function useLearningPaths(query: LearningPathQuery) {
     queryFn: ({ signal }) =>
       api.learning.learningPaths(query, queryRequest({ signal })),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Every learning path the user can see, by title, for pickers that must offer them all. */
+export function useAllLearningPaths() {
+  return useQuery({
+    queryKey: keys.allPaths(),
+    queryFn: ({ signal }) =>
+      fetchAllPages((page) =>
+        api.learning.learningPaths(
+          { page, limit: 100, orderBy: "title", orderType: "asc" },
+          queryRequest({ signal }),
+        ),
+      ),
   });
 }
 
@@ -115,6 +134,27 @@ export function useExercises(query: ExerciseQuery, enabled = true) {
     queryKey: keys.exercises(query),
     queryFn: ({ signal }) =>
       api.learning.exercises(query, queryRequest({ signal })),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+/** Exercises matching a query, a page at a time, for pickers that load more on demand. */
+export function useExercisePages(
+  query: Omit<ExerciseQuery, "page">,
+  enabled = true,
+) {
+  return useInfiniteQuery({
+    queryKey: keys.exercisePages(query),
+    queryFn: ({ signal, pageParam }) =>
+      api.learning.exercises(
+        { ...query, page: pageParam },
+        queryRequest({ signal }),
+      ),
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.meta.hasNext ? last.meta.page + 1 : undefined,
+    select: (result) => result.pages.flatMap((page) => page.data),
     placeholderData: keepPreviousData,
     enabled,
   });

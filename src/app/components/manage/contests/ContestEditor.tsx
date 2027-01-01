@@ -6,30 +6,32 @@ import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { Section } from "@/app/components/ui/section";
 import { StatusBadge } from "@/app/components/ui/status-badge";
 import { useNotification } from "@/app/context/notificationContext";
-import { useContestMutations } from "@/app/hooks/contestManagement.hooks";
-import { useLearningPaths } from "@/app/hooks/learning.hooks";
+import {
+  useContestExerciseLanguages,
+  useContestMutations,
+} from "@/app/hooks/contestManagement.hooks";
+import { useAllLearningPaths } from "@/app/hooks/learning.hooks";
 import { contestStatus } from "@/app/lib/contest";
 import { contestBody, contestReadiness } from "@/app/lib/contestForm";
 import { learnPaths } from "@/app/lib/learning";
 import { ContentHeader } from "../ContentHeader";
 import { ContestExercises } from "./ContestExercises";
+import { ContestHistory } from "./ContestHistory";
 import { ContestInviteCode } from "./ContestInviteCode";
 import { ContestLifecycleActions } from "./ContestLifecycleActions";
+import { ContestParticipants } from "./ContestParticipants";
 
 /** A contest's settings, exercises and lifecycle; only drafts can be changed. */
 export function ContestEditor({ contest }: { contest: IManagedContest }) {
   const draft = contest.status === "draft";
-  const paths = useLearningPaths({
-    limit: 100,
-    orderBy: "title",
-    orderType: "asc",
-  });
+  const paths = useAllLearningPaths();
   const { update } = useContestMutations();
   const { notify } = useNotification();
   const navigate = useNavigate();
   const [discarding, setDiscarding] = useState(false);
   const back = () => navigate(learnPaths.manageContests());
-  const issues = draft ? contestReadiness(contest) : [];
+  const languages = useContestExerciseLanguages(contest);
+  const issues = draft ? contestReadiness(contest, languages) : [];
 
   return (
     <div className="space-y-8">
@@ -73,7 +75,7 @@ export function ContestEditor({ contest }: { contest: IManagedContest }) {
           // Starts again from what the backend saved.
           key={contest.updatedAt}
           contest={contest}
-          paths={paths.data?.data ?? []}
+          paths={paths.data ?? []}
           readOnly={!draft}
           submitLabel="Save changes"
           isPending={update.isPending}
@@ -85,6 +87,17 @@ export function ContestEditor({ contest }: { contest: IManagedContest }) {
             )
           }
         />
+      </Section>
+      {!draft && (
+        <Section
+          title="Participants"
+          description="Disqualifying or reinstating someone re-ranks the standings. Neither is possible once results are final."
+        >
+          <ContestParticipants contest={contest} />
+        </Section>
+      )}
+      <Section title="History" description="Newest first.">
+        <ContestHistory contestId={contest.id} />
       </Section>
       <ConfirmDialog
         open={discarding}
