@@ -42,6 +42,7 @@ export interface DataTablePaginationConfig {
   total: number;
   onPageChange: (page: number) => void;
   pageSizeOptions?: number[];
+  /** Shows the page-size picker; the handler also returns to the first page. */
   onPageSizeChange?: (size: number) => void;
 }
 

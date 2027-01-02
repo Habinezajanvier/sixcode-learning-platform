@@ -1,26 +1,23 @@
-import { useState } from "react";
 import { NewPathDialog } from "@/app/components/manage/NewPathDialog";
 import { managedPathColumns } from "@/app/components/manage/managedPathColumns";
 import { DataTable } from "@/app/components/ui/data-table";
 import { ErrorState } from "@/app/components/ui/error-state";
+import { PastEndState } from "@/app/components/ui/past-end-state";
 import { Select } from "@/app/components/ui/select";
 import { Typography } from "@/app/components/ui/typography";
-import { useDebouncedValue } from "@/app/hooks/debounce.hooks";
+import { useListFilters } from "@/app/hooks/listFilters.hooks";
 import { useLearningPaths } from "@/app/hooks/learning.hooks";
 import { PUBLICATION_STATUSES, publicationStatus } from "@/app/lib/content";
+import { TABLE_PAGES } from "@/app/lib/pageSizes";
 
-const PAGE_SIZE = 20;
+const FILTERS = { status: PUBLICATION_STATUSES };
 
 export function ManagePaths() {
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<PublicationStatus | "">("");
-  const term = useDebouncedValue(search.trim());
+  const { search, filters, query, isFiltered, update, pagination } =
+    useListFilters(FILTERS, TABLE_PAGES);
   const paths = useLearningPaths({
-    page,
-    limit: PAGE_SIZE,
-    ...(term && { search: term }),
-    ...(status && { status }),
+    ...query,
+    ...(filters.status && { status: filters.status }),
   });
 
   return (
@@ -48,19 +45,15 @@ export function ManagePaths() {
           searchable
           searchPlaceholder="Search paths"
           searchValue={search}
-          onSearchChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
+          onSearchChange={(search) => update({ search })}
           filters={
             <Select
               size="sm"
               aria-label="Status"
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value as PublicationStatus | "");
-                setPage(1);
-              }}
+              value={filters.status}
+              onChange={(event) =>
+                update({ status: event.target.value as typeof filters.status })
+              }
             >
               <option value="">Any status</option>
               {PUBLICATION_STATUSES.map((value) => (
@@ -70,21 +63,15 @@ export function ManagePaths() {
               ))}
             </Select>
           }
-          pagination={
-            paths.data && paths.data.meta.total > PAGE_SIZE
-              ? {
-                  page,
-                  pageSize: PAGE_SIZE,
-                  total: paths.data.meta.total,
-                  onPageChange: setPage,
-                }
-              : undefined
+          pagination={pagination(paths.data?.meta.total)}
+          emptyState={
+            !!paths.data?.meta.total && (
+              <PastEndState onFirstPage={() => update({ page: 1 })} />
+            )
           }
-          emptyTitle={
-            term || status ? "No paths match" : "No learning paths yet"
-          }
+          emptyTitle={isFiltered ? "No paths match" : "No learning paths yet"}
           emptyDescription={
-            term || status
+            isFiltered
               ? "Try another search or status."
               : "Create the first one with New path."
           }

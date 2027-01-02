@@ -1,5 +1,11 @@
 import { useSearchParams } from "react-router";
 import { isUuid } from "@/app/lib/ids";
+import {
+  CARD_PAGES,
+  pageControls,
+  pageEntries,
+  readPage,
+} from "@/app/lib/pageSizes";
 import { useDebouncedValue } from "./debounce.hooks";
 
 export const EXERCISE_DIFFICULTIES: Difficulty[] = [
@@ -42,6 +48,7 @@ export interface ExerciseFilters {
   exerciseType: ExerciseType | "";
   sort: ExerciseSort;
   page: number;
+  pageSize: number;
 }
 
 const oneOf = <T extends string>(
@@ -53,7 +60,7 @@ const oneOf = <T extends string>(
  * The exercise list's filters, kept in the URL so they survive a trip to the
  * IDE and back. Changing any filter returns to the first page.
  */
-export function useExerciseFilters(pageSize: number) {
+export function useExerciseFilters() {
   const [params, setParams] = useSearchParams();
   const path = params.get("path") ?? undefined;
   const filters: ExerciseFilters = {
@@ -73,7 +80,7 @@ export function useExerciseFilters(pageSize: number) {
         params.get("sort"),
         Object.keys(EXERCISE_SORTS) as ExerciseSort[],
       ) ?? DEFAULT_SORT,
-    page: Math.max(1, Number.parseInt(params.get("page") ?? "", 10) || 1),
+    ...readPage(params, CARD_PAGES),
   };
   const search = useDebouncedValue(filters.search.trim());
 
@@ -87,7 +94,7 @@ export function useExerciseFilters(pageSize: number) {
       ["difficulty", next.difficulty],
       ["type", next.exerciseType],
       ["sort", next.sort === DEFAULT_SORT ? "" : next.sort],
-      ["page", next.page > 1 ? String(next.page) : ""],
+      ...pageEntries(next, CARD_PAGES),
     ];
     // Typing replaces the history entry; each other change gets its own.
     setParams(new URLSearchParams(entries.filter(([, value]) => value)), {
@@ -97,7 +104,7 @@ export function useExerciseFilters(pageSize: number) {
 
   const query: ExerciseQuery = {
     page: filters.page,
-    limit: pageSize,
+    limit: filters.pageSize,
     ...EXERCISE_SORTS[filters.sort].query,
     ...(search && { search }),
     ...(filters.learningPathId && { learningPathId: filters.learningPathId }),
@@ -119,6 +126,8 @@ export function useExerciseFilters(pageSize: number) {
       filters.exerciseType,
     ),
     update,
+    pagination: (total: number) =>
+      pageControls(filters, CARD_PAGES, total, update),
     clear: () =>
       update({
         search: "",

@@ -1,41 +1,32 @@
-import { useState } from "react";
 import { LoadError } from "@/app/components/learning/LoadError";
 import { PathCard } from "@/app/components/learning/PathCard";
 import { PathFilters } from "@/app/components/learning/PathFilters";
 import { Button } from "@/app/components/ui/button";
 import { EmptyState } from "@/app/components/ui/empty-state";
 import { PageSkeleton } from "@/app/components/ui/page-skeleton";
-import { Pagination } from "@/app/components/ui/pagination";
+import { ListPagination } from "@/app/components/ui/list-pagination";
+import { PastEndState } from "@/app/components/ui/past-end-state";
 import { Typography } from "@/app/components/ui/typography";
-import { useDebouncedValue } from "@/app/hooks/debounce.hooks";
+import { useListFilters } from "@/app/hooks/listFilters.hooks";
 import { useLearningPaths } from "@/app/hooks/learning.hooks";
 import { useEnrollments } from "@/app/hooks/progress.hooks";
+import { DIFFICULTIES } from "@/app/lib/content";
+import { CARD_PAGES } from "@/app/lib/pageSizes";
 
-const PAGE_SIZE = 12;
+const FILTERS = { difficulty: DIFFICULTIES };
 
 export function LearningPaths() {
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [difficulty, setDifficulty] = useState<Difficulty | "">("");
-  const query = useDebouncedValue(search.trim());
+  const { search, filters, query, isFiltered, update, clear, pagination } =
+    useListFilters(FILTERS, CARD_PAGES);
   const { data, error, isPending, refetch } = useLearningPaths({
     status: "published",
-    page,
-    limit: PAGE_SIZE,
-    ...(query && { search: query }),
-    ...(difficulty && { difficulty }),
+    ...query,
+    ...(filters.difficulty && { difficulty: filters.difficulty }),
   });
   // Badges decorate the cards; if enrollments fail, the catalog still shows.
   const { data: enrollments } = useEnrollments();
   const enrollmentFor = (pathId: string) =>
     enrollments?.find((e) => e.learningPathId === pathId);
-
-  const filtered = Boolean(query || difficulty);
-  const clearFilters = () => {
-    setSearch("");
-    setDifficulty("");
-    setPage(1);
-  };
 
   return (
     <div className="space-y-10">
@@ -49,15 +40,9 @@ export function LearningPaths() {
 
       <PathFilters
         search={search}
-        onSearchChange={(value) => {
-          setSearch(value);
-          setPage(1);
-        }}
-        difficulty={difficulty}
-        onDifficultyChange={(value) => {
-          setDifficulty(value);
-          setPage(1);
-        }}
+        onSearchChange={(search) => update({ search })}
+        difficulty={filters.difficulty}
+        onDifficultyChange={(difficulty) => update({ difficulty })}
       />
 
       {isPending ? (
@@ -65,12 +50,14 @@ export function LearningPaths() {
       ) : error ? (
         <LoadError error={error} entity="catalog" onRetry={refetch} />
       ) : data.data.length === 0 ? (
-        filtered ? (
+        data.meta.total > 0 ? (
+          <PastEndState onFirstPage={() => update({ page: 1 })} />
+        ) : isFiltered ? (
           <EmptyState
             title="No learning paths match"
             description="Try another search or difficulty."
             action={
-              <Button variant="neutral" onClick={clearFilters}>
+              <Button variant="neutral" onClick={clear}>
                 Clear filters
               </Button>
             }
@@ -92,15 +79,7 @@ export function LearningPaths() {
               />
             ))}
           </div>
-          {data.meta.totalPages > 1 && (
-            <Pagination
-              currentPage={data.meta.page}
-              totalPages={data.meta.totalPages}
-              totalItems={data.meta.total}
-              itemsPerPage={data.meta.limit}
-              onPageChange={setPage}
-            />
-          )}
+          <ListPagination pagination={pagination(data.meta.total)} />
         </div>
       )}
     </div>

@@ -6,35 +6,32 @@ import { executionProfileColumns } from "@/app/components/profiles/executionProf
 import { Button } from "@/app/components/ui/button";
 import { DataTable } from "@/app/components/ui/data-table";
 import { ErrorState } from "@/app/components/ui/error-state";
+import { PastEndState } from "@/app/components/ui/past-end-state";
 import { Select } from "@/app/components/ui/select";
 import { Typography } from "@/app/components/ui/typography";
-import { useDebouncedValue } from "@/app/hooks/debounce.hooks";
+import { useListFilters } from "@/app/hooks/listFilters.hooks";
 import {
   useExecutionProfileMutations,
   useExecutionProfilePage,
 } from "@/app/hooks/profiles.hooks";
 import { RUNTIME_OPTIONS } from "@/app/lib/executionProfile";
 import { learnPaths } from "@/app/lib/learning";
+import { TABLE_PAGES } from "@/app/lib/pageSizes";
 
-const PAGE_SIZE = 20;
+const FILTERS = { runtimeType: RUNTIME_OPTIONS.map(({ value }) => value) };
 
 export function ManageExecutionProfiles() {
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [runtime, setRuntime] = useState<RuntimeType | "">("");
+  const { search, filters, query, isFiltered, update, pagination } =
+    useListFilters(FILTERS, TABLE_PAGES);
   const [creating, setCreating] = useState(false);
-  const term = useDebouncedValue(search.trim());
   const profiles = useExecutionProfilePage({
-    page,
-    limit: PAGE_SIZE,
+    ...query,
     orderBy: "name",
     orderType: "asc",
-    ...(term && { search: term }),
-    ...(runtime && { runtimeType: runtime }),
+    ...(filters.runtimeType && { runtimeType: filters.runtimeType }),
   });
   const { create } = useExecutionProfileMutations();
   const navigate = useNavigate();
-  const filtered = !!(term || runtime);
 
   return (
     <div className="space-y-8">
@@ -64,19 +61,17 @@ export function ManageExecutionProfiles() {
           searchable
           searchPlaceholder="Search profiles"
           searchValue={search}
-          onSearchChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
+          onSearchChange={(search) => update({ search })}
           filters={
             <Select
               size="sm"
               aria-label="Runs on"
-              value={runtime}
-              onChange={(event) => {
-                setRuntime(event.target.value as RuntimeType | "");
-                setPage(1);
-              }}
+              value={filters.runtimeType}
+              onChange={(event) =>
+                update({
+                  runtimeType: event.target.value as typeof filters.runtimeType,
+                })
+              }
             >
               <option value="">Any runtime</option>
               {RUNTIME_OPTIONS.map(({ value, label }) => (
@@ -86,21 +81,17 @@ export function ManageExecutionProfiles() {
               ))}
             </Select>
           }
-          pagination={
-            profiles.data && profiles.data.meta.total > PAGE_SIZE
-              ? {
-                  page,
-                  pageSize: PAGE_SIZE,
-                  total: profiles.data.meta.total,
-                  onPageChange: setPage,
-                }
-              : undefined
+          pagination={pagination(profiles.data?.meta.total)}
+          emptyState={
+            !!profiles.data?.meta.total && (
+              <PastEndState onFirstPage={() => update({ page: 1 })} />
+            )
           }
           emptyTitle={
-            filtered ? "No profiles match" : "No execution profiles yet"
+            isFiltered ? "No profiles match" : "No execution profiles yet"
           }
           emptyDescription={
-            filtered
+            isFiltered
               ? "Try another search or runtime."
               : "Create one with New profile, then add it to exercises as a language."
           }

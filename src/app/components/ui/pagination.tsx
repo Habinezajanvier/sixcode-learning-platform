@@ -16,7 +16,7 @@ interface PaginationProps {
   totalItems: number;
   itemsPerPage: number;
   onPageChange: (page: number) => void;
-  /** Shows the page-size picker when provided. */
+  /** Shows the page-size picker when provided; the handler also returns to the first page. */
   onItemsPerPageChange?: (items: number) => void;
   pageSizeOptions?: number[];
 }
@@ -73,6 +73,7 @@ export function Pagination({
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
+                  aria-label={`Items per page: ${itemsPerPage}`}
                   className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border px-3 text-sm font-medium text-foreground transition-colors outline-none hover:bg-muted/40 data-[state=open]:bg-muted/40"
                 >
                   {itemsPerPage}
@@ -91,10 +92,7 @@ export function Pagination({
                 <DropdownMenuSeparator />
                 <DropdownMenuRadioGroup
                   value={itemsPerPage.toString()}
-                  onValueChange={(val) => {
-                    onItemsPerPageChange(Number(val));
-                    onPageChange(1);
-                  }}
+                  onValueChange={(val) => onItemsPerPageChange(Number(val))}
                 >
                   {pageSizeOptions.map((n) => (
                     <DropdownMenuRadioItem

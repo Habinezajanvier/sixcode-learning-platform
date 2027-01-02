@@ -2,9 +2,10 @@ import { Link, useLocation } from "react-router";
 import { tabListStyles, tabStyles } from "@/app/components/ui/tab-styles";
 import { learnPaths } from "@/app/lib/learning";
 
-// Content owns every other manage route (paths, courses, lessons, exercises).
+// Content owns every other manage route (paths, courses, lessons).
 const AREAS: { label: string; to?: () => string }[] = [
   { label: "Content" },
+  { label: "Exercises", to: learnPaths.manageExercises },
   { label: "Execution profiles", to: learnPaths.executionProfiles },
   { label: "Assessment profiles", to: learnPaths.assessmentProfiles },
   { label: "Contests", to: learnPaths.manageContests },

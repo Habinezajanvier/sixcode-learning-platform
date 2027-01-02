@@ -1,7 +1,7 @@
 import { useMemo, useState, type MouseEvent } from "react";
 import { cn } from "@/app/components/ui/utils";
 import { EmptyState } from "@/app/components/ui/empty-state";
-import { Pagination } from "@/app/components/ui/pagination";
+import { ListPagination } from "@/app/components/ui/list-pagination";
 import { DataTableToolbar } from "./toolbar";
 import { DataTableGrid } from "./grid";
 import { DataTableCards } from "./cards";
@@ -144,9 +144,9 @@ export function DataTable<TData>({
       )}
 
       {isEmpty ? (
-        (emptyState ?? (
+        emptyState || (
           <EmptyState title={emptyTitle} description={emptyDescription} />
-        ))
+        )
       ) : (
         <>
           <DataTableGrid
@@ -161,17 +161,7 @@ export function DataTable<TData>({
         </>
       )}
 
-      {pagination && !isEmpty && (
-        <Pagination
-          currentPage={pagination.page}
-          totalPages={Math.ceil(pagination.total / pagination.pageSize)}
-          totalItems={pagination.total}
-          itemsPerPage={pagination.pageSize}
-          onPageChange={pagination.onPageChange}
-          onItemsPerPageChange={pagination.onPageSizeChange}
-          pageSizeOptions={pagination.pageSizeOptions}
-        />
-      )}
+      {!isEmpty && <ListPagination pagination={pagination} />}
     </div>
   );
 }
