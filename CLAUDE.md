@@ -20,7 +20,7 @@ The `@` alias resolves to `./src` — use it for all imports.
 
 ## Environment
 
-Copy `.env.example` to `.env` and set `VITE_API_BASE_URL` to the backend.
+Copy `.env.example` to `.env` and set `VITE_API_BASE_URL` to the backend. `VITE_SIX_CODE_URL` is the SixCode platform's create-account page (accounts are never created here); sign-up links are left out when it is empty.
 
 ## Brand & design tokens
 
@@ -75,6 +75,9 @@ Copy `.env.example` to `.env` and set `VITE_API_BASE_URL` to the backend.
 - Page-wide content forms (contests, lessons) use `forms/SidebarFormLayout`: writing on the left, settings in a sidebar of `SettingsGroup`s, one column below `lg`. Their pages, new and existing, hide `ManageNav` (`RequireContentAccess`); their breadcrumbs lead back.
 - One exported component per file (ui primitive families excepted); keep files under ~150 lines.
 - Use `<Card>` for surfaces, `<StatGridCard>` for metric rows and `<Section>` for titled page sections.
+- Marketing content that animates in on scroll goes through `<Reveal>` (`ui/reveal`): it hides content only once the observer has reported it off screen, so nothing depends on the animation to be visible.
+- The landing page (`components/home/`) shows the product through `home/preview/`, on typed sample data in `sampleExercise.ts`: it reuses the assessment wording and `TestCaseData`, executes nothing and never loads Monaco (`lib/highlight.ts` colours its code). Claim only what the product does: server languages are submitted and graded, browser ones run and preview.
+- Public links live in `layout/publicLinks.ts`, shared by `PublicNav`, `MobileNav` (below `lg`) and the footer. Link to home page sections with `<Link to="/#id">`, never a plain anchor.
 - Use `<Alert>` for persistent inline messages and `notify()` toasts for transient feedback.
 - Ask before irreversible actions with `<ConfirmDialog>` — never `window.confirm`. Return the mutation's promise from `onConfirm`; the dialog stays busy until it settles and stays open on failure. Other modals use the `dialog.tsx` family and always include a `DialogTitle`.
 - Use `<Tabs>` for switchable panels (`inBar` on its `TabsList` when it sits in a toolbar with its own bottom border); tab rows that can't use it, page links included, take the same underlined look from `ui/tab-styles.ts`. `look="boxed"` is for tabs heading a bordered box, as in `MarkdownField`, the one field for Markdown (Write/Preview and a formatting toolbar; edits in `lib/markdownEditing.ts`). `look="folder"` is for tabs that switch a whole page, as on a managed contest. Contest descriptions are Markdown too: cards show them through `markdownToText`. Use `<Breadcrumbs>` (in `ui/`) for hierarchy. Form controls (`Input`, `Textarea`, `Select`, `Checkbox`) are styled native elements, so `register` works unchanged.

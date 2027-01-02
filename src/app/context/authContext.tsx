@@ -5,6 +5,7 @@ import {
   AUTH_LOGOUT_EVENT,
   clearSession,
   getAccessToken,
+  parseUser,
   readStoredUser,
   storeSession,
   storeUser,
@@ -32,8 +33,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     api.auth
       .me()
       .then(({ data }) => {
-        storeUser(data);
-        setUser(data);
+        const fresh = parseUser(data);
+        if (!fresh) return;
+        storeUser(fresh);
+        setUser(fresh);
       })
       .catch(() => undefined);
   }, []);
@@ -49,9 +52,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } satisfies AppError;
     }
 
-    storeSession(data);
-    setUser(data.user);
-    return data.user;
+    const signedIn = parseUser(data.user);
+    if (!signedIn) {
+      throw {
+        code: "INVALID_USER",
+        message: "Your account details couldn't be read. Try again later.",
+        statusCode: 502,
+      } satisfies AppError;
+    }
+
+    storeSession({ token: data.token, user: signedIn });
+    setUser(signedIn);
+    return signedIn;
   }, []);
 
   return (

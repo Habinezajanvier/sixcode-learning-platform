@@ -15,10 +15,32 @@ export function getAccessToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
 
-/** The user saved by the last sign-in, or `null` when signed out. */
+/**
+ * A user the app can rely on, or `null`: the backend relays the platform's answer
+ * unchecked, and storage can hold anything. One without a name goes by their email.
+ */
+export function parseUser(value: unknown): IUser | null {
+  if (!value || typeof value !== "object") return null;
+  const user = value as Partial<IUser>;
+  if (
+    typeof user.id !== "string" ||
+    typeof user.email !== "string" ||
+    !Array.isArray(user.permissions)
+  ) {
+    return null;
+  }
+  return { ...(user as IUser), name: user.name || user.email };
+}
+
+/** The user saved by the last sign-in, or `null` when signed out or unreadable. */
 export function readStoredUser(): IUser | null {
   const stored = localStorage.getItem(USER_KEY);
-  return stored && getAccessToken() ? (JSON.parse(stored) as IUser) : null;
+  if (!stored || !getAccessToken()) return null;
+  try {
+    return parseUser(JSON.parse(stored));
+  } catch {
+    return null;
+  }
 }
 
 /** Persists a freshly issued session. */

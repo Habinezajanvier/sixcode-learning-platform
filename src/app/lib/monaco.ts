@@ -1,3 +1,4 @@
+import { fullHex } from "@/app/lib/color";
 import { loader, type Monaco } from "@monaco-editor/react";
 import * as monaco from "monaco-editor";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
@@ -77,9 +78,11 @@ monaco.languages.registerDocumentFormattingEditProvider("python", {
 export const MONACO_THEME = "sixcode";
 
 function token(name: string) {
-  return getComputedStyle(document.documentElement)
-    .getPropertyValue(`--${name}`)
-    .trim();
+  return fullHex(
+    getComputedStyle(document.documentElement)
+      .getPropertyValue(`--${name}`)
+      .trim(),
+  );
 }
 
 /**

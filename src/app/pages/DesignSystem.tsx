@@ -9,6 +9,7 @@ import { FeedbackShowcase } from "@/app/components/designSystem/FeedbackShowcase
 import { FormControlsShowcase } from "@/app/components/designSystem/FormControlsShowcase";
 import { NavigationShowcase } from "@/app/components/designSystem/NavigationShowcase";
 import { ResizeHandleShowcase } from "@/app/components/designSystem/ResizeHandleShowcase";
+import { RevealShowcase } from "@/app/components/designSystem/RevealShowcase";
 import { TypographyScale } from "@/app/components/designSystem/TypographyScale";
 import { Section } from "@/app/components/ui/section";
 import { Typography } from "@/app/components/ui/typography";
@@ -41,6 +42,13 @@ export function DesignSystem() {
 
       <Section title="Components">
         <ComponentShowcase />
+      </Section>
+
+      <Section
+        title="Reveal"
+        description="Content that fades in once as it enters the viewport; static with reduced motion."
+      >
+        <RevealShowcase />
       </Section>
 
       <Section
