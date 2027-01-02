@@ -15,10 +15,13 @@ export function useProfile(enabled = true) {
   });
 }
 
+// Raised by `AuthContext`, not the request layer.
+const LOGIN_OUTCOMES = new Set<unknown>(["EMAIL_NOT_VERIFIED", "INVALID_USER"]);
+
 /**
  * Signs the user in and persists the session through `AuthContext`. Request failures
- * are already toasted by `NotificationProvider`; only the unverified-email outcome,
- * which arrives as a successful response, is reported here.
+ * are already toasted by `NotificationProvider`; only the outcomes that
+ * arrive as a successful response are reported here.
  */
 export function useLogin(onSuccess?: (user: IUser) => void) {
   const { login } = useAuth();
@@ -32,7 +35,7 @@ export function useLogin(onSuccess?: (user: IUser) => void) {
       onSuccess?.(user);
     },
     onError: (error) => {
-      if (isAppError(error) && error.code === "EMAIL_NOT_VERIFIED")
+      if (isAppError(error) && LOGIN_OUTCOMES.has(error.code))
         reportError(error);
     },
   });
