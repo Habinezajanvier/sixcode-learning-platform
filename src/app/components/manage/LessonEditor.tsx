@@ -4,6 +4,7 @@ import { LessonForm } from "@/app/components/forms/content/LessonForm";
 import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
 import { ErrorState } from "@/app/components/ui/error-state";
 import { PageSkeleton } from "@/app/components/ui/page-skeleton";
+import { Separator } from "@/app/components/ui/separator";
 import {
   useCreateContent,
   useDeleteContent,
@@ -73,6 +74,7 @@ export function LessonEditor({ moduleId, lesson }: LessonEditorProps) {
           )
         }
       />
+      <Separator />
       <LessonForm
         lesson={lesson}
         moduleId={moduleId}

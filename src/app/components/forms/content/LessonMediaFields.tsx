@@ -1,4 +1,5 @@
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import { SettingsGroup } from "@/app/components/forms/SettingsGroup";
 import { Input } from "@/app/components/ui/input";
 import { FormField } from "@/app/components/ui/label";
 import { Select } from "@/app/components/ui/select";
@@ -28,7 +29,7 @@ export function LessonMediaFields({
 
   if (values.contentType === "video") {
     return (
-      <>
+      <SettingsGroup title="Video">
         {hasUploadedVideo && (
           <FormField id="lesson-video-source" label="Video">
             <Select id="lesson-video-source" {...register("videoSource")}>
@@ -38,7 +39,7 @@ export function LessonMediaFields({
           </FormField>
         )}
         {values.videoSource === "external" && (
-          <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
+          <>
             <FormField id="lesson-video-provider" label="Provider">
               <Select id="lesson-video-provider" {...register("videoProvider")}>
                 <option value="youtube">YouTube</option>
@@ -59,15 +60,15 @@ export function LessonMediaFields({
                 {...register("videoUrl")}
               />
             </FormField>
-          </div>
+          </>
         )}
-      </>
+      </SettingsGroup>
     );
   }
   if (values.contentType !== "interactive") return null;
 
   return (
-    <>
+    <SettingsGroup title="Interactive">
       <FormField id="lesson-interactive-kind" label="Interactive content">
         <Select id="lesson-interactive-kind" {...register("interactiveKind")}>
           <option value="exercise">An exercise from this module</option>
@@ -101,7 +102,7 @@ export function LessonMediaFields({
           </Select>
         </FormField>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-[10rem_1fr_8rem]">
+        <>
           <FormField id="lesson-embed-provider" label="Provider">
             <Select id="lesson-embed-provider" {...register("embedProvider")}>
               <option value="codepen">CodePen</option>
@@ -136,8 +137,8 @@ export function LessonMediaFields({
               {...register("embedHeight")}
             />
           </FormField>
-        </div>
+        </>
       )}
-    </>
+    </SettingsGroup>
   );
 }

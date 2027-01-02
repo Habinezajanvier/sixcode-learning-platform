@@ -5,6 +5,7 @@ import { ErrorState } from "@/app/components/ui/error-state";
 import { Select } from "@/app/components/ui/select";
 import { useNotification } from "@/app/context/notificationContext";
 import {
+  CONTEST_PARTICIPANTS_PAGE_SIZE,
   useContestParticipants,
   useParticipantMutations,
 } from "@/app/hooks/contestManagement.hooks";
@@ -12,7 +13,6 @@ import { participantStatus } from "@/app/lib/contest";
 import { DisqualifyDialog } from "./DisqualifyDialog";
 import { participantColumns, participantName } from "./participantColumns";
 
-const PAGE_SIZE = 20;
 const STATUSES: ContestParticipantStatus[] = [
   "registered",
   "active",
@@ -30,7 +30,7 @@ export function ContestParticipants({ contest }: { contest: IManagedContest }) {
   );
   const participants = useContestParticipants(contest.id, {
     page,
-    limit: PAGE_SIZE,
+    limit: CONTEST_PARTICIPANTS_PAGE_SIZE,
     status: status || undefined,
   });
   const { disqualify, reinstate } = useParticipantMutations(contest.id);
@@ -75,8 +75,13 @@ export function ContestParticipants({ contest }: { contest: IManagedContest }) {
           </Select>
         }
         pagination={
-          total > PAGE_SIZE
-            ? { page, pageSize: PAGE_SIZE, total, onPageChange: setPage }
+          total > CONTEST_PARTICIPANTS_PAGE_SIZE
+            ? {
+                page,
+                pageSize: CONTEST_PARTICIPANTS_PAGE_SIZE,
+                total,
+                onPageChange: setPage,
+              }
             : undefined
         }
         emptyTitle={status ? "No participants match" : "Nobody registered yet"}

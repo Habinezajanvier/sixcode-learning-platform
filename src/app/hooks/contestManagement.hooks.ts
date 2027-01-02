@@ -115,6 +115,8 @@ export function useContestExerciseMutations(contestId: string) {
   };
 }
 
+export const CONTEST_PARTICIPANTS_PAGE_SIZE = 20;
+
 /** A page of a contest's participants, optionally of one status. */
 export function useContestParticipants(
   contestId: string,

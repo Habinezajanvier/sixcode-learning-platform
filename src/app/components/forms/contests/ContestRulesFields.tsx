@@ -9,7 +9,7 @@ import {
   SCORING_OPTIONS,
 } from "@/app/lib/contestForm";
 import type { ContestFormValues } from "@/app/lib/zod-schema";
-import { ContestSettingsGroup } from "./ContestSettingsGroup";
+import { SettingsGroup } from "@/app/components/forms/SettingsGroup";
 
 interface ContestRulesFieldsProps {
   register: UseFormRegister<ContestFormValues>;
@@ -70,7 +70,7 @@ export function ContestRulesFields({
 
   return (
     <>
-      <ContestSettingsGroup title="Participation">
+      <SettingsGroup title="Participation">
         {choice("visibility", "Visibility", CONTEST_VISIBILITY_OPTIONS)}
         <FormField id="contest-learningPathId" label="Eligibility">
           <Select id="contest-learningPathId" {...register("learningPathId")}>
@@ -89,11 +89,11 @@ export function ContestRulesFields({
           "After a learner's time is up",
           LATE_POLICY_OPTIONS,
         )}
-      </ContestSettingsGroup>
-      <ContestSettingsGroup title="Scoring and leaderboard">
+      </SettingsGroup>
+      <SettingsGroup title="Scoring and leaderboard">
         {choice("scoringStrategy", "Scoring", SCORING_OPTIONS)}
         {choice("leaderboardVisibility", "Leaderboard", LEADERBOARD_OPTIONS)}
-      </ContestSettingsGroup>
+      </SettingsGroup>
     </>
   );
 }

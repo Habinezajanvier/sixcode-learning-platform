@@ -3,7 +3,7 @@ import { FormField } from "@/app/components/ui/label";
 import { Input } from "@/app/components/ui/input";
 import { localTimeZone } from "@/app/lib/format";
 import type { ContestFormValues } from "@/app/lib/zod-schema";
-import { ContestSettingsGroup } from "./ContestSettingsGroup";
+import { SettingsGroup } from "@/app/components/forms/SettingsGroup";
 
 interface ContestScheduleFieldsProps {
   register: UseFormRegister<ContestFormValues>;
@@ -37,7 +37,7 @@ export function ContestScheduleFields({
   errors,
 }: ContestScheduleFieldsProps) {
   return (
-    <ContestSettingsGroup title={`Schedule (TZ: ${localTimeZone()})`}>
+    <SettingsGroup title={`Schedule (TZ: ${localTimeZone()})`}>
       {TIMES.map(({ name, label, required, hint }) => (
         <FormField
           key={name}
@@ -69,6 +69,6 @@ export function ContestScheduleFields({
           {...register("durationMinutes")}
         />
       </FormField>
-    </ContestSettingsGroup>
+    </SettingsGroup>
   );
 }

@@ -1,18 +1,11 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
-import { ContestForm } from "@/app/components/forms/contests/ContestForm";
 import { Alert } from "@/app/components/ui/alert";
-import { ConfirmDialog } from "@/app/components/ui/confirm-dialog";
-import { Section } from "@/app/components/ui/section";
 import { StatusBadge } from "@/app/components/ui/status-badge";
-import { useNotification } from "@/app/context/notificationContext";
-import {
-  useContestExerciseLanguages,
-  useContestMutations,
-} from "@/app/hooks/contestManagement.hooks";
-import { useAllLearningPaths } from "@/app/hooks/learning.hooks";
+import { Tabs, TabsContent } from "@/app/components/ui/tabs";
+import { Typography } from "@/app/components/ui/typography";
+import { useContestExerciseLanguages } from "@/app/hooks/contestManagement.hooks";
+import { useContestTab } from "@/app/hooks/contestTab.hooks";
 import { contestStatus } from "@/app/lib/contest";
-import { contestBody, contestReadiness } from "@/app/lib/contestForm";
+import { contestReadiness } from "@/app/lib/contestForm";
 import { learnPaths } from "@/app/lib/learning";
 import { ContentHeader } from "../ContentHeader";
 import { ContestExercises } from "./ContestExercises";
@@ -20,16 +13,13 @@ import { ContestHistory } from "./ContestHistory";
 import { ContestInviteCode } from "./ContestInviteCode";
 import { ContestLifecycleActions } from "./ContestLifecycleActions";
 import { ContestParticipants } from "./ContestParticipants";
+import { ContestSettings } from "./ContestSettings";
+import { ContestTabs } from "./ContestTabs";
 
 /** A contest's settings, exercises and lifecycle; only drafts can be changed. */
 export function ContestEditor({ contest }: { contest: IManagedContest }) {
   const draft = contest.status === "draft";
-  const paths = useAllLearningPaths();
-  const { update } = useContestMutations();
-  const { notify } = useNotification();
-  const navigate = useNavigate();
-  const [discarding, setDiscarding] = useState(false);
-  const back = () => navigate(learnPaths.manageContests());
+  const [tab, setTab] = useContestTab();
   const languages = useContestExerciseLanguages(contest);
   const issues = draft ? contestReadiness(contest, languages) : [];
 
@@ -64,51 +54,32 @@ export function ContestEditor({ contest }: { contest: IManagedContest }) {
       {contest.visibility === "private" && (
         <ContestInviteCode contest={contest} />
       )}
-      <Section
-        title="Exercises"
-        description="Learners see them once the contest starts, in this order."
-      >
-        <ContestExercises contest={contest} />
-      </Section>
-      <Section title="Settings">
-        <ContestForm
-          // Starts again from what the backend saved.
-          key={contest.updatedAt}
-          contest={contest}
-          paths={paths.data ?? []}
-          readOnly={!draft}
-          submitLabel="Save changes"
-          isPending={update.isPending}
-          onCancel={(dirty) => (dirty ? setDiscarding(true) : back())}
-          onSubmit={(values) =>
-            update.mutate(
-              { id: contest.id, body: contestBody(values) },
-              { onSuccess: () => notify("Contest saved", "success") },
-            )
-          }
-        />
-      </Section>
-      {!draft && (
-        <Section
-          title="Participants"
-          description="Disqualifying or reinstating someone re-ranks the standings. Neither is possible once results are final."
-        >
+      <Tabs value={tab} onValueChange={setTab} className="gap-6">
+        <ContestTabs contest={contest} />
+        {/* Stays mounted, so unsaved changes survive a look at another tab. */}
+        <TabsContent value="settings" forceMount hidden={tab !== "settings"}>
+          <ContestSettings contest={contest} />
+        </TabsContent>
+        <TabsContent value="exercises" className="space-y-4">
+          <Typography variant="small" className="text-muted-foreground">
+            Learners see them once the contest starts, in this order.
+          </Typography>
+          <ContestExercises contest={contest} />
+        </TabsContent>
+        <TabsContent value="participants" className="space-y-4">
+          <Typography variant="small" className="text-muted-foreground">
+            Disqualifying or reinstating someone re-ranks the standings. Neither
+            is possible once results are final.
+          </Typography>
           <ContestParticipants contest={contest} />
-        </Section>
-      )}
-      <Section title="History" description="Newest first.">
-        <ContestHistory contestId={contest.id} />
-      </Section>
-      <ConfirmDialog
-        open={discarding}
-        onOpenChange={setDiscarding}
-        title="Discard your changes?"
-        description="What you changed since the last save is lost."
-        confirmLabel="Discard changes"
-        cancelLabel="Keep editing"
-        variant="destructive"
-        onConfirm={back}
-      />
+        </TabsContent>
+        <TabsContent value="history" className="space-y-4">
+          <Typography variant="small" className="text-muted-foreground">
+            Newest first.
+          </Typography>
+          <ContestHistory contestId={contest.id} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

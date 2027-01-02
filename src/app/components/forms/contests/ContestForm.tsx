@@ -2,6 +2,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormActions } from "@/app/components/forms/content/FormActions";
 import { MarkdownField } from "@/app/components/forms/content/MarkdownField";
+import { SidebarFormLayout } from "@/app/components/forms/SidebarFormLayout";
 import { Input } from "@/app/components/ui/input";
 import { FormField } from "@/app/components/ui/label";
 import { contestFormValues } from "@/app/lib/contestForm";
@@ -45,12 +46,29 @@ export function ContestForm({
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
-      <fieldset
-        disabled={readOnly}
-        className="grid min-w-0 gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]"
-      >
+      <fieldset disabled={readOnly} className="min-w-0">
         <legend className="sr-only">Contest settings</legend>
-        <div className="flex min-w-0 flex-col gap-6 **:data-[slot=label]:text-base **:data-[slot=label]:font-semibold">
+        <SidebarFormLayout
+          sidebar={
+            <>
+              <ContestScheduleFields register={register} errors={errors} />
+              <ContestRulesFields
+                register={register}
+                errors={errors}
+                paths={paths}
+              />
+            </>
+          }
+          actions={
+            !readOnly && (
+              <FormActions
+                submitLabel={submitLabel}
+                isPending={isPending}
+                onCancel={() => onCancel(isDirty)}
+              />
+            )
+          }
+        >
           <FormField
             id="contest-title"
             label="Title"
@@ -80,22 +98,7 @@ export function ContestForm({
             value={instructions}
             registration={register("instructions")}
           />
-        </div>
-        <div className="min-w-0 space-y-6 max-lg:border-t max-lg:pt-6 lg:row-span-2">
-          <ContestScheduleFields register={register} errors={errors} />
-          <ContestRulesFields
-            register={register}
-            errors={errors}
-            paths={paths}
-          />
-        </div>
-        {!readOnly && (
-          <FormActions
-            submitLabel={submitLabel}
-            isPending={isPending}
-            onCancel={() => onCancel(isDirty)}
-          />
-        )}
+        </SidebarFormLayout>
       </fieldset>
     </form>
   );
