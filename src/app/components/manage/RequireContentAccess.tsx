@@ -14,14 +14,15 @@ const FORBIDDEN: AppError = {
 /** Opens the content-management screens to users the backend lets write content. */
 export function RequireContentAccess() {
   const { user } = useAuth();
-  // Writing a new contest is a focused screen; its breadcrumbs lead back.
-  const focused = useMatch(learnPaths.newContest());
+  // A contest or lesson, new or existing, is a focused screen; its breadcrumbs lead back.
+  const contest = useMatch(learnPaths.manageContest(":contestId"));
+  const lesson = useMatch(learnPaths.manageLesson(":lessonId"));
   if (!canManageContent(user)) {
     return <ErrorState error={FORBIDDEN} entity="area" />;
   }
   return (
     <div className="space-y-6">
-      {!focused && <ManageNav />}
+      {!contest && !lesson && <ManageNav />}
       <Outlet />
     </div>
   );

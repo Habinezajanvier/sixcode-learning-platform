@@ -104,6 +104,11 @@ const render = (url: string) =>
     url,
   );
 
+const openTab = async (name: string) =>
+  userEvent.click(
+    await screen.findByRole("tab", { name: new RegExp(`^${name}`) }),
+  );
+
 beforeEach(() => {
   vi.clearAllMocks();
   const m = api.contestManagement;
@@ -243,6 +248,10 @@ describe("contest management", () => {
     expect(
       await screen.findByText("Add at least one exercise before publishing."),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Manage" }),
+    ).not.toBeInTheDocument();
+    await openTab("Exercises");
     await userEvent.click(screen.getByRole("button", { name: "Add exercise" }));
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(
@@ -306,6 +315,7 @@ describe("contest management", () => {
     expect(
       await screen.findByText('"Sum two numbers" has no language.'),
     ).toBeInTheDocument();
+    await openTab("Exercises");
     expect(screen.getByText("100 marks · weight 1")).toBeInTheDocument();
 
     await userEvent.click(
@@ -352,6 +362,8 @@ describe("contest management", () => {
     expect(
       screen.queryByText("Save changes", { selector: "button" }),
     ).not.toBeInTheDocument();
+    await openTab("Exercises");
+    expect(screen.getByText("Sum two numbers")).toBeInTheDocument();
     expect(
       screen.queryByText("Add exercise", { selector: "button" }),
     ).not.toBeInTheDocument();
@@ -391,6 +403,47 @@ describe("contest management", () => {
         "Venue closed",
       ),
     );
+  });
+
+  it("switches between tabs, keeping unsaved settings", async () => {
+    const { router } = render(`/learn/manage/contests/${ID}`);
+
+    const title = await screen.findByLabelText(/^Title/);
+    expect(
+      within(screen.getByRole("tablist", { name: "Contest" }))
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent?.replace(/\d+$/, "")),
+    ).toEqual(["Settings", "Exercises", "Participants", "History"]);
+    await userEvent.type(title, " 2027");
+
+    await openTab("Participants");
+    expect(title).not.toBeVisible();
+    expect(
+      await screen.findByText("Nobody registered yet"),
+    ).toBeInTheDocument();
+    await openTab("History");
+    expect(router.state.location.search).toBe("?tab=history");
+    expect(
+      await screen.findByText("Nothing has happened yet"),
+    ).toBeInTheDocument();
+
+    await openTab("Settings");
+    expect(screen.getByLabelText(/^Title/)).toBeVisible();
+    expect(screen.getByLabelText(/^Title/)).toHaveValue("Spring cup 2027");
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("opens the tab in the URL, or settings when it names none", async () => {
+    const { unmount } = render(`/learn/manage/contests/${ID}?tab=participants`);
+    expect(
+      await screen.findByRole("tab", { name: /^Participants/ }),
+    ).toHaveAttribute("aria-selected", "true");
+    unmount();
+
+    render(`/learn/manage/contests/${ID}?tab=nope`);
+    expect(
+      await screen.findByRole("tab", { name: /^Settings/ }),
+    ).toHaveAttribute("aria-selected", "true");
   });
 
   it("treats a malformed id as not found", async () => {

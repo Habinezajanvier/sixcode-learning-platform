@@ -306,6 +306,9 @@ describe("content management", () => {
     const { router } = render(`/learn/manage/lessons/new?module=${MODULE}`);
 
     await userEvent.type(await screen.findByLabelText(/Title/), "Loops");
+    expect(
+      screen.queryByRole("navigation", { name: "Manage" }),
+    ).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Content"), "Repeat things.");
     await userEvent.click(
       screen.getByRole("button", { name: "Create lesson" }),
