@@ -1,31 +1,27 @@
-import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Link } from "react-router";
 import { managedContestColumns } from "@/app/components/manage/contests/managedContestColumns";
 import { Button } from "@/app/components/ui/button";
 import { DataTable } from "@/app/components/ui/data-table";
 import { ErrorState } from "@/app/components/ui/error-state";
+import { PastEndState } from "@/app/components/ui/past-end-state";
 import { Select } from "@/app/components/ui/select";
 import { Typography } from "@/app/components/ui/typography";
-import { useDebouncedValue } from "@/app/hooks/debounce.hooks";
+import { useListFilters } from "@/app/hooks/listFilters.hooks";
 import { useManagedContests } from "@/app/hooks/contestManagement.hooks";
 import { CONTEST_FILTERS, contestStatus } from "@/app/lib/contest";
 import { learnPaths } from "@/app/lib/learning";
+import { TABLE_PAGES } from "@/app/lib/pageSizes";
 
-const PAGE_SIZE = 20;
+const FILTERS = { status: ["draft", ...CONTEST_FILTERS] as ContestStatus[] };
 
 export function ManageContests() {
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<ContestStatus | "">("");
-  const term = useDebouncedValue(search.trim());
+  const { search, filters, query, isFiltered, update, pagination } =
+    useListFilters(FILTERS, TABLE_PAGES);
   const contests = useManagedContests({
-    page,
-    limit: PAGE_SIZE,
-    ...(term && { search: term }),
-    ...(status && { status }),
+    ...query,
+    ...(filters.status && { status: filters.status }),
   });
-  const filtered = !!(term || status);
 
   return (
     <div className="space-y-8">
@@ -57,43 +53,33 @@ export function ManageContests() {
           searchable
           searchPlaceholder="Search contests"
           searchValue={search}
-          onSearchChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
+          onSearchChange={(search) => update({ search })}
           filters={
             <Select
               size="sm"
               aria-label="Status"
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value as ContestStatus | "");
-                setPage(1);
-              }}
+              value={filters.status}
+              onChange={(event) =>
+                update({ status: event.target.value as typeof filters.status })
+              }
             >
               <option value="">Any status</option>
-              {(["draft", ...CONTEST_FILTERS] as ContestStatus[]).map(
-                (value) => (
-                  <option key={value} value={value}>
-                    {contestStatus(value).label}
-                  </option>
-                ),
-              )}
+              {FILTERS.status.map((value) => (
+                <option key={value} value={value}>
+                  {contestStatus(value).label}
+                </option>
+              ))}
             </Select>
           }
-          pagination={
-            contests.data && contests.data.meta.total > PAGE_SIZE
-              ? {
-                  page,
-                  pageSize: PAGE_SIZE,
-                  total: contests.data.meta.total,
-                  onPageChange: setPage,
-                }
-              : undefined
+          pagination={pagination(contests.data?.meta.total)}
+          emptyState={
+            !!contests.data?.meta.total && (
+              <PastEndState onFirstPage={() => update({ page: 1 })} />
+            )
           }
-          emptyTitle={filtered ? "No contests match" : "No contests yet"}
+          emptyTitle={isFiltered ? "No contests match" : "No contests yet"}
           emptyDescription={
-            filtered
+            isFiltered
               ? "Try another search or status."
               : "Create one with New contest."
           }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/app/components/ui/button";
 import { EmptyState } from "@/app/components/ui/empty-state";
+import { PastEndState } from "@/app/components/ui/past-end-state";
 import { ErrorState } from "@/app/components/ui/error-state";
 import { PageSkeleton } from "@/app/components/ui/page-skeleton";
 import { Typography } from "@/app/components/ui/typography";
@@ -37,6 +38,7 @@ export function FeedbackShowcase() {
           title="No submissions yet"
           description="Your attempts at this exercise will appear here."
         />
+        <PastEndState onFirstPage={() => {}} />
       </div>
 
       <div className="space-y-3 lg:col-span-2">

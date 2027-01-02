@@ -6,35 +6,34 @@ import { assessmentProfileColumns } from "@/app/components/profiles/assessmentPr
 import { Button } from "@/app/components/ui/button";
 import { DataTable } from "@/app/components/ui/data-table";
 import { ErrorState } from "@/app/components/ui/error-state";
+import { PastEndState } from "@/app/components/ui/past-end-state";
 import { Select } from "@/app/components/ui/select";
 import { Typography } from "@/app/components/ui/typography";
-import { useDebouncedValue } from "@/app/hooks/debounce.hooks";
+import { useListFilters } from "@/app/hooks/listFilters.hooks";
 import {
   useAssessmentProfileMutations,
   useAssessmentProfilePage,
 } from "@/app/hooks/profiles.hooks";
 import { ASSESSMENT_TYPE_OPTIONS } from "@/app/lib/assessmentProfile";
 import { learnPaths } from "@/app/lib/learning";
+import { TABLE_PAGES } from "@/app/lib/pageSizes";
 
-const PAGE_SIZE = 20;
+const FILTERS = {
+  assessmentType: ASSESSMENT_TYPE_OPTIONS.map(({ value }) => value),
+};
 
 export function ManageAssessmentProfiles() {
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [type, setType] = useState<AssessmentType | "">("");
+  const { search, filters, query, isFiltered, update, pagination } =
+    useListFilters(FILTERS, TABLE_PAGES);
   const [creating, setCreating] = useState(false);
-  const term = useDebouncedValue(search.trim());
   const profiles = useAssessmentProfilePage({
-    page,
-    limit: PAGE_SIZE,
+    ...query,
     orderBy: "name",
     orderType: "asc",
-    ...(term && { search: term }),
-    ...(type && { assessmentType: type }),
+    ...(filters.assessmentType && { assessmentType: filters.assessmentType }),
   });
   const { create } = useAssessmentProfileMutations();
   const navigate = useNavigate();
-  const filtered = !!(term || type);
 
   return (
     <div className="space-y-8">
@@ -64,19 +63,18 @@ export function ManageAssessmentProfiles() {
           searchable
           searchPlaceholder="Search profiles"
           searchValue={search}
-          onSearchChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
+          onSearchChange={(search) => update({ search })}
           filters={
             <Select
               size="sm"
               aria-label="Assessment type"
-              value={type}
-              onChange={(event) => {
-                setType(event.target.value as AssessmentType | "");
-                setPage(1);
-              }}
+              value={filters.assessmentType}
+              onChange={(event) =>
+                update({
+                  assessmentType: event.target
+                    .value as typeof filters.assessmentType,
+                })
+              }
             >
               <option value="">Any type</option>
               {ASSESSMENT_TYPE_OPTIONS.map(({ value, label }) => (
@@ -86,21 +84,17 @@ export function ManageAssessmentProfiles() {
               ))}
             </Select>
           }
-          pagination={
-            profiles.data && profiles.data.meta.total > PAGE_SIZE
-              ? {
-                  page,
-                  pageSize: PAGE_SIZE,
-                  total: profiles.data.meta.total,
-                  onPageChange: setPage,
-                }
-              : undefined
+          pagination={pagination(profiles.data?.meta.total)}
+          emptyState={
+            !!profiles.data?.meta.total && (
+              <PastEndState onFirstPage={() => update({ page: 1 })} />
+            )
           }
           emptyTitle={
-            filtered ? "No profiles match" : "No assessment profiles yet"
+            isFiltered ? "No profiles match" : "No assessment profiles yet"
           }
           emptyDescription={
-            filtered
+            isFiltered
               ? "Try another search or type."
               : "Create one with New profile, then choose it in an exercise's Grading tab."
           }

@@ -14,6 +14,7 @@ import {
   useModuleLessons,
   useUpdateContent,
 } from "@/app/hooks/content.hooks";
+import { useExerciseReturn } from "@/app/hooks/exerciseReturn.hooks";
 import { useCourse, useModule } from "@/app/hooks/learning.hooks";
 import { useNotification } from "@/app/context/notificationContext";
 import { publicationStatus } from "@/app/lib/content";
@@ -41,12 +42,13 @@ export function ExerciseEditor({ exercise }: { exercise: IManagedExercise }) {
   const courseUrl = module.data
     ? learnPaths.manageCourse(module.data.courseId)
     : learnPaths.manage();
+  const leaveTo = useExerciseReturn(courseUrl).url;
 
   return (
     <div className="space-y-6">
       <ContentHeader
         crumbs={[
-          { label: "Manage content", to: learnPaths.manage() },
+          { label: "Exercises", to: learnPaths.manageExercises() },
           { label: course.data?.title ?? "Course", to: courseUrl },
           { label: exercise.title },
         ]}
@@ -76,7 +78,7 @@ export function ExerciseEditor({ exercise }: { exercise: IManagedExercise }) {
               title={`Delete ${exercise.title}?`}
               consequence="Learners' progress on it is deleted too. An exercise with submissions, or used in a contest, can't be deleted: archive it instead."
               onConfirm={() =>
-                remove.mutateAsync(exercise.id).then(() => navigate(courseUrl))
+                remove.mutateAsync(exercise.id).then(() => navigate(leaveTo))
               }
             />
           </>
@@ -97,7 +99,7 @@ export function ExerciseEditor({ exercise }: { exercise: IManagedExercise }) {
             submitLabel="Save changes"
             isPending={update.isPending}
             onCancel={(dirty) =>
-              dirty ? setDiscarding(true) : navigate(courseUrl)
+              dirty ? setDiscarding(true) : navigate(leaveTo)
             }
             onSubmit={(values) =>
               update.mutate(
@@ -129,7 +131,7 @@ export function ExerciseEditor({ exercise }: { exercise: IManagedExercise }) {
         confirmLabel="Discard changes"
         cancelLabel="Keep editing"
         variant="destructive"
-        onConfirm={() => navigate(courseUrl)}
+        onConfirm={() => navigate(leaveTo)}
       />
     </div>
   );

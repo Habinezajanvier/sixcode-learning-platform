@@ -18,6 +18,7 @@ export const learnPaths = {
   manageLesson: (id: string) => `/learn/manage/lessons/${id}`,
   newLesson: (moduleId: string) =>
     `/learn/manage/lessons/new?module=${encodeURIComponent(moduleId)}`,
+  manageExercises: () => "/learn/manage/exercises",
   manageExercise: (id: string) => `/learn/manage/exercises/${id}`,
   executionProfiles: () => "/learn/manage/execution-profiles",
   executionProfile: (id: string) => `/learn/manage/execution-profiles/${id}`,

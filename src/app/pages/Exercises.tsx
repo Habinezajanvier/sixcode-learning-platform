@@ -5,17 +5,16 @@ import { LoadError } from "@/app/components/learning/LoadError";
 import { Button } from "@/app/components/ui/button";
 import { EmptyState } from "@/app/components/ui/empty-state";
 import { PageSkeleton } from "@/app/components/ui/page-skeleton";
-import { Pagination } from "@/app/components/ui/pagination";
+import { ListPagination } from "@/app/components/ui/list-pagination";
+import { PastEndState } from "@/app/components/ui/past-end-state";
 import { Typography } from "@/app/components/ui/typography";
 import { useExerciseFilters } from "@/app/hooks/exerciseFilters.hooks";
 import { useExercises } from "@/app/hooks/learning.hooks";
 import { languageNames } from "@/app/lib/learning";
 
-const PAGE_SIZE = 12;
-
 export function Exercises() {
-  const { filters, query, isFiltered, update, clear } =
-    useExerciseFilters(PAGE_SIZE);
+  const { filters, query, isFiltered, update, clear, pagination } =
+    useExerciseFilters();
   const { data, error, isPending, isPlaceholderData, refetch } =
     useExercises(query);
 
@@ -36,7 +35,9 @@ export function Exercises() {
       ) : error ? (
         <LoadError error={error} entity="exercises" onRetry={refetch} />
       ) : data.data.length === 0 ? (
-        isFiltered ? (
+        data.meta.total > 0 ? (
+          <PastEndState onFirstPage={() => update({ page: 1 })} />
+        ) : isFiltered ? (
           <EmptyState
             icon={Code2}
             title="No exercises match"
@@ -77,15 +78,7 @@ export function Exercises() {
               </li>
             ))}
           </ul>
-          {data.meta.totalPages > 1 && (
-            <Pagination
-              currentPage={data.meta.page}
-              totalPages={data.meta.totalPages}
-              totalItems={data.meta.total}
-              itemsPerPage={data.meta.limit}
-              onPageChange={(page) => update({ page })}
-            />
-          )}
+          <ListPagination pagination={pagination(data.meta.total)} />
         </div>
       )}
     </div>

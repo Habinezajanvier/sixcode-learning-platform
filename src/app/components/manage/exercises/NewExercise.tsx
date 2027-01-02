@@ -9,6 +9,7 @@ import {
   useModuleExercises,
   useModuleLessons,
 } from "@/app/hooks/content.hooks";
+import { useExerciseReturn } from "@/app/hooks/exerciseReturn.hooks";
 import { useCourse, useModule } from "@/app/hooks/learning.hooks";
 import { exerciseBody } from "@/app/lib/exerciseForm";
 import { learnPaths } from "@/app/lib/learning";
@@ -23,6 +24,10 @@ export function NewExercise({ moduleId }: { moduleId: string }) {
   const create = useCreateContent("exercises");
   const navigate = useNavigate();
   const [discarding, setDiscarding] = useState(false);
+  const courseUrl = module.data
+    ? learnPaths.manageCourse(module.data.courseId)
+    : learnPaths.manage();
+  const leaveTo = useExerciseReturn(courseUrl);
 
   if (module.error) {
     return (
@@ -34,14 +39,13 @@ export function NewExercise({ moduleId }: { moduleId: string }) {
     );
   }
   if (!module.data) return <PageSkeleton />;
-  const courseUrl = learnPaths.manageCourse(module.data.courseId);
-  const back = () => navigate(courseUrl);
+  const back = () => navigate(leaveTo.url);
 
   return (
     <div className="space-y-8">
       <ContentHeader
         crumbs={[
-          { label: "Manage content", to: learnPaths.manage() },
+          { label: "Exercises", to: learnPaths.manageExercises() },
           { label: course.data?.title ?? "Course", to: courseUrl },
           { label: "New exercise" },
         ]}
@@ -65,6 +69,7 @@ export function NewExercise({ moduleId }: { moduleId: string }) {
               onSuccess: (res) =>
                 navigate(learnPaths.manageExercise(res.data.id), {
                   replace: true,
+                  state: leaveTo.state,
                 }),
             },
           )

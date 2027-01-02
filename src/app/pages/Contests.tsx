@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { ContestCard } from "@/app/components/contests/ContestCard";
 import { ContestFilters } from "@/app/components/contests/ContestFilters";
 import { JoinContestDialog } from "@/app/components/contests/JoinContestDialog";
@@ -6,31 +5,23 @@ import { Button } from "@/app/components/ui/button";
 import { EmptyState } from "@/app/components/ui/empty-state";
 import { ErrorState } from "@/app/components/ui/error-state";
 import { PageSkeleton } from "@/app/components/ui/page-skeleton";
-import { Pagination } from "@/app/components/ui/pagination";
+import { ListPagination } from "@/app/components/ui/list-pagination";
+import { PastEndState } from "@/app/components/ui/past-end-state";
 import { Typography } from "@/app/components/ui/typography";
 import { useContests } from "@/app/hooks/contests.hooks";
-import { useDebouncedValue } from "@/app/hooks/debounce.hooks";
+import { useListFilters } from "@/app/hooks/listFilters.hooks";
+import { CONTEST_FILTERS } from "@/app/lib/contest";
+import { CARD_PAGES } from "@/app/lib/pageSizes";
 
-const PAGE_SIZE = 12;
+const FILTERS = { status: CONTEST_FILTERS };
 
 export function Contests() {
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<ContestStatus | "">("");
-  const query = useDebouncedValue(search.trim());
+  const { search, filters, query, isFiltered, update, clear, pagination } =
+    useListFilters(FILTERS, CARD_PAGES);
   const { data, error, isPending, refetch } = useContests({
-    page,
-    limit: PAGE_SIZE,
-    ...(query && { search: query }),
-    ...(status && { status }),
+    ...query,
+    ...(filters.status && { status: filters.status }),
   });
-
-  const filtered = Boolean(query || status);
-  const clearFilters = () => {
-    setSearch("");
-    setStatus("");
-    setPage(1);
-  };
 
   return (
     <div className="space-y-10">
@@ -47,15 +38,9 @@ export function Contests() {
 
       <ContestFilters
         search={search}
-        onSearchChange={(value) => {
-          setSearch(value);
-          setPage(1);
-        }}
-        status={status}
-        onStatusChange={(value) => {
-          setStatus(value);
-          setPage(1);
-        }}
+        onSearchChange={(search) => update({ search })}
+        status={filters.status}
+        onStatusChange={(status) => update({ status })}
       />
 
       {isPending ? (
@@ -63,12 +48,14 @@ export function Contests() {
       ) : error ? (
         <ErrorState error={error} entity="contests" onRetry={refetch} />
       ) : data.data.length === 0 ? (
-        filtered ? (
+        data.meta.total > 0 ? (
+          <PastEndState onFirstPage={() => update({ page: 1 })} />
+        ) : isFiltered ? (
           <EmptyState
             title="No contests match"
             description="Try another search or status."
             action={
-              <Button variant="neutral" onClick={clearFilters}>
+              <Button variant="neutral" onClick={clear}>
                 Clear filters
               </Button>
             }
@@ -86,15 +73,7 @@ export function Contests() {
               <ContestCard key={contest.id} contest={contest} />
             ))}
           </div>
-          {data.meta.totalPages > 1 && (
-            <Pagination
-              currentPage={data.meta.page}
-              totalPages={data.meta.totalPages}
-              totalItems={data.meta.total}
-              itemsPerPage={data.meta.limit}
-              onPageChange={setPage}
-            />
-          )}
+          <ListPagination pagination={pagination(data.meta.total)} />
         </div>
       )}
     </div>

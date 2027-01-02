@@ -181,6 +181,9 @@ interface ExerciseQuery extends ListQuery {
   lessonId?: string;
   difficulty?: Difficulty;
   exerciseType?: ExerciseType;
+  /** Authors only: learners are always limited to published, public exercises. */
+  status?: PublicationStatus;
+  visibility?: ExerciseVisibility;
   /** Language names, any of which matches; case is ignored. */
   language?: string[];
   /** The signed-in learner's own progress. */

@@ -85,7 +85,10 @@ export function DataTableShowcase() {
           pageSize,
           total: filtered.length,
           onPageChange: setPage,
-          onPageSizeChange: setPageSize,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setPage(1);
+          },
         }}
       />
 
